@@ -1035,6 +1035,14 @@
           <div id="groups-chips" class="chips-wrap"></div>
         </div>
 
+        <div class="manage-bar">
+          <div class="manage-add-row">
+            <input id="new-household-input" class="input" type="text" placeholder="Nuovo nucleo familiare..." />
+            <button id="btn-add-household" class="btn btn-sm" type="button">+ Aggiungi nucleo</button>
+          </div>
+          <div id="households-chips" class="chips-wrap"></div>
+        </div>
+
         <div class="filters-grid">
           <input id="staff-search" class="input" type="search" placeholder="Cerca per nome, zona, gruppo, nucleo, note..." />
           <select id="staff-filter-zone" class="select">
@@ -1221,7 +1229,7 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'visite_sorelle_casa_riposo_v2';
+      var STORAGE_KEY = 'visite_sorelle_casa_riposo_v1';
       var REST_WEEKS = 3;
       var DEFAULT_WEEKS = 8;
 
@@ -1311,6 +1319,7 @@
           activeEndDate: end,
           zones: [],
           serviceGroups: [],
+          households: [],
           staff: [],
           weeksMap: {},
           substitutions: [],
@@ -1332,6 +1341,9 @@
         var groups = Array.isArray(parsed.serviceGroups)
           ? parsed.serviceGroups.filter(function (g) { return g && String(g).trim(); }).map(function (g) { return String(g).trim(); })
           : [];
+        var households = Array.isArray(parsed.households)
+          ? parsed.households.filter(function (h) { return h && String(h).trim(); }).map(function (h) { return String(h).trim(); })
+          : [];
         var start = parsed.activeStartDate ? getMondayISO(parseISO(parsed.activeStartDate)) : getMondayISO(new Date());
         var end = parsed.activeEndDate || addDaysISO(start, DEFAULT_WEEKS * 7 - 1);
         var staff = Array.isArray(parsed.staff) ? parsed.staff.map(function (p, i) {
@@ -1351,6 +1363,7 @@
           activeEndDate: end,
           zones: zones,
           serviceGroups: groups,
+          households: households,
           staff: staff,
           weeksMap: parsed.weeksMap && typeof parsed.weeksMap === 'object' ? parsed.weeksMap : {},
           substitutions: Array.isArray(parsed.substitutions) ? parsed.substitutions : [],
@@ -1448,8 +1461,13 @@
 
       function getHouseholds() {
         var seen = {};
+        if (Array.isArray(state.households)) {
+          state.households.forEach(function (h) {
+            if (h && String(h).trim()) seen[String(h).trim()] = true;
+          });
+        }
         state.staff.forEach(function (p) {
-          if (p.householdName) seen[p.householdName] = true;
+          if (p.householdName && String(p.householdName).trim()) seen[String(p.householdName).trim()] = true;
         });
         return Object.keys(seen).sort(function (a, b) {
           return a.localeCompare(b, 'it');
@@ -1795,6 +1813,7 @@
         var isEdit = Boolean(person);
         var curZone = person && person.zone ? person.zone : '';
         var curGroup = person && person.serviceGroup ? person.serviceGroup : '';
+        var curHH = person && person.householdName ? person.householdName : '';
         var zOpts = '<option value=""' + (curZone === '' ? ' selected' : '') + '>Nessuna zona</option>' +
           state.zones.map(function (z) {
             return '<option value="' + esc(z) + '"' + (z === curZone ? ' selected' : '') + '>' + esc(z) + '</option>';
@@ -1803,9 +1822,10 @@
           state.serviceGroups.map(function (g) {
             return '<option value="' + esc(g) + '"' + (g === curGroup ? ' selected' : '') + '>' + esc(g) + '</option>';
           }).join('');
-        var hhOpts = getHouseholds().map(function (h) {
-          return '<option value="' + esc(h) + '"></option>';
-        }).join('');
+        var hhOpts = '<option value=""' + (curHH === '' ? ' selected' : '') + '>Nessun nucleo familiare</option>' +
+          getHouseholds().map(function (h) {
+            return '<option value="' + esc(h) + '"' + (h === curHH ? ' selected' : '') + '>' + esc(h) + '</option>';
+          }).join('');
 
         openModal(
           '<div class="modal-head">' +
@@ -1824,15 +1844,26 @@
             '<div>' +
               '<label class="label" for="p-zone">Zona</label>' +
               '<select id="p-zone" class="select">' + zOpts + '</select>' +
+              '<div style="display:flex;gap:6px;margin-top:6px;">' +
+                '<input id="p-new-zone" class="input" type="text" placeholder="Nuova zona..." style="min-height:36px;padding:7px 10px;font-size:13px;" />' +
+                '<button id="p-add-zone-btn" class="btn btn-sm" type="button" style="flex-shrink:0;">+ Aggiungi</button>' +
+              '</div>' +
             '</div>' +
             '<div>' +
               '<label class="label" for="p-group">Gruppo di servizio</label>' +
               '<select id="p-group" class="select">' + gOpts + '</select>' +
+              '<div style="display:flex;gap:6px;margin-top:6px;">' +
+                '<input id="p-new-group" class="input" type="text" placeholder="Nuovo gruppo..." style="min-height:36px;padding:7px 10px;font-size:13px;" />' +
+                '<button id="p-add-group-btn" class="btn btn-sm" type="button" style="flex-shrink:0;">+ Aggiungi</button>' +
+              '</div>' +
             '</div>' +
             '<div>' +
-              '<label class="label" for="p-hh">Nucleo familiare (opzionale)</label>' +
-              '<input id="p-hh" class="input" type="text" list="hh-list" value="' + esc(person ? person.householdName : '') + '" placeholder="Es. Famiglia Rossi" />' +
-              '<datalist id="hh-list">' + hhOpts + '</datalist>' +
+              '<label class="label" for="p-hh">Nucleo familiare</label>' +
+              '<select id="p-hh" class="select">' + hhOpts + '</select>' +
+              '<div style="display:flex;gap:6px;margin-top:6px;">' +
+                '<input id="p-new-hh" class="input" type="text" placeholder="Nuovo nucleo familiare..." style="min-height:36px;padding:7px 10px;font-size:13px;" />' +
+                '<button id="p-add-hh-btn" class="btn btn-sm" type="button" style="flex-shrink:0;">+ Aggiungi</button>' +
+              '</div>' +
             '</div>' +
             '<div>' +
               '<label class="label" for="p-note">Note (opzionale)</label>' +
@@ -1847,6 +1878,66 @@
 
         document.getElementById('m-close').addEventListener('click', closeModal);
         document.getElementById('m-cancel').addEventListener('click', closeModal);
+
+        document.getElementById('p-add-zone-btn').addEventListener('click', function () {
+          var inp = document.getElementById('p-new-zone');
+          var val = inp.value.trim();
+          if (!val) return;
+          var existing = state.zones.find(function (z) { return z.toLowerCase() === val.toLowerCase(); });
+          var targetVal = existing || val;
+          if (!existing) {
+            state.zones.push(val);
+            saveState();
+            var opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            document.getElementById('p-zone').appendChild(opt);
+            toast('Zona "' + val + '" aggiunta.', 'success');
+          }
+          document.getElementById('p-zone').value = targetVal;
+          inp.value = '';
+        });
+
+        document.getElementById('p-add-group-btn').addEventListener('click', function () {
+          var inp = document.getElementById('p-new-group');
+          var val = inp.value.trim();
+          if (!val) return;
+          var existing = state.serviceGroups.find(function (g) { return g.toLowerCase() === val.toLowerCase(); });
+          var targetVal = existing || val;
+          if (!existing) {
+            state.serviceGroups.push(val);
+            saveState();
+            var opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            document.getElementById('p-group').appendChild(opt);
+            toast('Gruppo "' + val + '" aggiunto.', 'success');
+          }
+          document.getElementById('p-group').value = targetVal;
+          inp.value = '';
+        });
+
+        document.getElementById('p-add-hh-btn').addEventListener('click', function () {
+          var inp = document.getElementById('p-new-hh');
+          var val = inp.value.trim();
+          if (!val) return;
+          if (!Array.isArray(state.households)) state.households = [];
+          var allHH = getHouseholds();
+          var existing = allHH.find(function (h) { return h.toLowerCase() === val.toLowerCase(); });
+          var targetVal = existing || val;
+          if (!existing) {
+            state.households.push(val);
+            saveState();
+            var opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            document.getElementById('p-hh').appendChild(opt);
+            toast('Nucleo familiare "' + val + '" aggiunto.', 'success');
+          }
+          document.getElementById('p-hh').value = targetVal;
+          inp.value = '';
+        });
+
         document.getElementById('m-save').addEventListener('click', function () {
           var name = document.getElementById('p-name').value.trim();
           if (!name) {
@@ -1857,7 +1948,7 @@
             hasCar: document.getElementById('p-car').checked,
             zone: document.getElementById('p-zone').value || '',
             serviceGroup: document.getElementById('p-group').value || '',
-            householdName: document.getElementById('p-hh').value.trim(),
+            householdName: document.getElementById('p-hh').value || '',
             note: document.getElementById('p-note').value.trim()
           };
           if (isEdit) {
@@ -2051,6 +2142,26 @@
               saveState();
               renderAll();
               toast('Gruppo rimosso.', 'info');
+            });
+          });
+        }
+
+        var hWrap = document.getElementById('households-chips');
+        var allHH = getHouseholds();
+        if (allHH.length === 0) {
+          hWrap.innerHTML = '<span style="font-size:12.5px;color:#64748b;">Nessun nucleo familiare inserito. Aggiungine uno qui sopra.</span>';
+        } else {
+          hWrap.innerHTML = allHH.map(function (h) {
+            return '<span class="chip" style="background:var(--purple-soft);color:var(--purple);border:1px solid var(--purple-border);">' + esc(h) + ' <button class="chip-del" data-del-hh="' + esc(h) + '" type="button">&times;</button></span>';
+          }).join('');
+          hWrap.querySelectorAll('[data-del-hh]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var hName = btn.getAttribute('data-del-hh');
+              state.households = (state.households || []).filter(function (h) { return h !== hName; });
+              state.staff.forEach(function (p) { if (p.householdName === hName) p.householdName = ''; });
+              saveState();
+              renderAll();
+              toast('Nucleo familiare rimosso.', 'info');
             });
           });
         }
@@ -2374,6 +2485,22 @@
         saveState();
         renderAll();
         toast('Gruppo di servizio aggiunto.', 'success');
+      });
+
+      document.getElementById('btn-add-household').addEventListener('click', function () {
+        var inp = document.getElementById('new-household-input');
+        var val = inp.value.trim();
+        if (!val) return;
+        if (!Array.isArray(state.households)) state.households = [];
+        if (getHouseholds().some(function (h) { return h.toLowerCase() === val.toLowerCase(); })) {
+          toast('Nucleo familiare già presente.', 'warning');
+          return;
+        }
+        state.households.push(val);
+        inp.value = '';
+        saveState();
+        renderAll();
+        toast('Nucleo familiare aggiunto.', 'success');
       });
 
       document.getElementById('staff-search').addEventListener('input', renderVolontari);
