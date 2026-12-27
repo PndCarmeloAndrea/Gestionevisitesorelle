@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Gestione visite sorelle casa di riposo" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Gestione visite sorelle casa di riposo</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --sky: #0369a1;
+      --sky-soft: #f0f9ff;
+      --sky-border: #bae6fd;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Protezione dimensioni icone SVG */
+    svg {
+      max-width: 24px;
+      max-height: 24px;
+      flex-shrink: 0;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      max-width: 24px;
+      max-height: 24px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--success);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px calc(86px + env(safe-area-inset-bottom));
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 40px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-warning {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-purple {
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: var(--purple);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      min-height: 34px;
+      border-radius: 8px;
+    }
+
+    .btn-icon {
+      padding: 7px;
+      min-height: 34px;
+      min-width: 34px;
+    }
+
+    /* Form Controls */
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      min-height: 40px;
+    }
+
+    input[type="date"].input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* Date & Actions layout */
+    .date-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    .date-grid > div {
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .date-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .date-grid .apply-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .date-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      }
+      .date-grid .apply-btn {
+        grid-column: auto;
+        width: auto;
+      }
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .actions-row .btn {
+      white-space: normal;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-pill input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      margin: 0;
+    }
+
+    /* Empty banner */
+    .empty-banner {
+      background: var(--primary-soft);
+      border: 1px dashed #93c5fd;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Weeks Grid */
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      .weeks-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .week-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .week-card.draft-card {
+      border-color: var(--purple-border);
+      background: #faf5ff;
+    }
+
+    .week-card.alert-car {
+      border-color: var(--danger-border);
+    }
+
+    .week-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .week-num {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .week-num.draft {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .week-range {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .slot-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .slot-box.conflict {
+      border-color: var(--warning-border);
+      background: var(--warning-soft);
+    }
+
+    .slot-empty {
+      width: 100%;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .slot-empty:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .person-name {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-neutral { background: #f1f5f9; color: #334155; }
+    .badge-success { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning-border); }
+    .badge-danger  { background: var(--danger-soft);  color: var(--danger);  border: 1px solid var(--danger-border); }
+    .badge-sky     { background: var(--sky-soft);     color: var(--sky);     border: 1px solid var(--sky-border); }
+    .badge-purple  { background: var(--purple-soft);  color: var(--purple);  border: 1px solid var(--purple-border); }
+    .badge-teal    { background: var(--teal-soft);    color: var(--teal);    border: 1px solid var(--teal-border); }
+
+    /* Filters & Zones/Groups */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    @media (min-width: 768px) {
+      .filters-grid {
+        grid-template-columns: 1.4fr 1fr 1fr auto;
+        align-items: center;
+      }
+    }
+
+    .manage-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .manage-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .manage-add-row .input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chip.chip-group {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+    }
+
+    .chip-del {
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.7;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .chip-del:hover { opacity: 1; color: var(--danger); }
+
+    /* Staff Grid */
+    .staff-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) { .staff-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .staff-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .staff-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .staff-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .car-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: #475569;
+      cursor: pointer;
+    }
+    .car-toggle.active {
+      background: var(--sky-soft);
+      color: var(--sky);
+      border-color: var(--sky-border);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--primary); }
+
+    /* Backup */
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) { .backup-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 900px) { .backup-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px max(6px, env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .bottom-nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    @media (min-width: 640px) { .modal-dialog { border-radius: 18px; } }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cand-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cand-btn:hover { background: var(--primary-soft); border-color: #93c5fd; }
+    .cand-btn.top { background: var(--success-soft); border-color: var(--success-border); }
+    .cand-btn.rest { background: var(--warning-soft); border-color: var(--warning-border); }
+    .cand-btn.unavail { background: var(--danger-soft); border-color: var(--danger-border); opacity: 0.85; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      max-width: 340px;
+    }
+    .toast.success { background: #065f46; }
+    .toast.warning { background: #92400e; }
+    .toast.error   { background: #991b1b; }
+
+    /* Print PDF A4 */
+    #print-area { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .app-header, .bottom-nav, .container, .modal-backdrop, .toast-container { display: none !important; }
+      #print-area { display: block !important; width: 100%; }
+
+      .print-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .print-title { font-size: 16pt; font-weight: 800; margin: 0; }
+      .print-sub { font-size: 9pt; color: #475569; margin: 2px 0 0; }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9pt; }
+      .print-table th, .print-table td { border: 1px solid #94a3b8; padding: 6px 8px; vertical-align: top; }
+      .print-table th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        font-size: 8pt;
+        text-transform: uppercase;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-notes {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border: 1px solid #94a3b8;
+        border-radius: 6px;
+        background: #f8fafc !important;
+        font-size: 9pt;
+        white-space: pre-wrap;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-badge {
+        display: inline-block;
+        font-size: 7.5pt;
+        font-weight: 700;
+        padding: 1px 5px;
+        border: 1px solid #64748b;
+        border-radius: 4px;
+        margin: 2px 3px 0 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <h1 class="brand-title">Gestione visite sorelle casa di riposo</h1>
+      </div>
+      <div class="save-badge">
+        <span class="save-dot"></span>
+        <span>Salvato localmente</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SCHEDA 1: TURNI -->
+    <section id="tab-turni" class="tab-panel active">
+      <div class="card">
+        <div class="date-grid">
+          <div>
+            <label class="label" for="start-date-input">Inizio ciclo</label>
+            <input id="start-date-input" class="input" type="date" />
+          </div>
+          <div>
+            <label class="label" for="end-date-input">Fine ciclo</label>
+            <input id="end-date-input" class="input" type="date" />
+          </div>
+          <button id="btn-apply-dates" class="btn btn-primary apply-btn" type="button">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Applica date ciclo
+          </button>
+        </div>
+
+        <div class="actions-row">
+          <button id="btn-auto-generate" class="btn btn-primary" type="button">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Genera rotazione ciclo attivo
+          </button>
+
+          <button id="btn-open-draft" class="btn btn-purple" type="button">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            Visualizza / Genera bozza ciclo successivo
+          </button>
+
+          <button id="btn-clear-cycle" class="btn btn-danger" type="button">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14H6L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            Svuota ciclo
+          </button>
+        </div>
+
+        <div class="options-row">
+          <label class="check-pill">
+            <input id="opt-require-car" type="checkbox" checked />
+            Almeno 1 persona con auto per coppia
+          </label>
+          <label class="check-pill">
+            <input id="opt-prefer-zone" type="checkbox" checked />
+            Preferisci stessa zona
+          </label>
+          <label class="check-pill">
+            <input id="opt-prefer-household" type="checkbox" checked />
+            Preferisci membri dello stesso nucleo familiare
+          </label>
+        </div>
+      </div>
+
+      <div id="draft-container" class="card" style="display: none; border: 2px solid #ddd6fe; background: #faf5ff;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="color: #6d28d9;">Bozza ciclo successivo</h2>
+            <p class="card-subtitle" id="draft-subtitle"></p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button id="btn-regen-draft" class="btn btn-sm" type="button">Rigenera bozza</button>
+            <button id="btn-discard-draft" class="btn btn-danger btn-sm" type="button">Scarta bozza</button>
+            <button id="btn-approve-draft" class="btn btn-success btn-sm" type="button">Approva bozza</button>
+          </div>
+        </div>
+        <div id="draft-grid" class="weeks-grid"></div>
+      </div>
+
+      <div id="empty-staff-banner" class="empty-banner" style="display: none;">
+        <div>
+          <div style="font-weight: 800; font-size: 15px; color: #1e40af;">Nessun volontario inserito nella lista</div>
+          <div style="font-size: 13px; color: #334155; margin-top: 2px;">Aggiungi prima i volontari nella scheda <strong>Volontari</strong> per assegnare i turni o generare la rotazione.</div>
+        </div>
+        <button id="btn-go-volontari" class="btn btn-primary btn-sm" type="button">Vai a Volontari</button>
+      </div>
+
+      <div class="section-bar">
+        <h2 class="card-title" style="font-size: 16px;">Ciclo Attivo</h2>
+        <span id="active-period-label" class="badge badge-neutral"></span>
+      </div>
+      <div id="weeks-grid" class="weeks-grid"></div>
+    </section>
+
+    <!-- SCHEDA 2: VOLONTARI -->
+    <section id="tab-volontari" class="tab-panel">
+      <div class="card">
+        <div class="card-header" style="margin-bottom: 0;">
+          <div>
+            <h2 class="card-title">Volontari</h2>
+            <p class="card-subtitle" id="staff-summary">0 volontari registrati</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button id="btn-clear-staff" class="btn btn-danger btn-sm" type="button">Svuota lista</button>
+            <button id="btn-add-person" class="btn btn-primary btn-sm" type="button">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Nuovo volontario
+            </button>
+          </div>
+        </div>
+
+        <div class="manage-bar">
+          <div class="manage-add-row">
+            <input id="new-zone-input" class="input" type="text" placeholder="Nuova zona..." />
+            <button id="btn-add-zone" class="btn btn-sm" type="button">+ Aggiungi zona</button>
+          </div>
+          <div id="zones-chips" class="chips-wrap"></div>
+        </div>
+
+        <div class="manage-bar">
+          <div class="manage-add-row">
+            <input id="new-group-input" class="input" type="text" placeholder="Nuovo gruppo di servizio..." />
+            <button id="btn-add-group" class="btn btn-sm" type="button">+ Aggiungi gruppo</button>
+          </div>
+          <div id="groups-chips" class="chips-wrap"></div>
+        </div>
+
+        <div class="manage-bar">
+          <div class="manage-add-row">
+            <input id="new-household-input" class="input" type="text" placeholder="Nuovo nucleo familiare..." />
+            <button id="btn-add-household" class="btn btn-sm" type="button">+ Aggiungi nucleo</button>
+          </div>
+          <div id="households-chips" class="chips-wrap"></div>
+        </div>
+
+        <div class="filters-grid">
+          <input id="staff-search" class="input" type="search" placeholder="Cerca per nome, zona, gruppo, nucleo, note..." />
+          <select id="staff-filter-zone" class="select">
+            <option value="all">Tutte le zone</option>
+          </select>
+          <select id="staff-filter-group" class="select">
+            <option value="all">Tutti i gruppi</option>
+          </select>
+          <label class="check-pill" style="justify-content: center;">
+            <input id="staff-filter-car" type="checkbox" />
+            Solo auto
+          </label>
+        </div>
+      </div>
+
+      <div id="staff-list" class="staff-grid"></div>
+    </section>
+
+    <!-- SCHEDA 3: STATISTICHE -->
+    <section id="tab-statistiche" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Statistiche Impiego</h2>
+            <p class="card-subtitle">Clicca sulle intestazioni di colonna per ordinare</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name">Nome</th>
+                <th class="sortable" data-sort="total">Totale turni</th>
+                <th class="sortable" data-sort="primary">Titolari</th>
+                <th class="sortable" data-sort="subs">Sostituzioni fatte</th>
+                <th class="sortable" data-sort="car">Auto</th>
+                <th class="sortable" data-sort="zone">Zona</th>
+                <th class="sortable" data-sort="group">Gruppo di servizio</th>
+                <th class="sortable" data-sort="household">Nucleo familiare</th>
+                <th class="sortable" data-sort="rest">Stato stacco</th>
+              </tr>
+            </thead>
+            <tbody id="stats-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Storico Sostituzioni</h2>
+            <p class="card-subtitle">Elenco delle sostituzioni effettuate</p>
+          </div>
+          <button id="btn-clear-subs" class="btn btn-danger btn-sm" type="button">Svuota storico</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Settimana</th>
+                <th>Sostituito</th>
+                <th>Sostituto</th>
+                <th>Motivo</th>
+              </tr>
+            </thead>
+            <tbody id="subs-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHEDA 4: PDF & BACKUP -->
+    <section id="tab-pdf" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Stampa / Esporta PDF (A4)</h2>
+            <p class="card-subtitle">Le note inserite verranno stampate in fondo al documento PDF</p>
+          </div>
+          <button id="btn-print-pdf" class="btn btn-primary" type="button">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            Stampa / Esporta PDF (A4)
+          </button>
+        </div>
+        <label class="label" for="pdf-notes-input">Note per il PDF</label>
+        <textarea id="pdf-notes-input" class="textarea" placeholder="Inserisci comunicazioni, punti di ritrovo o avvisi generali..."></textarea>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom: 4px;">Backup e Ripristino completo</h2>
+        <p class="card-subtitle" style="margin-bottom: 10px;">Salva o ripristina tutti i dati (volontari, zone, gruppi di servizio, nuclei, turni, sostituzioni e note).</p>
+        <div class="status-chip" id="last-backup-label">Ultimo backup: mai effettuato</div>
+
+        <div class="backup-grid">
+          <button id="btn-export-json" class="btn btn-primary" type="button">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Scarica Backup completo (.json)
+          </button>
+
+          <label class="btn" style="cursor: pointer;">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Ripristina Backup (.json)
+            <input id="input-import-json" type="file" accept=".json,application/json" style="display: none;" />
+          </label>
+
+          <button id="btn-export-csv" class="btn" type="button">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="3" y1="15" x2="21" y2="15"></line>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+            </svg>
+            Esporta CSV
+          </button>
+
+          <button id="btn-reset-all" class="btn btn-danger" type="button">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14H6L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            Reset totale app
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button class="bottom-nav-btn active" data-tab="turni" type="button">
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      Turni
+    </button>
+    <button class="bottom-nav-btn" data-tab="volontari" type="button">
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+      </svg>
+      Volontari
+    </button>
+    <button class="bottom-nav-btn" data-tab="statistiche" type="button">
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      Statistiche
+    </button>
+    <button class="bottom-nav-btn" data-tab="pdf" type="button">
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      PDF
+    </button>
+  </nav>
+
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modal-dialog" class="modal-dialog"></div>
+  </div>
+  <div id="toast-container" class="toast-container"></div>
+  <div id="print-area"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'visite_sorelle_casa_riposo_v1';
+      var REST_WEEKS = 3;
+      var DEFAULT_WEEKS = 8;
+
+      var ICONS = {
+        car: '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"></path><circle cx="6.5" cy="16.5" r="2.5"></circle><circle cx="16.5" cy="16.5" r="2.5"></circle></svg>',
+        pin: '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
+        users: '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+        home: '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>',
+        alert: '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+        plus: '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+        close: '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+      };
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function genId(prefix) {
+        return prefix + '_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function toISO(date) {
+        var y = date.getFullYear();
+        var m = String(date.getMonth() + 1).padStart(2, '0');
+        var d = String(date.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function parseISO(iso) {
+        var p = String(iso).split('-').map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+
+      function getMondayISO(date) {
+        var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        var day = d.getDay();
+        var diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return toISO(d);
+      }
+
+      function addDaysISO(iso, days) {
+        var d = parseISO(iso);
+        d.setDate(d.getDate() + days);
+        return toISO(d);
+      }
+
+      function weeksDiff(aISO, bISO) {
+        var a = parseISO(aISO).getTime();
+        var b = parseISO(bISO).getTime();
+        return Math.round((a - b) / (7 * 24 * 60 * 60 * 1000));
+      }
+
+      function fmtShort(iso) {
+        var d = parseISO(iso);
+        var mesi = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+        return d.getDate() + ' ' + mesi[d.getMonth()];
+      }
+
+      function fmtRange(mondayISO) {
+        return fmtShort(mondayISO) + ' - ' + fmtShort(addDaysISO(mondayISO, 6));
+      }
+
+      function computeWeeks(startISO, endISO) {
+        var cur = getMondayISO(parseISO(startISO));
+        var endMs = parseISO(endISO).getTime();
+        var out = [];
+        var guard = 0;
+        while (parseISO(cur).getTime() <= endMs && guard < 52) {
+          out.push(cur);
+          cur = addDaysISO(cur, 7);
+          guard++;
+        }
+        return out.length ? out : [cur];
+      }
+
+      function createFreshState() {
+        var start = getMondayISO(new Date());
+        var end = addDaysISO(start, DEFAULT_WEEKS * 7 - 1);
+        return {
+          activeStartDate: start,
+          activeEndDate: end,
+          zones: [],
+          serviceGroups: [],
+          households: [],
+          staff: [],
+          weeksMap: {},
+          substitutions: [],
+          pendingDraft: null,
+          pdfNotes: '',
+          lastBackupAt: null,
+          options: {
+            requireCar: true,
+            preferSameZone: true,
+            preferSameHousehold: true
+          }
+        };
+      }
+
+      function normalizeState(parsed) {
+        var zones = Array.isArray(parsed.zones)
+          ? parsed.zones.filter(function (z) { return z && String(z).trim(); }).map(function (z) { return String(z).trim(); })
+          : [];
+        var groups = Array.isArray(parsed.serviceGroups)
+          ? parsed.serviceGroups.filter(function (g) { return g && String(g).trim(); }).map(function (g) { return String(g).trim(); })
+          : [];
+        var households = Array.isArray(parsed.households)
+          ? parsed.households.filter(function (h) { return h && String(h).trim(); }).map(function (h) { return String(h).trim(); })
+          : [];
+        var start = parsed.activeStartDate ? getMondayISO(parseISO(parsed.activeStartDate)) : getMondayISO(new Date());
+        var end = parsed.activeEndDate || addDaysISO(start, DEFAULT_WEEKS * 7 - 1);
+        var staff = Array.isArray(parsed.staff) ? parsed.staff.map(function (p, i) {
+          return {
+            id: p && p.id ? String(p.id) : genId('v'),
+            name: p && p.name ? String(p.name) : ('Volontario ' + (i + 1)),
+            hasCar: Boolean(p && p.hasCar),
+            zone: p && p.zone && String(p.zone).trim() ? String(p.zone).trim() : '',
+            serviceGroup: p && p.serviceGroup && String(p.serviceGroup).trim() ? String(p.serviceGroup).trim() : '',
+            householdName: p && p.householdName && String(p.householdName).trim() ? String(p.householdName).trim() : '',
+            note: p && p.note ? String(p.note) : ''
+          };
+        }) : [];
+
+        return {
+          activeStartDate: start,
+          activeEndDate: end,
+          zones: zones,
+          serviceGroups: groups,
+          households: households,
+          staff: staff,
+          weeksMap: parsed.weeksMap && typeof parsed.weeksMap === 'object' ? parsed.weeksMap : {},
+          substitutions: Array.isArray(parsed.substitutions) ? parsed.substitutions : [],
+          pendingDraft: parsed.pendingDraft && typeof parsed.pendingDraft === 'object' ? parsed.pendingDraft : null,
+          pdfNotes: typeof parsed.pdfNotes === 'string' ? parsed.pdfNotes : '',
+          lastBackupAt: typeof parsed.lastBackupAt === 'string' ? parsed.lastBackupAt : null,
+          options: {
+            requireCar: parsed.options && typeof parsed.options.requireCar === 'boolean' ? parsed.options.requireCar : true,
+            preferSameZone: parsed.options && typeof parsed.options.preferSameZone === 'boolean' ? parsed.options.preferSameZone : true,
+            preferSameHousehold: parsed.options && typeof parsed.options.preferSameHousehold === 'boolean' ? parsed.options.preferSameHousehold : true
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return normalizeState(parsed);
+          }
+        } catch (err) {
+          console.error('Errore lettura localStorage:', err);
+        }
+        return createFreshState();
+      }
+
+      var state = loadState();
+      var statsSort = { col: 'total', dir: 'asc' };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          toast('Errore nel salvataggio locale.', 'error');
+        }
+      }
+
+      function toast(msg, type) {
+        var box = document.getElementById('toast-container');
+        var el = document.createElement('div');
+        el.className = 'toast ' + (type || '');
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3000);
+      }
+
+      function openModal(html) {
+        document.getElementById('modal-dialog').innerHTML = html;
+        document.getElementById('modal-backdrop').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-backdrop').classList.remove('open');
+      }
+
+      document.getElementById('modal-backdrop').addEventListener('click', function (e) {
+        if (e.target === this) closeModal();
+      });
+
+      function switchTab(name) {
+        document.querySelectorAll('.tab-panel').forEach(function (el) {
+          el.classList.toggle('active', el.id === 'tab-' + name);
+        });
+        document.querySelectorAll('[data-tab]').forEach(function (el) {
+          el.classList.toggle('active', el.getAttribute('data-tab') === name);
+        });
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      function getActiveWeeks() {
+        return computeWeeks(state.activeStartDate, state.activeEndDate);
+      }
+
+      function getWeekData(wISO, mapObj) {
+        var m = mapObj || state.weeksMap;
+        if (!m[wISO]) m[wISO] = { slots: [null, null], unavailable: [] };
+        return m[wISO];
+      }
+
+      function getPerson(id) {
+        if (!id) return null;
+        for (var i = 0; i < state.staff.length; i++) {
+          if (state.staff[i].id === id) return state.staff[i];
+        }
+        return null;
+      }
+
+      function getHouseholds() {
+        var seen = {};
+        if (Array.isArray(state.households)) {
+          state.households.forEach(function (h) {
+            if (h && String(h).trim()) seen[String(h).trim()] = true;
+          });
+        }
+        state.staff.forEach(function (p) {
+          if (p.householdName && String(p.householdName).trim()) seen[String(p.householdName).trim()] = true;
+        });
+        return Object.keys(seen).sort(function (a, b) {
+          return a.localeCompare(b, 'it');
+        });
+      }
+
+      function isUnavailable(personId, wISO, mapObj) {
+        var m = mapObj || state.weeksMap;
+        var w = m[wISO];
+        if (!w || !Array.isArray(w.unavailable)) return false;
+        return w.unavailable.some(function (u) { return u.personId === personId; });
+      }
+
+      function getStats(personId, refWeekISO, extraMap) {
+        var primary = 0;
+        var subs = 0;
+        var inRest = false;
+        var lastWeek = null;
+
+        function scan(map) {
+          Object.keys(map).forEach(function (wISO) {
+            var w = map[wISO];
+            if (!w || !Array.isArray(w.slots)) return;
+            if (w.slots.indexOf(personId) !== -1) {
+              primary++;
+              if (!lastWeek || wISO > lastWeek) {
+                if (!refWeekISO || wISO < refWeekISO) lastWeek = wISO;
+              }
+              if (refWeekISO && wISO !== refWeekISO) {
+                var diff = Math.abs(weeksDiff(refWeekISO, wISO));
+                if (diff > 0 && diff <= REST_WEEKS) inRest = true;
+              }
+            }
+          });
+        }
+
+        scan(state.weeksMap);
+        if (extraMap) scan(extraMap);
+
+        var pObj = getPerson(personId);
+        state.substitutions.forEach(function (s) {
+          if (s.inId === personId || (!s.inId && pObj && s.inName === pObj.name)) {
+            subs++;
+            if (refWeekISO && s.weekISO && s.weekISO !== refWeekISO) {
+              var diff = Math.abs(weeksDiff(refWeekISO, s.weekISO));
+              if (diff > 0 && diff <= REST_WEEKS) inRest = true;
+            }
+          }
+        });
+
+        return {
+          primary: primary,
+          subs: subs,
+          total: primary + subs,
+          inRest: inRest,
+          lastWeek: lastWeek
+        };
+      }
+
+      function getRankedCandidates(wISO, excludeIds, partnerId, opts, mapObj, extraMap) {
+        var ex = excludeIds || [];
+        var m = mapObj || state.weeksMap;
+        var o = opts || state.options;
+        var partner = partnerId ? getPerson(partnerId) : null;
+        var needsCar = Boolean(partner && !partner.hasCar);
+        var weekData = getWeekData(wISO, m);
+
+        return state.staff
+          .filter(function (p) { return ex.indexOf(p.id) === -1; })
+          .map(function (p) {
+            var st = getStats(p.id, wISO, extraMap);
+            var unavail = isUnavailable(p.id, wISO, m);
+            var inSameWeek = weekData.slots.indexOf(p.id) !== -1;
+            var eligible = !unavail && !st.inRest && !inSameWeek;
+            var sameZone = Boolean(partner && partner.zone && p.zone && partner.zone === p.zone);
+            var sameHH = Boolean(partner && partner.householdName && p.householdName && partner.householdName === p.householdName);
+            var solvesCar = Boolean(needsCar && p.hasCar);
+
+            return {
+              person: p,
+              primary: st.primary,
+              subs: st.subs,
+              total: st.total,
+              inRest: st.inRest,
+              unavail: unavail,
+              eligible: eligible,
+              sameZone: sameZone,
+              sameHH: sameHH,
+              solvesCar: solvesCar
+            };
+          })
+          .sort(function (a, b) {
+            if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+            if (a.unavail !== b.unavail) return a.unavail ? 1 : -1;
+            if (o.requireCar && needsCar && a.solvesCar !== b.solvesCar) return a.solvesCar ? -1 : 1;
+            if (o.preferSameHousehold && partner && a.sameHH !== b.sameHH) return a.sameHH ? -1 : 1;
+            if (o.preferSameZone && partner && a.sameZone !== b.sameZone) return a.sameZone ? -1 : 1;
+            if (a.total !== b.total) return a.total - b.total;
+            return a.person.name.localeCompare(b.person.name, 'it');
+          });
+      }
+
+      function autoGenerateCycle() {
+        if (state.staff.length < 2) {
+          toast('Inserisci almeno 2 volontari per generare la rotazione.', 'error');
+          return;
+        }
+        var weeks = getActiveWeeks();
+        weeks.forEach(function (wISO) {
+          var wd = getWeekData(wISO);
+          wd.slots = [null, null];
+
+          var first = getRankedCandidates(wISO, [], null, {
+            requireCar: false,
+            preferSameZone: false,
+            preferSameHousehold: false
+          }).filter(function (c) { return c.eligible; });
+          if (first.length > 0) wd.slots[0] = first[0].person.id;
+
+          var partnerId = wd.slots[0];
+          var second = getRankedCandidates(wISO, [partnerId], partnerId, state.options)
+            .filter(function (c) { return c.eligible; });
+          if (second.length > 0) wd.slots[1] = second[0].person.id;
+        });
+
+        saveState();
+        renderAll();
+        toast('Rotazione del ciclo attivo generata.', 'success');
+      }
+
+      function generateDraft() {
+        if (state.staff.length < 2) {
+          toast('Inserisci almeno 2 volontari per generare la bozza.', 'error');
+          return;
+        }
+        var active = getActiveWeeks();
+        var count = active.length || DEFAULT_WEEKS;
+        var dStart = addDaysISO(active[active.length - 1], 7);
+        var dEnd = addDaysISO(dStart, count * 7 - 1);
+        var dWeeks = computeWeeks(dStart, dEnd);
+        var dMap = {};
+
+        dWeeks.forEach(function (wISO) {
+          dMap[wISO] = { slots: [null, null], unavailable: [] };
+
+          var first = getRankedCandidates(wISO, [], null, {
+            requireCar: false,
+            preferSameZone: false,
+            preferSameHousehold: false
+          }, dMap, dMap).filter(function (c) { return c.eligible; });
+          if (first.length > 0) dMap[wISO].slots[0] = first[0].person.id;
+
+          var partnerId = dMap[wISO].slots[0];
+          var second = getRankedCandidates(wISO, [partnerId], partnerId, state.options, dMap, dMap)
+            .filter(function (c) { return c.eligible; });
+          if (second.length > 0) dMap[wISO].slots[1] = second[0].person.id;
+        });
+
+        state.pendingDraft = {
+          startDate: dStart,
+          endDate: dEnd,
+          weeksMap: dMap
+        };
+        saveState();
+        renderAll();
+        toast('Bozza del ciclo successivo generata.', 'success');
+      }
+
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        openModal(
+          '<div class="modal-head">' +
+            '<div style="font-weight:800;font-size:15px;">' + esc(title) + '</div>' +
+            '<button id="m-close" class="btn btn-icon" type="button">' + ICONS.close + '</button>' +
+          '</div>' +
+          '<div class="modal-body">' +
+            '<p style="margin:0;font-size:14px;color:#334155;">' + esc(message) + '</p>' +
+            '<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">' +
+              '<button id="m-cancel" class="btn" type="button">Annulla</button>' +
+              '<button id="m-ok" class="btn btn-danger" type="button">' + esc(confirmLabel) + '</button>' +
+            '</div>' +
+          '</div>'
+        );
+        document.getElementById('m-close').addEventListener('click', closeModal);
+        document.getElementById('m-cancel').addEventListener('click', closeModal);
+        document.getElementById('m-ok').addEventListener('click', function () {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      function openSlotPicker(wISO, wIdx, sIdx, isDraft) {
+        var mapObj = isDraft ? state.pendingDraft.weeksMap : state.weeksMap;
+        var wd = getWeekData(wISO, mapObj);
+        var curId = wd.slots[sIdx];
+        var otherId = wd.slots[sIdx === 0 ? 1 : 0];
+        var cands = getRankedCandidates(wISO, [otherId], otherId, state.options, mapObj, isDraft ? mapObj : null);
+
+        var rows = cands.map(function (c) {
+          var cls = 'cand-btn';
+          var badge = '<span class="badge badge-success">Idoneo</span>';
+          if (c.unavail) { cls += ' unavail'; badge = '<span class="badge badge-danger">Indisponibile</span>'; }
+          else if (c.inRest) { cls += ' rest'; badge = '<span class="badge badge-warning">In stacco</span>'; }
+          else if (c.solvesCar) { cls += ' top'; badge = '<span class="badge badge-sky">Copre auto</span>'; }
+          else if (c.sameHH) { cls += ' top'; badge = '<span class="badge badge-purple">Stesso nucleo</span>'; }
+
+          return (
+            '<button class="' + cls + '" data-pick="' + esc(c.person.id) + '" type="button">' +
+              '<div style="min-width:0;">' +
+                '<div class="person-name">' + esc(c.person.name) + (c.person.id === curId ? ' (attuale)' : '') + '</div>' +
+                '<div class="meta-row">' +
+                  (c.person.hasCar ? '<span class="badge badge-sky">Auto</span>' : '') +
+                  (c.person.zone ? '<span class="badge badge-neutral">' + esc(c.person.zone) + '</span>' : '') +
+                  (c.person.serviceGroup ? '<span class="badge badge-teal">' + esc(c.person.serviceGroup) + '</span>' : '') +
+                  (c.person.householdName ? '<span class="badge badge-purple">' + esc(c.person.householdName) + '</span>' : '') +
+                  '<span style="font-size:11px;color:#64748b;">Tot: ' + c.total + ' (Tit: ' + c.primary + ', Sost: ' + c.subs + ')</span>' +
+                '</div>' +
+              '</div>' +
+              badge +
+            '</button>'
+          );
+        }).join('');
+
+        openModal(
+          '<div class="modal-head">' +
+            '<div>' +
+              '<div style="font-weight:800;font-size:15px;">' + (isDraft ? '[Bozza] ' : '') + 'Assegna Persona ' + (sIdx + 1) + ' - Sett. ' + (wIdx + 1) + '</div>' +
+              '<div style="font-size:12px;color:#64748b;">' + esc(fmtRange(wISO)) + '</div>' +
+            '</div>' +
+            '<button id="m-close" class="btn btn-icon" type="button">' + ICONS.close + '</button>' +
+          '</div>' +
+          '<div class="modal-body">' +
+            (curId ? '<button id="m-clear" class="btn btn-danger btn-sm" type="button" style="align-self:flex-start;">Libera questo posto</button>' : '') +
+            (cands.length === 0 ? '<div style="text-align:center;color:#64748b;padding:16px;">Nessun volontario disponibile.</div>' : rows) +
+          '</div>'
+        );
+
+        document.getElementById('m-close').addEventListener('click', closeModal);
+        var clr = document.getElementById('m-clear');
+        if (clr) {
+          clr.addEventListener('click', function () {
+            wd.slots[sIdx] = null;
+            saveState();
+            closeModal();
+            renderAll();
+          });
+        }
+        document.querySelectorAll('[data-pick]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            wd.slots[sIdx] = btn.getAttribute('data-pick');
+            saveState();
+            closeModal();
+            renderAll();
+          });
+        });
+      }
+
+      function openSubModal(wISO, wIdx, sIdx) {
+        var wd = getWeekData(wISO);
+        var outId = wd.slots[sIdx];
+        var outP = getPerson(outId);
+        if (!outP) return;
+        var otherId = wd.slots[sIdx === 0 ? 1 : 0];
+        var cands = getRankedCandidates(wISO, [outId, otherId], otherId, {
+          requireCar: true,
+          preferSameZone: true,
+          preferSameHousehold: true
+        });
+
+        var rows = cands.map(function (c, idx) {
+          var cls = 'cand-btn';
+          var badge = '<span class="badge badge-success">Idoneo</span>';
+          if (c.unavail) { cls += ' unavail'; badge = '<span class="badge badge-danger">Indisponibile</span>'; }
+          else if (c.inRest) { cls += ' rest'; badge = '<span class="badge badge-warning">In stacco</span>'; }
+          else if (c.solvesCar) { cls += ' top'; badge = '<span class="badge badge-sky">Copre auto</span>'; }
+          else if (c.sameHH) { cls += ' top'; badge = '<span class="badge badge-purple">Stesso nucleo</span>'; }
+          else if (idx < 3 && c.eligible) { cls += ' top'; badge = '<span class="badge badge-success">Consigliato</span>'; }
+
+          return (
+            '<button class="' + cls + '" data-sub="' + esc(c.person.id) + '" type="button">' +
+              '<div style="min-width:0;">' +
+                '<div class="person-name">' + esc(c.person.name) + '</div>' +
+                '<div class="meta-row">' +
+                  (c.person.hasCar ? '<span class="badge badge-sky">Auto</span>' : '') +
+                  (c.person.zone ? '<span class="badge badge-neutral">' + esc(c.person.zone) + '</span>' : '') +
+                  (c.person.serviceGroup ? '<span class="badge badge-teal">' + esc(c.person.serviceGroup) + '</span>' : '') +
+                  (c.person.householdName ? '<span class="badge badge-purple">' + esc(c.person.householdName) + '</span>' : '') +
+                  '<span style="font-size:11px;color:#64748b;">Tot: ' + c.total + '</span>' +
+                '</div>' +
+              '</div>' +
+              badge +
+            '</button>'
+          );
+        }).join('');
+
+        openModal(
+          '<div class="modal-head">' +
+            '<div>' +
+              '<div style="font-weight:800;font-size:15px;">Sostituisci ' + esc(outP.name) + '</div>' +
+              '<div style="font-size:12px;color:#64748b;">Sett. ' + (wIdx + 1) + ': ' + esc(fmtRange(wISO)) + '</div>' +
+            '</div>' +
+            '<button id="m-close" class="btn btn-icon" type="button">' + ICONS.close + '</button>' +
+          '</div>' +
+          '<div style="padding:12px 18px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">' +
+            '<label class="label" for="sub-reason">Motivo indisponibilità (opzionale)</label>' +
+            '<input id="sub-reason" class="input" type="text" placeholder="Es. Ferie, malattia, permesso..." />' +
+          '</div>' +
+          '<div class="modal-body">' + rows + '</div>'
+        );
+
+        document.getElementById('m-close').addEventListener('click', closeModal);
+        document.querySelectorAll('[data-sub]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var inId = btn.getAttribute('data-sub');
+            var inP = getPerson(inId);
+            if (!inP) return;
+            var reason = document.getElementById('sub-reason').value.trim();
+
+            wd.unavailable = wd.unavailable.filter(function (u) { return u.personId !== outId; });
+            wd.unavailable.push({ personId: outId, reason: reason });
+            wd.slots[sIdx] = inId;
+
+            state.substitutions.unshift({
+              id: genId('sub'),
+              date: new Date().toLocaleDateString('it-IT'),
+              weekISO: wISO,
+              weekLabel: 'Sett. ' + (wIdx + 1) + ' (' + fmtRange(wISO) + ')',
+              outId: outId,
+              outName: outP.name,
+              inId: inId,
+              inName: inP.name,
+              reason: reason || 'Non specificato'
+            });
+
+            saveState();
+            closeModal();
+            renderAll();
+            toast('Sostituzione registrata.', 'success');
+          });
+        });
+      }
+
+      function openPersonModal(person) {
+        var isEdit = Boolean(person);
+        var curZone = person && person.zone ? person.zone : '';
+        var curGroup = person && person.serviceGroup ? person.serviceGroup : '';
+        var curHH = person && person.householdName ? person.householdName : '';
+        var zOpts = '<option value=""' + (curZone === '' ? ' selected' : '') + '>Nessuna zona</option>' +
+          state.zones.map(function (z) {
+            return '<option value="' + esc(z) + '"' + (z === curZone ? ' selected' : '') + '>' + esc(z) + '</option>';
+          }).join('');
+        var gOpts = '<option value=""' + (curGroup === '' ? ' selected' : '') + '>Nessun gruppo</option>' +
+          state.serviceGroups.map(function (g) {
+            return '<option value="' + esc(g) + '"' + (g === curGroup ? ' selected' : '') + '>' + esc(g) + '</option>';
+          }).join('');
+        var hhOpts = '<option value=""' + (curHH === '' ? ' selected' : '') + '>Nessun nucleo familiare</option>' +
+          getHouseholds().map(function (h) {
+            return '<option value="' + esc(h) + '"' + (h === curHH ? ' selected' : '') + '>' + esc(h) + '</option>';
+          }).join('');
+
+        openModal(
+          '<div class="modal-head">' +
+            '<div style="font-weight:800;font-size:15px;">' + (isEdit ? 'Modifica volontario' : 'Nuovo volontario') + '</div>' +
+            '<button id="m-close" class="btn btn-icon" type="button">' + ICONS.close + '</button>' +
+          '</div>' +
+          '<div class="modal-body">' +
+            '<div>' +
+              '<label class="label" for="p-name">Nome e cognome *</label>' +
+              '<input id="p-name" class="input" type="text" value="' + esc(person ? person.name : '') + '" placeholder="Es. Mario Rossi" />' +
+            '</div>' +
+            '<label class="check-pill">' +
+              '<input id="p-car" type="checkbox"' + (person && person.hasCar ? ' checked' : '') + ' />' +
+              'Auto disponibile' +
+            '</label>' +
+            '<div>' +
+              '<label class="label" for="p-zone">Zona</label>' +
+              '<select id="p-zone" class="select">' + zOpts + '</select>' +
+              '<div style="display:flex;gap:6px;margin-top:6px;">' +
+                '<input id="p-new-zone" class="input" type="text" placeholder="Nuova zona..." style="min-height:36px;padding:7px 10px;font-size:13px;" />' +
+                '<button id="p-add-zone-btn" class="btn btn-sm" type="button" style="flex-shrink:0;">+ Aggiungi</button>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="label" for="p-group">Gruppo di servizio</label>' +
+              '<select id="p-group" class="select">' + gOpts + '</select>' +
+              '<div style="display:flex;gap:6px;margin-top:6px;">' +
+                '<input id="p-new-group" class="input" type="text" placeholder="Nuovo gruppo..." style="min-height:36px;padding:7px 10px;font-size:13px;" />' +
+                '<button id="p-add-group-btn" class="btn btn-sm" type="button" style="flex-shrink:0;">+ Aggiungi</button>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="label" for="p-hh">Nucleo familiare</label>' +
+              '<select id="p-hh" class="select">' + hhOpts + '</select>' +
+              '<div style="display:flex;gap:6px;margin-top:6px;">' +
+                '<input id="p-new-hh" class="input" type="text" placeholder="Nuovo nucleo familiare..." style="min-height:36px;padding:7px 10px;font-size:13px;" />' +
+                '<button id="p-add-hh-btn" class="btn btn-sm" type="button" style="flex-shrink:0;">+ Aggiungi</button>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="label" for="p-note">Note (opzionale)</label>' +
+              '<textarea id="p-note" class="textarea" style="min-height:70px;" placeholder="Telefono o disponibilità...">' + esc(person ? person.note : '') + '</textarea>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">' +
+              '<button id="m-cancel" class="btn" type="button">Annulla</button>' +
+              '<button id="m-save" class="btn btn-primary" type="button">' + (isEdit ? 'Salva' : 'Aggiungi') + '</button>' +
+            '</div>' +
+          '</div>'
+        );
+
+        document.getElementById('m-close').addEventListener('click', closeModal);
+        document.getElementById('m-cancel').addEventListener('click', closeModal);
+
+        document.getElementById('p-add-zone-btn').addEventListener('click', function () {
+          var inp = document.getElementById('p-new-zone');
+          var val = inp.value.trim();
+          if (!val) return;
+          var existing = state.zones.find(function (z) { return z.toLowerCase() === val.toLowerCase(); });
+          var targetVal = existing || val;
+          if (!existing) {
+            state.zones.push(val);
+            saveState();
+            var opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            document.getElementById('p-zone').appendChild(opt);
+            toast('Zona "' + val + '" aggiunta.', 'success');
+          }
+          document.getElementById('p-zone').value = targetVal;
+          inp.value = '';
+        });
+
+        document.getElementById('p-add-group-btn').addEventListener('click', function () {
+          var inp = document.getElementById('p-new-group');
+          var val = inp.value.trim();
+          if (!val) return;
+          var existing = state.serviceGroups.find(function (g) { return g.toLowerCase() === val.toLowerCase(); });
+          var targetVal = existing || val;
+          if (!existing) {
+            state.serviceGroups.push(val);
+            saveState();
+            var opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            document.getElementById('p-group').appendChild(opt);
+            toast('Gruppo "' + val + '" aggiunto.', 'success');
+          }
+          document.getElementById('p-group').value = targetVal;
+          inp.value = '';
+        });
+
+        document.getElementById('p-add-hh-btn').addEventListener('click', function () {
+          var inp = document.getElementById('p-new-hh');
+          var val = inp.value.trim();
+          if (!val) return;
+          if (!Array.isArray(state.households)) state.households = [];
+          var allHH = getHouseholds();
+          var existing = allHH.find(function (h) { return h.toLowerCase() === val.toLowerCase(); });
+          var targetVal = existing || val;
+          if (!existing) {
+            state.households.push(val);
+            saveState();
+            var opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            document.getElementById('p-hh').appendChild(opt);
+            toast('Nucleo familiare "' + val + '" aggiunto.', 'success');
+          }
+          document.getElementById('p-hh').value = targetVal;
+          inp.value = '';
+        });
+
+        document.getElementById('m-save').addEventListener('click', function () {
+          var name = document.getElementById('p-name').value.trim();
+          if (!name) {
+            toast('Inserisci nome e cognome.', 'error');
+            return;
+          }
+          var obj = {
+            hasCar: document.getElementById('p-car').checked,
+            zone: document.getElementById('p-zone').value || '',
+            serviceGroup: document.getElementById('p-group').value || '',
+            householdName: document.getElementById('p-hh').value || '',
+            note: document.getElementById('p-note').value.trim()
+          };
+          if (isEdit) {
+            person.name = name;
+            person.hasCar = obj.hasCar;
+            person.zone = obj.zone;
+            person.serviceGroup = obj.serviceGroup;
+            person.householdName = obj.householdName;
+            person.note = obj.note;
+            toast('Volontario aggiornato.', 'success');
+          } else {
+            state.staff.push({
+              id: genId('v'),
+              name: name,
+              hasCar: obj.hasCar,
+              zone: obj.zone,
+              serviceGroup: obj.serviceGroup,
+              householdName: obj.householdName,
+              note: obj.note
+            });
+            toast('Volontario aggiunto.', 'success');
+          }
+          saveState();
+          closeModal();
+          renderAll();
+        });
+      }
+
+      function renderWeekList(container, weeks, mapObj, isDraft) {
+        container.innerHTML = weeks.map(function (wISO, idx) {
+          var wd = getWeekData(wISO, mapObj);
+          var p1 = getPerson(wd.slots[0]);
+          var p2 = getPerson(wd.slots[1]);
+          var both = Boolean(p1 && p2);
+          var noCar = both && !p1.hasCar && !p2.hasCar;
+          var diffZone = both && p1.zone && p2.zone && p1.zone !== p2.zone;
+          var sameHH = both && p1.householdName && p1.householdName === p2.householdName;
+
+          var slotsHtml = [0, 1].map(function (sIdx) {
+            var p = sIdx === 0 ? p1 : p2;
+            if (!p) {
+              return (
+                '<button class="slot-empty" data-assign="' + esc(wISO) + '" data-idx="' + idx + '" data-slot="' + sIdx + '" data-draft="' + (isDraft ? '1' : '0') + '" type="button">' +
+                  ICONS.plus + ' Assegna Persona ' + (sIdx + 1) +
+                '</button>'
+              );
+            }
+            var st = getStats(p.id, wISO, isDraft ? mapObj : null);
+            var conflict = st.inRest || isUnavailable(p.id, wISO, mapObj);
+            return (
+              '<div class="slot-box' + (conflict ? ' conflict' : '') + '">' +
+                '<div style="min-width:0;">' +
+                  '<div class="person-name">' + esc(p.name) + '</div>' +
+                  '<div class="meta-row">' +
+                    (p.hasCar ? '<span class="badge badge-sky">Auto</span>' : '') +
+                    (p.zone ? '<span class="badge badge-neutral">' + esc(p.zone) + '</span>' : '') +
+                    (p.serviceGroup ? '<span class="badge badge-teal">' + esc(p.serviceGroup) + '</span>' : '') +
+                    (p.householdName ? '<span class="badge badge-purple">' + esc(p.householdName) + '</span>' : '') +
+                    (st.inRest ? '<span class="badge badge-warning">In stacco</span>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+                  (!isDraft ? '<button class="btn btn-warning btn-sm" data-sub="' + esc(wISO) + '" data-idx="' + idx + '" data-slot="' + sIdx + '" type="button">Sostituisci</button>' : '') +
+                  '<button class="btn btn-sm" data-assign="' + esc(wISO) + '" data-idx="' + idx + '" data-slot="' + sIdx + '" data-draft="' + (isDraft ? '1' : '0') + '" type="button">Cambia</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          return (
+            '<article class="week-card' + (isDraft ? ' draft-card' : '') + (noCar ? ' alert-car' : '') + '">' +
+              '<div class="week-head">' +
+                '<div style="display:flex;align-items:center;gap:8px;">' +
+                  '<span class="week-num' + (isDraft ? ' draft' : '') + '">Sett. ' + (idx + 1) + '</span>' +
+                  '<span class="week-range">' + esc(fmtRange(wISO)) + '</span>' +
+                '</div>' +
+                '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                  (sameHH ? '<span class="badge badge-purple">Stesso nucleo</span>' : '') +
+                  (noCar ? '<span class="badge badge-danger">Nessuna auto</span>' : '') +
+                  (diffZone ? '<span class="badge badge-warning">Zone diverse</span>' : '') +
+                  '<span class="badge ' + (both ? 'badge-success' : 'badge-neutral') + '">' + (both ? 'Completa' : 'Incompleta') + '</span>' +
+                '</div>' +
+              '</div>' +
+              slotsHtml +
+            '</article>'
+          );
+        }).join('');
+
+        container.querySelectorAll('[data-assign]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openSlotPicker(
+              btn.getAttribute('data-assign'),
+              Number(btn.getAttribute('data-idx')),
+              Number(btn.getAttribute('data-slot')),
+              btn.getAttribute('data-draft') === '1'
+            );
+          });
+        });
+        if (!isDraft) {
+          container.querySelectorAll('[data-sub]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              openSubModal(
+                btn.getAttribute('data-sub'),
+                Number(btn.getAttribute('data-idx')),
+                Number(btn.getAttribute('data-slot'))
+              );
+            });
+          });
+        }
+      }
+
+      function renderTurni() {
+        var weeks = getActiveWeeks();
+        document.getElementById('start-date-input').value = state.activeStartDate;
+        document.getElementById('end-date-input').value = state.activeEndDate;
+        document.getElementById('opt-require-car').checked = state.options.requireCar;
+        document.getElementById('opt-prefer-zone').checked = state.options.preferSameZone;
+        document.getElementById('opt-prefer-household').checked = state.options.preferSameHousehold;
+
+        document.getElementById('empty-staff-banner').style.display = state.staff.length === 0 ? 'flex' : 'none';
+        document.getElementById('active-period-label').textContent =
+          fmtShort(weeks[0]) + ' - ' + fmtShort(addDaysISO(weeks[weeks.length - 1], 6)) + ' (' + weeks.length + ' sett.)';
+
+        renderWeekList(document.getElementById('weeks-grid'), weeks, state.weeksMap, false);
+
+        var draftBox = document.getElementById('draft-container');
+        if (state.pendingDraft && state.pendingDraft.startDate) {
+          draftBox.style.display = 'block';
+          var dWeeks = computeWeeks(state.pendingDraft.startDate, state.pendingDraft.endDate);
+          document.getElementById('draft-subtitle').textContent =
+            fmtShort(dWeeks[0]) + ' - ' + fmtShort(addDaysISO(dWeeks[dWeeks.length - 1], 6)) + ' (' + dWeeks.length + ' sett.)';
+          renderWeekList(document.getElementById('draft-grid'), dWeeks, state.pendingDraft.weeksMap, true);
+        } else {
+          draftBox.style.display = 'none';
+        }
+      }
+
+      function renderVolontari() {
+        var query = document.getElementById('staff-search').value.trim().toLowerCase();
+        var zoneSel = document.getElementById('staff-filter-zone');
+        var groupSel = document.getElementById('staff-filter-group');
+        var zoneVal = zoneSel.value || 'all';
+        var groupVal = groupSel.value || 'all';
+        var onlyCar = document.getElementById('staff-filter-car').checked;
+
+        zoneSel.innerHTML =
+          '<option value="all">Tutte le zone</option>' +
+          '<option value="__none__"' + (zoneVal === '__none__' ? ' selected' : '') + '>Nessuna zona</option>' +
+          state.zones.map(function (z) {
+            return '<option value="' + esc(z) + '"' + (z === zoneVal ? ' selected' : '') + '>' + esc(z) + '</option>';
+          }).join('');
+
+        groupSel.innerHTML =
+          '<option value="all">Tutti i gruppi</option>' +
+          '<option value="__none__"' + (groupVal === '__none__' ? ' selected' : '') + '>Nessun gruppo</option>' +
+          state.serviceGroups.map(function (g) {
+            return '<option value="' + esc(g) + '"' + (g === groupVal ? ' selected' : '') + '>' + esc(g) + '</option>';
+          }).join('');
+
+        var zWrap = document.getElementById('zones-chips');
+        if (state.zones.length === 0) {
+          zWrap.innerHTML = '<span style="font-size:12.5px;color:#64748b;">Nessuna zona inserita. Aggiungine una qui sopra.</span>';
+        } else {
+          zWrap.innerHTML = state.zones.map(function (z) {
+            return '<span class="chip">' + esc(z) + ' <button class="chip-del" data-del-zone="' + esc(z) + '" type="button">&times;</button></span>';
+          }).join('');
+          zWrap.querySelectorAll('[data-del-zone]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var zName = btn.getAttribute('data-del-zone');
+              state.zones = state.zones.filter(function (z) { return z !== zName; });
+              state.staff.forEach(function (p) { if (p.zone === zName) p.zone = ''; });
+              saveState();
+              renderAll();
+              toast('Zona rimossa.', 'info');
+            });
+          });
+        }
+
+        var gWrap = document.getElementById('groups-chips');
+        if (state.serviceGroups.length === 0) {
+          gWrap.innerHTML = '<span style="font-size:12.5px;color:#64748b;">Nessun gruppo di servizio inserito. Aggiungine uno qui sopra.</span>';
+        } else {
+          gWrap.innerHTML = state.serviceGroups.map(function (g) {
+            return '<span class="chip chip-group">' + esc(g) + ' <button class="chip-del" data-del-group="' + esc(g) + '" type="button">&times;</button></span>';
+          }).join('');
+          gWrap.querySelectorAll('[data-del-group]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var gName = btn.getAttribute('data-del-group');
+              state.serviceGroups = state.serviceGroups.filter(function (g) { return g !== gName; });
+              state.staff.forEach(function (p) { if (p.serviceGroup === gName) p.serviceGroup = ''; });
+              saveState();
+              renderAll();
+              toast('Gruppo rimosso.', 'info');
+            });
+          });
+        }
+
+        var hWrap = document.getElementById('households-chips');
+        var allHH = getHouseholds();
+        if (allHH.length === 0) {
+          hWrap.innerHTML = '<span style="font-size:12.5px;color:#64748b;">Nessun nucleo familiare inserito. Aggiungine uno qui sopra.</span>';
+        } else {
+          hWrap.innerHTML = allHH.map(function (h) {
+            return '<span class="chip" style="background:var(--purple-soft);color:var(--purple);border:1px solid var(--purple-border);">' + esc(h) + ' <button class="chip-del" data-del-hh="' + esc(h) + '" type="button">&times;</button></span>';
+          }).join('');
+          hWrap.querySelectorAll('[data-del-hh]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var hName = btn.getAttribute('data-del-hh');
+              state.households = (state.households || []).filter(function (h) { return h !== hName; });
+              state.staff.forEach(function (p) { if (p.householdName === hName) p.householdName = ''; });
+              saveState();
+              renderAll();
+              toast('Nucleo familiare rimosso.', 'info');
+            });
+          });
+        }
+
+        var items = state.staff.slice();
+        if (query) {
+          items = items.filter(function (p) {
+            return p.name.toLowerCase().indexOf(query) !== -1 ||
+              (p.zone || '').toLowerCase().indexOf(query) !== -1 ||
+              (p.serviceGroup || '').toLowerCase().indexOf(query) !== -1 ||
+              (p.householdName || '').toLowerCase().indexOf(query) !== -1 ||
+              (p.note || '').toLowerCase().indexOf(query) !== -1;
+          });
+        }
+        if (zoneVal === '__none__') items = items.filter(function (p) { return !p.zone; });
+        else if (zoneVal !== 'all') items = items.filter(function (p) { return p.zone === zoneVal; });
+        if (groupVal === '__none__') items = items.filter(function (p) { return !p.serviceGroup; });
+        else if (groupVal !== 'all') items = items.filter(function (p) { return p.serviceGroup === groupVal; });
+        if (onlyCar) items = items.filter(function (p) { return p.hasCar; });
+        items.sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
+
+        document.getElementById('staff-summary').textContent = state.staff.length + ' volontari registrati';
+        var list = document.getElementById('staff-list');
+
+        if (state.staff.length === 0) {
+          list.innerHTML =
+            '<div class="card" style="grid-column:1/-1;text-align:center;padding:34px 20px;">' +
+              '<div style="font-size:16px;font-weight:800;margin-bottom:6px;">Nessun volontario inserito</div>' +
+              '<div style="font-size:13px;color:#64748b;margin-bottom:14px;">Inizia ad aggiungere manualmente i volontari alla lista.</div>' +
+              '<button id="btn-empty-add" class="btn btn-primary btn-sm" type="button">' + ICONS.plus + ' Aggiungi il primo volontario</button>' +
+            '</div>';
+          document.getElementById('btn-empty-add').addEventListener('click', function () {
+            openPersonModal(null);
+          });
+          return;
+        }
+
+        if (items.length === 0) {
+          list.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:#64748b;">Nessun volontario trovato con i filtri attuali.</div>';
+          return;
+        }
+
+        list.innerHTML = items.map(function (p) {
+          return (
+            '<div class="staff-card">' +
+              '<div>' +
+                '<div class="person-name">' + esc(p.name) + '</div>' +
+                '<div class="meta-row">' +
+                  '<button class="car-toggle' + (p.hasCar ? ' active' : '') + '" data-toggle-car="' + esc(p.id) + '" type="button">' +
+                    (p.hasCar ? 'Auto: Sì' : 'No auto') +
+                  '</button>' +
+                  (p.zone ? '<span class="badge badge-neutral">' + esc(p.zone) + '</span>' : '<span class="badge badge-neutral">Nessuna zona</span>') +
+                  (p.serviceGroup ? '<span class="badge badge-teal">' + esc(p.serviceGroup) + '</span>' : '') +
+                  (p.householdName ? '<span class="badge badge-purple">' + esc(p.householdName) + '</span>' : '') +
+                '</div>' +
+                (p.note ? '<div style="font-size:12px;color:#64748b;margin-top:6px;">' + esc(p.note) + '</div>' : '') +
+              '</div>' +
+              '<div class="staff-footer">' +
+                '<button class="btn btn-sm" data-edit="' + esc(p.id) + '" type="button">Modifica</button>' +
+                '<button class="btn btn-danger btn-sm" data-del="' + esc(p.id) + '" type="button">Elimina</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        list.querySelectorAll('[data-toggle-car]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var p = getPerson(btn.getAttribute('data-toggle-car'));
+            if (!p) return;
+            p.hasCar = !p.hasCar;
+            saveState();
+            renderAll();
+          });
+        });
+        list.querySelectorAll('[data-edit]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var p = getPerson(btn.getAttribute('data-edit'));
+            if (p) openPersonModal(p);
+          });
+        });
+        list.querySelectorAll('[data-del]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-del');
+            state.staff = state.staff.filter(function (x) { return x.id !== id; });
+            Object.keys(state.weeksMap).forEach(function (k) {
+              var w = state.weeksMap[k];
+              if (w && Array.isArray(w.slots)) {
+                w.slots = w.slots.map(function (sId) { return sId === id ? null : sId; });
+              }
+            });
+            saveState();
+            renderAll();
+            toast('Volontario eliminato.', 'info');
+          });
+        });
+      }
+
+      function renderStatistiche() {
+        var refWeek = getActiveWeeks()[0];
+        var dir = statsSort.dir === 'asc' ? 1 : -1;
+        var rows = state.staff.map(function (p) {
+          return { person: p, st: getStats(p.id, refWeek) };
+        });
+
+        rows.sort(function (a, b) {
+          var c = statsSort.col;
+          if (c === 'name') return dir * a.person.name.localeCompare(b.person.name, 'it');
+          if (c === 'primary') return dir * (a.st.primary - b.st.primary);
+          if (c === 'subs') return dir * (a.st.subs - b.st.subs);
+          if (c === 'car') return dir * ((a.person.hasCar ? 1 : 0) - (b.person.hasCar ? 1 : 0));
+          if (c === 'zone') return dir * (a.person.zone || '').localeCompare(b.person.zone || '', 'it');
+          if (c === 'group') return dir * (a.person.serviceGroup || '').localeCompare(b.person.serviceGroup || '', 'it');
+          if (c === 'household') return dir * (a.person.householdName || '').localeCompare(b.person.householdName || '', 'it');
+          if (c === 'rest') return dir * ((a.st.inRest ? 1 : 0) - (b.st.inRest ? 1 : 0));
+          return dir * (a.st.total - b.st.total) || a.person.name.localeCompare(b.person.name, 'it');
+        });
+
+        var tbody = document.getElementById('stats-table-body');
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px;">Nessun volontario inserito.</td></tr>';
+        } else {
+          tbody.innerHTML = rows.map(function (r) {
+            return (
+              '<tr>' +
+                '<td><strong>' + esc(r.person.name) + '</strong></td>' +
+                '<td><strong>' + r.st.total + '</strong></td>' +
+                '<td>' + r.st.primary + '</td>' +
+                '<td>' + r.st.subs + '</td>' +
+                '<td>' + (r.person.hasCar ? 'Sì' : 'No') + '</td>' +
+                '<td>' + esc(r.person.zone || '-') + '</td>' +
+                '<td>' + esc(r.person.serviceGroup || '-') + '</td>' +
+                '<td>' + esc(r.person.householdName || '-') + '</td>' +
+                '<td><span class="badge ' + (r.st.inRest ? 'badge-warning' : 'badge-success') + '">' + (r.st.inRest ? 'In stacco' : 'Disponibile') + '</span></td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        var subBody = document.getElementById('subs-table-body');
+        if (state.substitutions.length === 0) {
+          subBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">Nessuna sostituzione registrata.</td></tr>';
+        } else {
+          subBody.innerHTML = state.substitutions.map(function (s) {
+            return (
+              '<tr>' +
+                '<td>' + esc(s.date) + '</td>' +
+                '<td><strong>' + esc(s.weekLabel) + '</strong></td>' +
+                '<td>' + esc(s.outName) + '</td>' +
+                '<td><strong style="color:#047857;">' + esc(s.inName) + '</strong></td>' +
+                '<td>' + esc(s.reason) + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderPrint() {
+        var weeks = getActiveWeeks();
+        function fmtP(p) {
+          if (!p) return '&mdash;';
+          var details = [];
+          if (p.hasCar) details.push('Auto');
+          if (p.zone) details.push('Zona: ' + p.zone);
+          if (p.serviceGroup) details.push('Gruppo: ' + p.serviceGroup);
+          if (p.householdName) details.push('Nucleo: ' + p.householdName);
+          return '<strong>' + esc(p.name) + '</strong>' + (details.length ? '<br/><span style="font-size:8pt;color:#475569;">' + esc(details.join(' · ')) + '</span>' : '');
+        }
+
+        var rows = weeks.map(function (wISO, idx) {
+          var wd = getWeekData(wISO);
+          var p1 = getPerson(wd.slots[0]);
+          var p2 = getPerson(wd.slots[1]);
+          var badges = '';
+          if (p1 && p2 && !p1.hasCar && !p2.hasCar) badges += '<div class="print-badge">Nessuna auto</div>';
+          if (p1 && p2 && p1.zone && p2.zone && p1.zone !== p2.zone) badges += '<div class="print-badge">Zone diverse</div>';
+          state.substitutions.filter(function (s) { return s.weekISO === wISO; }).forEach(function (s) {
+            badges += '<div class="print-badge">Sost.: ' + esc(s.outName) + ' -&gt; ' + esc(s.inName) + '</div>';
+          });
+          if (!badges) badges = (p1 && p2) ? 'Confermata' : 'Da completare';
+
+          return '<tr><td><strong>Sett. ' + (idx + 1) + '</strong></td><td>' + esc(fmtRange(wISO)) + '</td><td>' + fmtP(p1) + '</td><td>' + fmtP(p2) + '</td><td>' + badges + '</td></tr>';
+        }).join('');
+
+        var notesHtml = state.pdfNotes.trim()
+          ? '<div class="print-notes"><strong>Note:</strong><br/>' + esc(state.pdfNotes.trim()) + '</div>'
+          : '';
+
+        document.getElementById('print-area').innerHTML =
+          '<div class="print-header">' +
+            '<div>' +
+              '<h1 class="print-title">Gestione visite sorelle casa di riposo</h1>' +
+              '<p class="print-sub">Periodo: ' + esc(fmtShort(weeks[0]) + ' - ' + fmtShort(addDaysISO(weeks[weeks.length - 1], 6))) + ' (' + weeks.length + ' settimane)</p>' +
+            '</div>' +
+            '<div style="font-size:8.5pt;color:#475569;">Generato il ' + new Date().toLocaleDateString('it-IT') + '</div>' +
+          '</div>' +
+          '<table class="print-table">' +
+            '<thead><tr><th>Sett.</th><th>Date</th><th>Persona 1</th><th>Persona 2</th><th>Stato / Note</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+          notesHtml;
+      }
+
+      function renderAll() {
+        renderTurni();
+        renderVolontari();
+        renderStatistiche();
+        document.getElementById('pdf-notes-input').value = state.pdfNotes;
+        document.getElementById('last-backup-label').textContent = state.lastBackupAt
+          ? 'Ultimo backup: ' + state.lastBackupAt
+          : 'Ultimo backup: mai effettuato';
+        renderPrint();
+      }
+
+      /* Eventi UI */
+      document.getElementById('btn-apply-dates').addEventListener('click', function () {
+        var s = document.getElementById('start-date-input').value;
+        var e = document.getElementById('end-date-input').value;
+        if (!s || !e) { toast('Seleziona inizio e fine ciclo.', 'error'); return; }
+        if (parseISO(e).getTime() < parseISO(s).getTime()) { toast('La data di fine deve essere successiva a quella di inizio.', 'error'); return; }
+        state.activeStartDate = getMondayISO(parseISO(s));
+        state.activeEndDate = e;
+        saveState();
+        renderAll();
+        toast('Date del ciclo aggiornate.', 'success');
+      });
+
+      document.getElementById('btn-auto-generate').addEventListener('click', autoGenerateCycle);
+      document.getElementById('btn-open-draft').addEventListener('click', generateDraft);
+      document.getElementById('btn-regen-draft').addEventListener('click', generateDraft);
+      document.getElementById('btn-discard-draft').addEventListener('click', function () {
+        state.pendingDraft = null;
+        saveState();
+        renderAll();
+        toast('Bozza scartata.', 'info');
+      });
+      document.getElementById('btn-approve-draft').addEventListener('click', function () {
+        if (!state.pendingDraft) return;
+        state.activeStartDate = state.pendingDraft.startDate;
+        state.activeEndDate = state.pendingDraft.endDate;
+        Object.keys(state.pendingDraft.weeksMap).forEach(function (k) {
+          state.weeksMap[k] = state.pendingDraft.weeksMap[k];
+        });
+        state.pendingDraft = null;
+        saveState();
+        renderAll();
+        toast('Bozza approvata come nuovo ciclo attivo.', 'success');
+      });
+
+      document.getElementById('btn-clear-cycle').addEventListener('click', function () {
+        openConfirmModal('Svuota ciclo', 'Vuoi rimuovere tutte le assegnazioni del ciclo attivo?', 'Sì, svuota ciclo', function () {
+          getActiveWeeks().forEach(function (wISO) {
+            if (state.weeksMap[wISO]) state.weeksMap[wISO].slots = [null, null];
+          });
+          saveState();
+          renderAll();
+          toast('Ciclo svuotato.', 'info');
+        });
+      });
+
+      document.getElementById('opt-require-car').addEventListener('change', function (e) {
+        state.options.requireCar = e.target.checked;
+        saveState();
+      });
+      document.getElementById('opt-prefer-zone').addEventListener('change', function (e) {
+        state.options.preferSameZone = e.target.checked;
+        saveState();
+      });
+      document.getElementById('opt-prefer-household').addEventListener('change', function (e) {
+        state.options.preferSameHousehold = e.target.checked;
+        saveState();
+      });
+
+      document.getElementById('btn-go-volontari').addEventListener('click', function () {
+        switchTab('volontari');
+      });
+
+      document.getElementById('btn-add-person').addEventListener('click', function () {
+        openPersonModal(null);
+      });
+
+      document.getElementById('btn-clear-staff').addEventListener('click', function () {
+        openConfirmModal('Svuota lista', 'Vuoi rimuovere tutti i volontari e svuotare le assegnazioni nei turni?', 'Sì, svuota lista', function () {
+          state.staff = [];
+          Object.keys(state.weeksMap).forEach(function (k) {
+            if (state.weeksMap[k] && Array.isArray(state.weeksMap[k].slots)) {
+              state.weeksMap[k].slots = [null, null];
+            }
+          });
+          state.pendingDraft = null;
+          saveState();
+          renderAll();
+          toast('Lista volontari svuotata.', 'info');
+        });
+      });
+
+      document.getElementById('btn-add-zone').addEventListener('click', function () {
+        var inp = document.getElementById('new-zone-input');
+        var val = inp.value.trim();
+        if (!val) return;
+        if (state.zones.some(function (z) { return z.toLowerCase() === val.toLowerCase(); })) {
+          toast('Zona già presente.', 'warning');
+          return;
+        }
+        state.zones.push(val);
+        inp.value = '';
+        saveState();
+        renderAll();
+        toast('Zona aggiunta.', 'success');
+      });
+
+      document.getElementById('btn-add-group').addEventListener('click', function () {
+        var inp = document.getElementById('new-group-input');
+        var val = inp.value.trim();
+        if (!val) return;
+        if (state.serviceGroups.some(function (g) { return g.toLowerCase() === val.toLowerCase(); })) {
+          toast('Gruppo già presente.', 'warning');
+          return;
+        }
+        state.serviceGroups.push(val);
+        inp.value = '';
+        saveState();
+        renderAll();
+        toast('Gruppo di servizio aggiunto.', 'success');
+      });
+
+      document.getElementById('btn-add-household').addEventListener('click', function () {
+        var inp = document.getElementById('new-household-input');
+        var val = inp.value.trim();
+        if (!val) return;
+        if (!Array.isArray(state.households)) state.households = [];
+        if (getHouseholds().some(function (h) { return h.toLowerCase() === val.toLowerCase(); })) {
+          toast('Nucleo familiare già presente.', 'warning');
+          return;
+        }
+        state.households.push(val);
+        inp.value = '';
+        saveState();
+        renderAll();
+        toast('Nucleo familiare aggiunto.', 'success');
+      });
+
+      document.getElementById('staff-search').addEventListener('input', renderVolontari);
+      document.getElementById('staff-filter-zone').addEventListener('change', renderVolontari);
+      document.getElementById('staff-filter-group').addEventListener('change', renderVolontari);
+      document.getElementById('staff-filter-car').addEventListener('change', renderVolontari);
+
+      document.querySelectorAll('th.sortable').forEach(function (th) {
+        th.addEventListener('click', function () {
+          var col = th.getAttribute('data-sort');
+          if (statsSort.col === col) statsSort.dir = statsSort.dir === 'asc' ? 'desc' : 'asc';
+          else { statsSort.col = col; statsSort.dir = 'asc'; }
+          renderStatistiche();
+        });
+      });
+
+      document.getElementById('btn-clear-subs').addEventListener('click', function () {
+        openConfirmModal('Svuota storico', 'Vuoi cancellare lo storico delle sostituzioni?', 'Sì, svuota storico', function () {
+          state.substitutions = [];
+          saveState();
+          renderAll();
+          toast('Storico svuotato.', 'info');
+        });
+      });
+
+      document.getElementById('pdf-notes-input').addEventListener('input', function (e) {
+        state.pdfNotes = e.target.value;
+        saveState();
+        renderPrint();
+      });
+
+      document.getElementById('btn-print-pdf').addEventListener('click', function () {
+        renderPrint();
+        window.print();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        var weeks = getActiveWeeks();
+        var lines = ['Settimana;Inizio;Periodo;Persona 1;Auto P1;Zona P1;Gruppo P1;Nucleo P1;Persona 2;Auto P2;Zona P2;Gruppo P2;Nucleo P2'];
+        weeks.forEach(function (wISO, idx) {
+          var wd = getWeekData(wISO);
+          var p1 = getPerson(wd.slots[0]);
+          var p2 = getPerson(wd.slots[1]);
+          lines.push([
+            'Sett. ' + (idx + 1),
+            wISO,
+            fmtRange(wISO),
+            p1 ? p1.name : '',
+            p1 ? (p1.hasCar ? 'Si' : 'No') : '',
+            p1 ? (p1.zone || '') : '',
+            p1 ? (p1.serviceGroup || '') : '',
+            p1 ? (p1.householdName || '') : '',
+            p2 ? p2.name : '',
+            p2 ? (p2.hasCar ? 'Si' : 'No') : '',
+            p2 ? (p2.zone || '') : '',
+            p2 ? (p2.serviceGroup || '') : '',
+            p2 ? (p2.householdName || '') : ''
+          ].join(';'));
+        });
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'gestione_visite_sorelle_casa_di_riposo_' + state.activeStartDate + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('CSV esportato.', 'success');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        state.lastBackupAt = new Date().toLocaleString('it-IT', {
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        saveState();
+        renderAll();
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'gestione_visite_sorelle_casa_di_riposo_backup_' + state.activeStartDate + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('Backup completo scaricato.', 'success');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+            state = normalizeState(parsed);
+            saveState();
+            renderAll();
+            toast('Backup ripristinato con successo.', 'success');
+          } catch (err) {
+            toast('File di backup non valido.', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', function () {
+        openConfirmModal('Reset totale app', 'Vuoi cancellare tutti i dati salvati e ripartire da zero? Ti consigliamo di scaricare prima un backup .json.', 'Sì, resetta tutto', function () {
+          state = createFreshState();
+          saveState();
+          renderAll();
+          toast('Reset totale completato.', 'info');
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
