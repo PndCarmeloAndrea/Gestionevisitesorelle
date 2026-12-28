@@ -495,6 +495,7 @@
     .archive-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
     .archive-select-wrap { flex: 1 1 240px; min-width: 0; }
     .archive-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .archive-table-scroll { max-height: 340px; overflow-y: auto; }
     .metrics-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
     /* Rich Text Editor & A4 Print Preview */
@@ -511,38 +512,112 @@
     .editor-content:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
 
     .a4-preview-wrap { background: #e2e8f0; border-radius: 12px; padding: 16px; overflow-x: auto; }
-    .a4-sheet { max-width: 210mm; margin: 0 auto; background: #ffffff; border-radius: 6px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1); padding: 14mm 14mm 12mm; display: flex; flex-direction: column; min-height: 180mm; }
-    .pdf-header { border-bottom: 1.5px solid #cbd5e1; padding-bottom: 12px; margin-bottom: 16px; text-align: center; }
+    .a4-sheet {
+      --pdf-primary: #e2e8f0;
+      --pdf-primary-text: #0f172a;
+      --pdf-bg: #f1f5f9;
+      --pdf-accent: #64748b;
+      --pdf-zebra: #f8fafc;
+      --pdf-border: #cbd5e1;
+      max-width: 210mm;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+      padding: 14mm 14mm 12mm;
+      display: flex;
+      flex-direction: column;
+      min-height: 180mm;
+    }
+    .pdf-header { border-bottom: 1.5px solid var(--pdf-border); padding-bottom: 12px; margin-bottom: 16px; text-align: center; }
     .pdf-title { font-size: 24pt; font-weight: 800; color: #0f172a; margin: 0 0 5px 0; line-height: 1.15; text-align: center; }
     .pdf-subtitle { font-size: 11.5pt; color: #475569; margin: 0; text-align: center; }
-    .pdf-notes { background: #f1f5f9; border: 1px solid #cbd5e1; border-left: 4px solid #64748b; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; color: #1e293b; font-size: 9.8pt; line-height: 1.55; white-space: pre-wrap; word-break: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .pdf-table { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
-    .pdf-table th { background: #e2e8f0; color: #0f172a; font-size: 9.5pt; font-weight: 700; padding: 10px 12px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #cbd5e1; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-notes { background: var(--pdf-bg); border: 1px solid var(--pdf-border); border-left: 4px solid var(--pdf-accent); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; color: #1e293b; font-size: 9.8pt; line-height: 1.55; white-space: pre-wrap; word-break: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-table { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--pdf-border); border-radius: 8px; overflow: hidden; }
+    .pdf-table th { background: var(--pdf-primary); color: var(--pdf-primary-text); font-size: 9.5pt; font-weight: 700; padding: 10px 12px; border-bottom: 1.5px solid var(--pdf-border); border-right: 1px solid var(--pdf-border); text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .pdf-table th:last-child, .pdf-table td:last-child { border-right: none; }
-    .pdf-table td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 10px 12px; font-size: 10pt; color: #0f172a; text-align: left; }
+    .pdf-table td { border-bottom: 1px solid var(--pdf-border); border-right: 1px solid var(--pdf-border); padding: 10px 12px; font-size: 10pt; color: #0f172a; text-align: left; }
     .pdf-table tbody tr:last-child td { border-bottom: none; }
-    .pdf-table tbody tr:nth-child(even) td { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-table tbody tr:nth-child(even) td { background: var(--pdf-zebra); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .pdf-col-week { width: 15%; }
     .pdf-col-date { width: 25%; }
     .pdf-col-names { width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pdf-footer { margin-top: auto; padding-top: 16px; text-align: center; font-style: italic; font-size: 9.5pt; color: #64748b; }
 
+    /* PDF Theme Toolbar */
+    .pdf-theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .pdf-theme-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pdf-theme-group-label { font-size: 12px; font-weight: 700; color: #475569; margin-right: 2px; }
+    .pdf-theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pdf-theme-pill:hover { background: #f8fafc; border-color: #94a3b8; }
+    .pdf-theme-pill.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: #1d4ed8;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+    .pdf-theme-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(15, 23, 42, 0.15); }
+    .pdf-color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 5px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .pdf-color-chip input[type="color"] {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
     /* Fixed Bottom Navigation */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
       left: 0;
       right: 0;
-      z-index: 100;
-      pointer-events: auto;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-
     .bottom-nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: 64px; }
     .bottom-nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .bottom-nav-btn:hover { background: var(--surface-soft); color: var(--slate); }
@@ -558,10 +633,13 @@
     .modal-close:hover { color: var(--text); }
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
 
-    .candidate-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; max-height: 55vh; }
-    .candidate-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-family: inherit; transition: border-color 0.12s ease, background-color 0.12s ease; }
+    .candidate-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 2px 2px; max-height: 55vh; }
+    .candidate-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: #ffffff; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; cursor: pointer; font-family: inherit; transition: border-color 0.12s ease, background-color 0.12s ease; }
+    .candidate-btn > div:first-child { min-width: 0; flex: 1 1 auto; }
+    .candidate-status { flex: 0 0 88px; text-align: right; padding-top: 2px; font-size: 12px; font-weight: 700; color: #2563eb; white-space: nowrap; }
     .candidate-btn:hover { border-color: #93c5fd; background: #f8fbff; }
     .candidate-btn.warn { border-color: var(--amber-border); background: var(--amber-soft); }
+    .candidate-btn.is-blocked { border-color: #fca5a5; background: #fef2f2; }
     .candidate-btn.selected { border: 1.5px solid #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
 
     /* Unavailable Periods Box inside Volunteer Modal (Safari/iPad safe) */
@@ -583,18 +661,8 @@
       row-gap: 10px;
       align-items: end;
     }
-    .unavail-grid > * {
-      min-width: 0;
-      max-width: 100%;
-      box-sizing: border-box;
-    }
-    .unavail-grid .input {
-      height: 38px;
-      width: 100%;
-      box-sizing: border-box;
-      font-size: 13px;
-      padding: 0 8px;
-    }
+    .unavail-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .unavail-grid .input { height: 38px; width: 100%; box-sizing: border-box; font-size: 13px; padding: 0 8px; }
     .unavail-grid input[type="date"] {
       display: block;
       width: 100%;
@@ -604,11 +672,7 @@
       appearance: none;
       -webkit-appearance: none;
     }
-    .unavail-grid #btn-add-unavail {
-      grid-column: 1 / -1;
-      justify-self: end;
-      margin-top: 2px;
-    }
+    .unavail-grid #btn-add-unavail { grid-column: 1 / -1; justify-self: end; margin-top: 2px; }
     .unavail-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .unavail-tag {
       display: inline-flex;
@@ -640,7 +704,15 @@
     .toast-item.show { opacity: 1; transform: translateY(0); }
 
     /* Print */
-    #print-area { display: none; }
+    #print-area {
+      display: none;
+      --pdf-primary: #e2e8f0;
+      --pdf-primary-text: #0f172a;
+      --pdf-bg: #f1f5f9;
+      --pdf-accent: #64748b;
+      --pdf-zebra: #f8fafc;
+      --pdf-border: #cbd5e1;
+    }
     @page { size: A4 portrait; margin: 8mm; }
     @media print {
       html, body {
@@ -660,33 +732,40 @@
         max-height: 278mm !important;
         overflow: visible !important;
       }
-      #print-area .pdf-header { padding-bottom: 8px !important; margin-bottom: 10px !important; text-align: center !important; }
+      #print-area .pdf-header { border-bottom-color: var(--pdf-border) !important; padding-bottom: 8px !important; margin-bottom: 10px !important; text-align: center !important; }
       #print-area .pdf-title { font-size: 20pt !important; margin: 0 0 3px 0 !important; line-height: 1.15 !important; text-align: center !important; }
       #print-area .pdf-subtitle { font-size: 10pt !important; text-align: center !important; }
       #print-area .pdf-notes {
-        background: #f1f5f9 !important;
-        border: 1px solid #cbd5e1 !important;
-        border-left: 4px solid #64748b !important;
+        background: var(--pdf-bg) !important;
+        border: 1px solid var(--pdf-border) !important;
+        border-left: 4px solid var(--pdf-accent) !important;
         padding: 10px 13px !important;
         margin-bottom: 12px !important;
         font-size: 8.8pt !important;
         line-height: 1.38 !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       #print-area .pdf-table {
-        border-color: #cbd5e1 !important;
+        border-color: var(--pdf-border) !important;
         overflow: visible !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      #print-area .pdf-table tr {
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
+      #print-area .pdf-table tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+      #print-area .pdf-table th {
+        background: var(--pdf-primary) !important;
+        color: var(--pdf-primary-text) !important;
+        border-color: var(--pdf-border) !important;
+        padding: 6px 10px !important;
+        font-size: 8.8pt !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      #print-area .pdf-table th { background: #e2e8f0 !important; color: #0f172a !important; padding: 6px 10px !important; font-size: 8.8pt !important; }
-      #print-area .pdf-table td { padding: 6px 10px !important; font-size: 9.2pt !important; line-height: 1.25 !important; }
-      #print-area .pdf-table tbody tr:nth-child(even) td { background: #f8fafc !important; }
+      #print-area .pdf-table td { border-color: var(--pdf-border) !important; padding: 6px 10px !important; font-size: 9.2pt !important; line-height: 1.25 !important; }
+      #print-area .pdf-table tbody tr:nth-child(even) td { background: var(--pdf-zebra) !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       #print-area .pdf-footer { margin-top: 10px !important; padding-top: 6px !important; font-size: 8.5pt !important; text-align: center !important; }
     }
   </style>
@@ -709,7 +788,7 @@
         </div>
         <h1 class="brand-title">Programma visite</h1>
       </div>
-      <button id="backup-reminder-btn" type="button" class="backup-pill is-warn" title="Clicca per esportare un backup JSON">
+      <button id="backup-reminder-btn" type="button" class="backup-pill is-warn" title="Clicca per esportare un backup cifrato con password">
         <span id="backup-reminder-icon" aria-hidden="true"></span>
         <span id="backup-reminder-text">Backup consigliato</span>
       </button>
@@ -777,7 +856,7 @@
           </div>
         </div>
 
-        <!-- Feedback Banner for Generator -->
+        <!-- Feedback Banner -->
         <div id="home-feedback-banner" class="amber-alert-box hidden" role="status">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
@@ -861,12 +940,13 @@
 
           <div class="options-box">
             <p class="options-title">Parametri abbinamento prima dell'approvazione</p>
+            <p class="card-subtitle" style="margin: -4px 0 10px 0; font-size: 12px;">Questi parametri si applicano sia alla generazione della bozza sia ai controlli di conflitto del ciclo attivo.</p>
             <div class="options-grid">
-              <label class="check-label"><input id="opt-require-car" type="checkbox" /><span>Almeno 1 persona con auto per coppia</span></label>
-              <label class="check-label"><input id="opt-prefer-zone" type="checkbox" /><span>Preferisci stessa zona</span></label>
-              <label class="check-label"><input id="opt-prefer-family" type="checkbox" /><span>Preferisci membri dello stesso nucleo familiare</span></label>
-              <label class="check-label"><input id="opt-same-gender" type="checkbox" /><span>Abbinamento stesso genere (salvo familiari)</span></label>
-              <label class="check-label"><input id="opt-max-once-bimonth" type="checkbox" /><span>Massimo 1 turno a bimestre per volontario</span></label>
+              <label class="check-label"><input id="opt-require-car" type="checkbox" checked /><span>Almeno 1 persona con auto per coppia</span></label>
+              <label class="check-label"><input id="opt-prefer-zone" type="checkbox" checked /><span>Preferisci stessa zona</span></label>
+              <label class="check-label"><input id="opt-prefer-family" type="checkbox" checked /><span>Preferisci membri dello stesso nucleo familiare</span></label>
+              <label class="check-label"><input id="opt-same-gender" type="checkbox" checked /><span>Abbinamento stesso genere (salvo familiari)</span></label>
+              <label class="check-label"><input id="opt-max-once-bimonth" type="checkbox" checked /><span>Massimo 1 turno a bimestre per volontario</span></label>
             </div>
           </div>
 
@@ -881,41 +961,35 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Elenco volontari</h2>
-              <p id="volunteers-count-label" class="card-subtitle"></p>
+              <h2 class="card-title">Gestione Volontari</h2>
+              <p id="volunteers-count-label" class="card-subtitle">0 di 0 volontari</p>
             </div>
             <div class="btn-row">
-              <button id="btn-load-demo-vols" type="button" class="btn btn-secondary btn-sm" title="Crea 30 profili di esempio per i test">
-                Crea 30 profili demo
-              </button>
-              <button id="btn-open-delete-all-vols" type="button" class="btn btn-danger-outline btn-sm">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                Elimina tutti
-              </button>
-              <button id="btn-open-add-vol" type="button" class="btn btn-primary btn-sm">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                + Aggiungi volontario
-              </button>
+              <button id="btn-load-demo-vols" type="button" class="btn btn-secondary btn-sm">Crea 30 profili test</button>
+              <button id="btn-open-delete-all-vols" type="button" class="btn btn-danger-outline btn-sm">Elimina tutti</button>
+              <button id="btn-open-add-vol" type="button" class="btn btn-primary btn-sm">+ Aggiungi volontario</button>
             </div>
           </div>
+
           <div class="filter-row">
-            <input id="staff-search" type="search" class="input" placeholder="Cerca per nome, zona, nucleo, gruppo o note..." />
-            <select id="staff-filter" class="select">
+            <input id="staff-search" type="search" class="input" placeholder="Cerca per nome, zona, gruppo, nucleo o note..." />
+            <select id="staff-filter" class="select" aria-label="Filtra volontari">
               <option value="all">Tutti i volontari</option>
-              <option value="car">Solo con auto</option>
-              <option value="no-car">Solo senza auto</option>
-              <option value="M">Solo Uomini (M)</option>
-              <option value="F">Solo Donne (F)</option>
+              <option value="car">Con auto</option>
+              <option value="no-car">Senza auto</option>
+              <option value="M">Solo uomini</option>
+              <option value="F">Solo donne</option>
             </select>
           </div>
+
           <div id="staff-list" class="vol-grid"></div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Volontari per gruppo di servizio</h2>
-              <p class="card-subtitle">Visualizzazione raggruppata per gruppo di servizio.</p>
+              <h2 class="card-title">Gruppi di servizio</h2>
+              <p class="card-subtitle">I gruppi si sincronizzano automaticamente in base ai volontari presenti.</p>
             </div>
           </div>
           <div id="staff-by-group" class="groups-grid"></div>
@@ -940,7 +1014,7 @@
                 <tr>
                   <th class="sortable" data-sort="name">Nominativo <span class="sort-ind"></span></th>
                   <th class="sortable" data-sort="totalTurns" style="text-align:right;">Totale turni <span class="sort-ind"></span></th>
-                  <th class="sortable" data-sort="subsDone" style="text-align:right;">Sostituzioni fatte <span class="sort-ind"></span></th>
+                  <th class="sortable" data-sort="substitutionsCount" style="text-align:right;">Sostituzioni <span class="sort-ind"></span></th>
                   <th class="sortable" data-sort="lastISO">Ultima volta impiegato <span class="sort-ind"></span></th>
                 </tr>
               </thead>
@@ -952,22 +1026,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Storico delle sostituzioni</h2>
-              <p class="card-subtitle">Registro cronologico dei cambi effettuati manualmente nel ciclo attivo e nel ciclo approvato.</p>
-            </div>
-            <div class="btn-row">
-              <span id="subs-count-badge" class="badge badge-slate"></span>
-              <button id="btn-clear-subs" type="button" class="btn btn-danger-outline btn-sm">Svuota storico</button>
-            </div>
-          </div>
-          <div id="subs-container"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
               <h2 class="card-title">Storico dei bimestri precedenti</h2>
-              <p class="card-subtitle">Seleziona un bimestre archiviato per consultarne il riepilogo.</p>
+              <p class="card-subtitle">Seleziona un bimestre archiviato dal menu a tendina per consultarlo in formato compatto.</p>
             </div>
             <span id="archive-count-badge" class="badge badge-slate"></span>
           </div>
@@ -988,14 +1048,14 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Backup e Ripristino</h2>
-              <p class="card-subtitle">Esporta o importa un file JSON completo con tutti i dati dell'applicazione.</p>
+              <p class="card-subtitle">L'esportazione crea esclusivamente un file cifrato con password (<strong>.pvbackup.json</strong>). L'importazione supporta anche eventuali vecchi JSON in chiaro.</p>
             </div>
           </div>
           <div class="btn-row">
-            <button id="btn-export-json" type="button" class="btn btn-primary">Esporta Backup JSON</button>
+            <button id="btn-export-json" type="button" class="btn btn-primary">Esporta Backup Cifrato</button>
             <label class="btn btn-secondary" style="cursor:pointer;">
-              Importa Backup JSON
-              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+              Importa Backup
+              <input id="input-import-json" type="file" accept=".json,application/json,.pvbackup" class="hidden" />
             </label>
           </div>
         </div>
@@ -1008,61 +1068,97 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Note per la stampa PDF</h2>
-              <p class="card-subtitle">Il testo formattato apparirà nel riquadro in alto sul foglio A4 senza etichetta.</p>
+              <h2 class="card-title">Note per il programma</h2>
+              <p class="card-subtitle">Modifica le note da mostrare nel riquadro sopra la tabella nel foglio A4.</p>
+            </div>
+            <div class="btn-row">
+              <select id="pdf-bimonth-select" class="select" style="width:auto; min-width:210px; height:40px;" aria-label="Seleziona bimestre per il PDF"></select>
+              <button id="btn-print-pdf" type="button" class="btn btn-primary btn-sm" style="height:40px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Stampa PDF
+              </button>
             </div>
           </div>
 
-          <div class="editor-toolbar">
-            <button id="ed-undo" type="button" class="ed-btn" title="Annulla" aria-label="Annulla" style="width:34px; padding:0;" disabled>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          <div class="editor-toolbar" role="toolbar" aria-label="Formattazione note PDF">
+            <button id="ed-undo" type="button" class="ed-btn" title="Annulla" aria-label="Annulla" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
             </button>
-            <button id="ed-redo" type="button" class="ed-btn" title="Ripristina" aria-label="Ripristina" style="width:34px; padding:0;" disabled>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            <button id="ed-redo" type="button" class="ed-btn" title="Ripristina" aria-label="Ripristina" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
             </button>
             <span class="ed-sep" aria-hidden="true"></span>
-            <select id="ed-font" class="ed-select" title="Carattere">
-              <option value="Arial, sans-serif">Arial</option>
+            <select id="ed-font" class="ed-select" aria-label="Carattere">
+              <option value="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">Predefinito</option>
               <option value="Georgia, serif">Georgia</option>
+              <option value="Arial, sans-serif">Arial</option>
               <option value="Verdana, sans-serif">Verdana</option>
-              <option value="Times New Roman, serif">Times New Roman</option>
             </select>
-            <select id="ed-font-size" class="ed-select" title="Grandezza carattere" aria-label="Grandezza carattere">
-              <option value="10pt">10pt</option>
-              <option value="11pt">11pt</option>
-              <option value="12pt" selected>12pt</option>
-              <option value="14pt">14pt</option>
-              <option value="16pt">16pt</option>
-              <option value="18pt">18pt</option>
-              <option value="20pt">20pt</option>
-              <option value="24pt">24pt</option>
+            <select id="ed-font-size" class="ed-select" aria-label="Dimensione carattere">
+              <option value="9pt">9 pt</option>
+              <option value="10pt" selected>10 pt</option>
+              <option value="11pt">11 pt</option>
+              <option value="12pt">12 pt</option>
+              <option value="14pt">14 pt</option>
             </select>
-            <button type="button" class="ed-btn" data-cmd="bold" title="Grassetto">B</button>
-            <button type="button" class="ed-btn" data-cmd="italic" title="Corsivo" style="font-style:italic; font-family:Georgia,serif;">I</button>
-            <button type="button" class="ed-btn" data-cmd="underline" title="Sottolineato" style="text-decoration:underline;">U</button>
-            <input id="ed-color" type="color" class="ed-color" value="#1e293b" title="Colore testo" />
-            <button type="button" class="ed-btn" data-cmd="justifyLeft" title="Allinea a sinistra">Sx</button>
-            <button type="button" class="ed-btn" data-cmd="justifyCenter" title="Centra">Cen</button>
-            <button type="button" class="ed-btn" data-cmd="justifyRight" title="Allinea a destra">Dx</button>
-          </div>
-
-          <div id="pdf-notes-editor" contenteditable="true" class="editor-content"></div>
-
-          <div class="btn-row" style="margin-top: 14px; justify-content: flex-end;">
-            <select id="pdf-bimonth-select" class="select" style="width: auto; min-width: 240px; max-width: 320px; height: 42px;" aria-label="Bimestre da stampare"></select>
-            <button id="btn-print-pdf" type="button" class="btn btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              Stampa / Salva PDF
+            <input id="ed-color" type="color" class="ed-color" value="#1e293b" title="Colore testo" aria-label="Colore testo" />
+            <span class="ed-sep" aria-hidden="true"></span>
+            <button type="button" class="ed-btn" data-cmd="bold" title="Grassetto" aria-label="Grassetto"><strong>G</strong></button>
+            <button type="button" class="ed-btn" data-cmd="italic" title="Corsivo" aria-label="Corsivo"><em>C</em></button>
+            <button type="button" class="ed-btn" data-cmd="underline" title="Sottolineato" aria-label="Sottolineato"><u>S</u></button>
+            <span class="ed-sep" aria-hidden="true"></span>
+            <button type="button" class="ed-btn" data-cmd="justifyLeft" title="Allinea a sinistra" aria-label="Allinea a sinistra">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+            </button>
+            <button type="button" class="ed-btn" data-cmd="justifyCenter" title="Centra" aria-label="Centra">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            </button>
+            <button type="button" class="ed-btn" data-cmd="insertUnorderedList" title="Elenco puntato" aria-label="Elenco puntato">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
             </button>
           </div>
+
+          <div id="pdf-notes-editor" class="editor-content" contenteditable="true" aria-label="Testo note per il PDF" spellcheck="true"></div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">Anteprima A4 dal vivo</h2>
+            <div>
+              <h2 class="card-title">Anteprima A4 dal vivo</h2>
+              <p class="card-subtitle">Scegli un tema rapido o personalizza i colori del riquadro note e della tabella.</p>
+            </div>
+          </div>
+          <div class="pdf-theme-bar" role="group" aria-label="Aspetto e Colori PDF">
+            <div class="pdf-theme-group">
+              <span class="pdf-theme-group-label">Temi rapidi:</span>
+              <button type="button" class="pdf-theme-pill active" data-pdf-preset="original">
+                <span class="pdf-theme-dot" style="background:#64748b;"></span>Originale
+              </button>
+              <button type="button" class="pdf-theme-pill" data-pdf-preset="emerald">
+                <span class="pdf-theme-dot" style="background:#059669;"></span>Smeraldo
+              </button>
+              <button type="button" class="pdf-theme-pill" data-pdf-preset="ocean">
+                <span class="pdf-theme-dot" style="background:#0d9488;"></span>Oceano
+              </button>
+              <button type="button" class="pdf-theme-pill" data-pdf-preset="terracotta">
+                <span class="pdf-theme-dot" style="background:#c2410c;"></span>Terracotta
+              </button>
+            </div>
+            <div class="pdf-theme-group">
+              <span class="pdf-theme-group-label">Personalizza:</span>
+              <label class="pdf-color-chip" title="Colore primario (intestazione tabella e bordo note)">
+                <input id="pdf-color-primary" type="color" value="#e2e8f0" aria-label="Colore primario PDF" />
+                <span>Primario</span>
+              </label>
+              <label class="pdf-color-chip" title="Colore sfondo riquadro note e righe alternate">
+                <input id="pdf-color-bg" type="color" value="#f1f5f9" aria-label="Colore sfondo PDF" />
+                <span>Sfondo</span>
+              </label>
+              <button id="btn-reset-pdf-theme" type="button" class="btn btn-secondary btn-sm" title="Ripristina palette originale">Ripristina</button>
+            </div>
           </div>
           <div class="a4-preview-wrap">
-            <div class="a4-sheet">
+            <div id="a4-sheet-preview" class="a4-sheet">
               <div class="pdf-header">
                 <h1 class="pdf-title">Programma visite</h1>
                 <p id="preview-subtitle" class="pdf-subtitle"></p>
@@ -1170,7 +1266,7 @@
         <div class="unavail-box">
           <div>
             <div class="field-label" style="margin-bottom:2px; color:#0f172a;">Periodi di indisponibilità</div>
-            <div style="font-size:12px; color:#64748b;">Il generatore automatico eviterà queste date.</div>
+            <div style="font-size:12px; color:#64748b;">Il generatore e l'assegnazione manuale bloccheranno queste date.</div>
           </div>
           <div class="unavail-grid">
             <div>
@@ -1248,7 +1344,7 @@
         </div>
         <button id="btn-close-clear-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
       </div>
-      <p id="clear-cycle-modal-desc" style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;">
+      <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;">
         Tutti i turni assegnati nel ciclo attivo verranno rimossi.
       </p>
       <div class="warn-alert-box">
@@ -1313,12 +1409,12 @@
               <line x1="23" y1="11" x2="17" y2="11"></line>
             </svg>
           </div>
-          <h3 id="demo-vols-modal-title" class="card-title">Creare 30 profili demo?</h3>
+          <h3 id="demo-vols-modal-title" class="card-title">Creare 30 profili test?</h3>
         </div>
         <button id="btn-close-demo-vols-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
       </div>
       <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;">
-        Verranno aggiunti 30 volontari di prova per testare il programma. Vuoi continuare?
+        Verranno aggiunti 30 volontari di test per provare il programma. Vuoi continuare?
       </p>
       <div class="amber-alert-box">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
@@ -1326,11 +1422,92 @@
           <line x1="12" y1="16" x2="12" y2="12"></line>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
-        <span>Consiglio: se hai già inserito dati reali, effettua prima un backup JSON.</span>
+        <span>Consiglio: se hai già inserito dati reali, effettua prima un backup cifrato.</span>
       </div>
       <div class="modal-footer">
         <button id="btn-cancel-demo-vols" type="button" class="btn btn-secondary">Annulla</button>
         <button id="btn-confirm-demo-vols" type="button" class="btn btn-primary">Conferma e crea</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encrypted Backup Export Modal -->
+  <div id="encrypt-backup-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="enc-modal-title">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="enc-modal-title" class="card-title">Esporta backup cifrato</h3>
+          <p class="card-subtitle">Cifratura locale AES-GCM con derivazione PBKDF2 (250.000 iterazioni).</p>
+        </div>
+        <button id="btn-close-enc-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <div class="amber-alert-box" style="flex-direction:column; gap:6px;">
+        <div style="font-weight:800;">Avviso prima della cifratura</div>
+        <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">
+          <li><strong>Nessun recupero password:</strong> se perdi la password, il backup non potrà essere decifrato.</li>
+          <li><strong>Apertura solo nell'app:</strong> il file non ha password di sistema su Drive o iPadOS; va reimportato da <em>Backup e Ripristino</em>.</li>
+          <li><strong>Custodia separata:</strong> non salvarla nelle note del PDF né nella stessa cartella del backup.</li>
+          <li><strong>Verifica e pulizia:</strong> testa l'importazione su un dispositivo autorizzato e rimuovi eventuali copie in chiaro.</li>
+        </ul>
+      </div>
+
+      <label class="check-label">
+        <input id="enc-ack-checkbox" type="checkbox" />
+        <span>Ho compreso che la password non è recuperabile e che il file si apre solo nell'app.</span>
+      </label>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="enc-password" class="field-label">Password *</label>
+          <input id="enc-password" type="password" class="input" autocomplete="new-password" placeholder="Minimo 8 caratteri" />
+        </div>
+        <div>
+          <label for="enc-password-confirm" class="field-label">Conferma password *</label>
+          <input id="enc-password-confirm" type="password" class="input" autocomplete="new-password" placeholder="Ripeti password" />
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:5px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#475569;">
+          <span>Robustezza password</span>
+          <span id="enc-strength-label" style="font-weight:700;">Non inserita</span>
+        </div>
+        <div style="height:6px; border-radius:999px; background:#e2e8f0; overflow:hidden;">
+          <div id="enc-strength-bar" style="height:100%; width:0%; background:#94a3b8; transition:width 0.2s ease, background-color 0.2s ease;"></div>
+        </div>
+      </div>
+
+      <div id="enc-error-text" class="warn-alert-box hidden"></div>
+
+      <div class="modal-footer">
+        <button id="btn-cancel-enc-backup" type="button" class="btn btn-secondary">Annulla</button>
+        <button id="btn-confirm-enc-backup" type="button" class="btn btn-primary" disabled>Esporta backup cifrato</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encrypted Backup Decrypt Modal -->
+  <div id="decrypt-backup-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dec-modal-title">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="dec-modal-title" class="card-title">Decifra backup</h3>
+          <p id="dec-file-label" class="card-subtitle">Inserisci la password impostata all'esportazione.</p>
+        </div>
+        <button id="btn-close-dec-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <div>
+        <label for="dec-password" class="field-label">Password backup</label>
+        <input id="dec-password" type="password" class="input" autocomplete="current-password" placeholder="Inserisci password" />
+      </div>
+
+      <div id="dec-error-text" class="warn-alert-box hidden"></div>
+
+      <div class="modal-footer">
+        <button id="btn-cancel-dec-backup" type="button" class="btn btn-secondary">Annulla</button>
+        <button id="btn-confirm-dec-backup" type="button" class="btn btn-primary">Decifra e importa</button>
       </div>
     </div>
   </div>
@@ -1360,6 +1537,8 @@
       'use strict';
 
       var STORAGE_KEY = 'programma_visite_v6';
+      var BACKUP_ENC_FORMAT = 'programma_visite_enc_v1';
+      var BACKUP_PBKDF2_ITERATIONS = 250000;
       var MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
       var BIMONTH_DEFS = [
         { idx: 0, m1: 0, m2: 1, label: 'Gennaio – Febbraio' },
@@ -1375,6 +1554,13 @@
       var DEFAULT_GROUPS = [];
       var DEFAULT_PDF_NOTES_HTML = '';
 
+      var PDF_THEME_PRESETS = {
+        original:   { preset: 'original',   primary: '#e2e8f0', bg: '#f1f5f9', accent: '#64748b', zebra: '#f8fafc', border: '#cbd5e1' },
+        emerald:    { preset: 'emerald',    primary: '#065f46', bg: '#ecfdf5', accent: '#059669', zebra: '#f0fdf4', border: '#a7f3d0' },
+        ocean:      { preset: 'ocean',      primary: '#1e3a8a', bg: '#eff6ff', accent: '#0d9488', zebra: '#f0f9ff', border: '#bfdbfe' },
+        terracotta: { preset: 'terracotta', primary: '#9a3412', bg: '#fff7ed', accent: '#c2410c', zebra: '#fffbeb', border: '#fed7aa' }
+      };
+
       var state = null;
       var activeView = 'active';
       var selectedArchiveId = null;
@@ -1386,7 +1572,9 @@
       var pdfNotesUndoStack = [];
       var pdfNotesRedoStack = [];
       var pdfNotesLastSnapshot = '';
+      var pendingEncryptedPayload = null;
 
+      /* Safe DOM Helpers */
       function byId(id) {
         return document.getElementById(id);
       }
@@ -1398,7 +1586,10 @@
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       function showToast(msg) {
@@ -1428,6 +1619,171 @@
         }
       }
 
+      /* PDF Theme Helpers */
+      function getContrastTextColor(hex) {
+        var clean = String(hex || '').replace('#', '');
+        if (clean.length !== 6) return '#0f172a';
+        var r = parseInt(clean.substring(0, 2), 16);
+        var g = parseInt(clean.substring(2, 4), 16);
+        var b = parseInt(clean.substring(4, 6), 16);
+        var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum < 0.58 ? '#ffffff' : '#0f172a';
+      }
+
+      function normalizePdfTheme(theme) {
+        var t = theme && typeof theme === 'object' ? theme : {};
+        var preset = t.preset && PDF_THEME_PRESETS[t.preset] ? t.preset : (t.preset === 'custom' ? 'custom' : 'original');
+        var base = PDF_THEME_PRESETS[preset] || PDF_THEME_PRESETS.original;
+        return {
+          preset: preset,
+          primary: /^#[0-9a-fA-F]{6}$/.test(t.primary || '') ? t.primary : base.primary,
+          bg: /^#[0-9a-fA-F]{6}$/.test(t.bg || '') ? t.bg : base.bg,
+          accent: /^#[0-9a-fA-F]{6}$/.test(t.accent || '') ? t.accent : base.accent,
+          zebra: /^#[0-9a-fA-F]{6}$/.test(t.zebra || '') ? t.zebra : base.zebra,
+          border: /^#[0-9a-fA-F]{6}$/.test(t.border || '') ? t.border : base.border
+        };
+      }
+
+      function applyPdfTheme() {
+        var theme = normalizePdfTheme(state && state.pdfTheme);
+        if (state) state.pdfTheme = theme;
+        var primaryText = getContrastTextColor(theme.primary);
+        [byId('a4-sheet-preview'), byId('print-area')].forEach(function (el) {
+          if (!el) return;
+          el.style.setProperty('--pdf-primary', theme.primary);
+          el.style.setProperty('--pdf-primary-text', primaryText);
+          el.style.setProperty('--pdf-bg', theme.bg);
+          el.style.setProperty('--pdf-accent', theme.accent);
+          el.style.setProperty('--pdf-zebra', theme.zebra);
+          el.style.setProperty('--pdf-border', theme.border);
+        });
+        document.querySelectorAll('.pdf-theme-pill').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-pdf-preset') === theme.preset);
+        });
+        var pInp = byId('pdf-color-primary');
+        var bInp = byId('pdf-color-bg');
+        if (pInp && document.activeElement !== pInp) pInp.value = theme.primary;
+        if (bInp && document.activeElement !== bInp) bInp.value = theme.bg;
+      }
+
+      /* Web Crypto API Helpers (PBKDF2 SHA-256 + AES-GCM) */
+      function isWebCryptoAvailable() {
+        return Boolean(
+          window.isSecureContext &&
+          window.crypto &&
+          window.crypto.subtle &&
+          typeof window.crypto.getRandomValues === 'function'
+        );
+      }
+
+      function bytesToBase64(bytes) {
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToBytes(b64) {
+        var bin = atob(b64);
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function deriveAesKey(password, saltBytes, iterations) {
+        var enc = new TextEncoder();
+        return window.crypto.subtle.importKey('raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveKey'])
+          .then(function (keyMaterial) {
+            return window.crypto.subtle.deriveKey(
+              { name: 'PBKDF2', salt: saltBytes, iterations: iterations || BACKUP_PBKDF2_ITERATIONS, hash: 'SHA-256' },
+              keyMaterial,
+              { name: 'AES-GCM', length: 256 },
+              false,
+              ['encrypt', 'decrypt']
+            );
+          });
+      }
+
+      function encryptStateJson(stateObj, password) {
+        if (!isWebCryptoAvailable()) {
+          return Promise.reject(new Error('Web Crypto non disponibile in questo contesto (es. apertura diretta da file://). Usa HTTPS o localhost.'));
+        }
+        var enc = new TextEncoder();
+        var salt = new Uint8Array(16);
+        var iv = new Uint8Array(12);
+        window.crypto.getRandomValues(salt);
+        window.crypto.getRandomValues(iv);
+        var plainBytes = enc.encode(JSON.stringify(stateObj, null, 2));
+
+        return deriveAesKey(password, salt, BACKUP_PBKDF2_ITERATIONS)
+          .then(function (aesKey) {
+            return window.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, aesKey, plainBytes);
+          })
+          .then(function (cipherBuf) {
+            return {
+              format: BACKUP_ENC_FORMAT,
+              kdf: 'PBKDF2-SHA256',
+              iterations: BACKUP_PBKDF2_ITERATIONS,
+              cipher: 'AES-GCM',
+              createdAt: new Date().toISOString(),
+              saltB64: bytesToBase64(salt),
+              ivB64: bytesToBase64(iv),
+              dataB64: bytesToBase64(new Uint8Array(cipherBuf))
+            };
+          });
+      }
+
+      function decryptStateEnvelope(envelope, password) {
+        if (!isWebCryptoAvailable()) {
+          return Promise.reject(new Error('Web Crypto non disponibile in questo contesto (es. apertura diretta da file://). Usa HTTPS o localhost.'));
+        }
+        var iterations = Number(envelope && envelope.iterations) || BACKUP_PBKDF2_ITERATIONS;
+        var salt = base64ToBytes(envelope.saltB64);
+        var iv = base64ToBytes(envelope.ivB64);
+        var cipherBytes = base64ToBytes(envelope.dataB64);
+
+        return deriveAesKey(password, salt, iterations)
+          .then(function (aesKey) {
+            return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, aesKey, cipherBytes);
+          })
+          .then(function (plainBuf) {
+            return JSON.parse(new TextDecoder().decode(plainBuf));
+          });
+      }
+
+      function evaluatePasswordStrength(pwd) {
+        var s = String(pwd || '');
+        if (!s) return { score: 0, label: 'Non inserita', color: '#94a3b8' };
+        var score = 0;
+        if (s.length >= 8) score += 25;
+        if (s.length >= 12) score += 25;
+        if (/[A-Z]/.test(s) && /[a-z]/.test(s)) score += 20;
+        if (/[0-9]/.test(s)) score += 15;
+        if (/[^A-Za-z0-9]/.test(s)) score += 15;
+        if (score < 40) return { score: score, label: 'Debole', color: '#dc2626' };
+        if (score < 75) return { score: score, label: 'Discreta', color: '#d97706' };
+        return { score: 100, label: 'Robusta', color: '#059669' };
+      }
+
+      function triggerJsonDownload(payloadObj, filename) {
+        var blob = new Blob([JSON.stringify(payloadObj, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function finalizeBackupCountersAndExport(payloadObj, filename, toastMsg) {
+        state.lastBackupAt = new Date().toISOString();
+        state.changesSinceBackup = 0;
+        saveState();
+        renderBackupReminder();
+        triggerJsonDownload(payloadObj, filename);
+        showToast(toastMsg);
+      }
+
+      /* Demo Volunteers (solo su richiesta esplicita) */
       function getDemoVolunteers() {
         return [
           { id: 'demo_1',  name: 'Marco Rossi',         gender: 'M', hasCar: true,  zone: 'Centro', group: 'Rossi',   family: 'Famiglia Rossi',    notes: '', unavailablePeriods: [{ start: '2027-01-11', end: '2027-01-17' }] },
@@ -1632,7 +1988,61 @@
         return out;
       }
 
-      function getPairViolations(weeks, idx, v1, v2, opts) {
+      function getAdjacentWeeksForCycle(target) {
+        var prior = [], next = [];
+        if (!state) return { prior: prior, next: next };
+        if (target === 'approved' || target === 'draft') {
+          prior = Array.isArray(state.activeWeeks) ? state.activeWeeks : [];
+        } else {
+          if (Array.isArray(state.archivedCycles) && state.archivedCycles.length > 0) {
+            var lastArch = state.archivedCycles[state.archivedCycles.length - 1];
+            if (lastArch && Array.isArray(lastArch.weeks)) prior = lastArch.weeks;
+          }
+          if (state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks)) {
+            next = state.approvedNextCycle.weeks;
+          }
+        }
+        return { prior: prior, next: next };
+      }
+
+      function getWeeksDiffFromDate(isoA, isoB) {
+        var dA = parseISO(isoA), dB = parseISO(isoB);
+        if (isNaN(dA.getTime()) || isNaN(dB.getTime())) return 999;
+        return Math.round(Math.abs(dA.getTime() - dB.getTime()) / (7 * 86400000));
+      }
+
+      function getGapConflictsForVolunteer(volId, weeks, idx, target) {
+        var conflicts = [];
+        if (!volId || !Array.isArray(weeks) || !weeks[idx]) return conflicts;
+        var curWeek = weeks[idx];
+
+        // Stacco simmetrico di 3 settimane prima e 3 settimane dopo nel ciclo corrente
+        for (var wi = 0; wi < weeks.length; wi++) {
+          if (wi === idx) continue;
+          if (weeks[wi].p1Id === volId || weeks[wi].p2Id === volId) {
+            if (Math.abs(wi - idx) < 3) {
+              conflicts.push({ label: 'Sett. ' + (wi + 1), direction: wi < idx ? 'prima' : 'dopo', isExternal: false });
+            }
+          }
+        }
+
+        // Controllo confini sui cicli adiacenti
+        var adj = getAdjacentWeeksForCycle(target);
+        (adj.prior || []).forEach(function (pw, pIdx) {
+          if (pw && (pw.p1Id === volId || pw.p2Id === volId) && getWeeksDiffFromDate(curWeek.startISO, pw.startISO) < 3) {
+            conflicts.push({ label: 'Ciclo prec. Sett. ' + (pIdx + 1), direction: 'prima', isExternal: true });
+          }
+        });
+        (adj.next || []).forEach(function (nw, nIdx) {
+          if (nw && (nw.p1Id === volId || nw.p2Id === volId) && getWeeksDiffFromDate(curWeek.startISO, nw.startISO) < 3) {
+            conflicts.push({ label: 'Ciclo succ. Sett. ' + (nIdx + 1), direction: 'dopo', isExternal: true });
+          }
+        });
+
+        return conflicts;
+      }
+
+      function getPairViolations(weeks, idx, v1, v2, opts, target) {
         var res = [], o = opts || {};
         var pair = [v1, v2].filter(Boolean);
         var week = Array.isArray(weeks) ? weeks[idx] : null;
@@ -1642,7 +2052,7 @@
         if (v1 && v2 && isSameFamily(v1, v2) && !o.preferFamily) {
           res.push('Stesso nucleo familiare');
         }
-        if (o.maxOncePerBimonth && pair.some(function (v) { return getOccInWeeks(v.id, weeks).length > 1; })) {
+        if (o.maxOncePerBimonth && pair.some(function (v) { return getOccInWeeks(v.id, weeks).some(function (wi) { return wi !== idx; }); })) {
           res.push('Già assegnato nel bimestre');
         }
         if (o.sameGender && v1 && v2 && !isGenderCompatible(v1, v2)) {
@@ -1651,30 +2061,56 @@
         if (o.requireCar && v1 && v2 && !v1.hasCar && !v2.hasCar) {
           res.push('Nessuna auto nella coppia');
         }
-        if (pair.some(function (v) {
-          return getOccInWeeks(v.id, weeks).some(function (wi) { return wi !== idx && Math.abs(wi - idx) < 3; });
-        })) {
-          res.push('Stacco < 3 settimane');
+        if (pair.some(function (v) { return getGapConflictsForVolunteer(v.id, weeks, idx, target).length > 0; })) {
+          res.push('Stacco < 3 settimane (prima/dopo)');
         }
         return res;
       }
 
-      function getCandidateViolations(weeks, idx, cand, otherVol, opts) {
-        var res = [], o = opts || {};
-        if (!cand) return res;
+      function getCandidateViolations(weeks, idx, candidate, otherVol, opts, target) {
+        if (!candidate) return [];
+        var o = opts || {};
+        var res = [];
         var week = Array.isArray(weeks) ? weeks[idx] : null;
-        if (week && isVolunteerUnavailableForWeek(cand, week)) {
+        if (week && isVolunteerUnavailableForWeek(candidate, week)) {
           res.push('Indisponibile nel periodo');
         }
-        if (otherVol && isSameFamily(cand, otherVol)) {
+        if (otherVol && isSameFamily(candidate, otherVol) && !o.preferFamily) {
           res.push('Stesso nucleo familiare');
         }
-        var otherOcc = getOccInWeeks(cand.id, weeks).filter(function (wi) { return wi !== idx; });
-        if (o.maxOncePerBimonth && otherOcc.length > 0) res.push('Già assegnato nel bimestre');
-        if (o.sameGender && otherVol && !isGenderCompatible(otherVol, cand)) res.push('Genere diverso');
-        if (o.requireCar && otherVol && !otherVol.hasCar && !cand.hasCar) res.push('Nessuna auto nella coppia');
-        if (otherOcc.some(function (wi) { return Math.abs(wi - idx) < 3; })) res.push('Stacco < 3 settimane');
+        var otherOcc = getOccInWeeks(candidate.id, weeks).filter(function (wi) { return wi !== idx; });
+        if (o.maxOncePerBimonth && otherOcc.length > 0) {
+          res.push('Impatto globale: già assegnato in Sett. ' + otherOcc.map(function (wi) { return wi + 1; }).join(', '));
+        }
+        if (o.sameGender && otherVol && !isGenderCompatible(candidate, otherVol)) {
+          res.push('Genere diverso');
+        }
+        if (o.requireCar && otherVol && !candidate.hasCar && !otherVol.hasCar) {
+          res.push('Nessuna auto nella coppia');
+        }
+        var gapConflicts = getGapConflictsForVolunteer(candidate.id, weeks, idx, target);
+        if (gapConflicts.length > 0) {
+          var gapLabels = gapConflicts.map(function (c) { return c.label + ' (' + c.direction + ')'; }).join(', ');
+          res.push('Impatto globale: stacco < 3 sett. con ' + gapLabels);
+        }
         return res;
+      }
+
+      function getVolunteerSubstitutionsMap() {
+        var map = {};
+        ((state && state.substitutionsHistory) || []).forEach(function (entry) {
+          var addedId = entry && entry.toId ? entry.toId : '';
+          var addedName = String((entry && (entry.toName || entry.addedName)) || '').trim().toLowerCase();
+          if (addedId) {
+            map[addedId] = (map[addedId] || 0) + 1;
+          } else if (addedName) {
+            var matched = (state.volunteers || []).filter(function (v) {
+              return String(v.name || '').trim().toLowerCase() === addedName;
+            })[0];
+            if (matched) map[matched.id] = (map[matched.id] || 0) + 1;
+          }
+        });
+        return map;
       }
 
       function generateRotation(weeksTemplate, volunteers, opts, priorWeeks) {
@@ -1683,8 +2119,14 @@
         });
         if (!Array.isArray(volunteers) || volunteers.length < 2) return weeks;
 
-        var used = {}, total = {}, last = {};
-        volunteers.forEach(function (v) { used[v.id] = 0; total[v.id] = 0; last[v.id] = -10; });
+        var subsMap = getVolunteerSubstitutionsMap();
+        var used = {}, total = {}, subsCount = {}, last = {};
+        volunteers.forEach(function (v) {
+          used[v.id] = 0;
+          total[v.id] = 0;
+          subsCount[v.id] = subsMap[v.id] || 0;
+          last[v.id] = -10;
+        });
 
         (priorWeeks || []).forEach(function (w, idx) {
           [w.p1Id, w.p2Id].forEach(function (id) {
@@ -1692,15 +2134,27 @@
           });
         });
 
+        function hasSymmetricGapOk(volId, idx) {
+          for (var wi = 0; wi < weeks.length; wi++) {
+            if (wi === idx) continue;
+            if ((weeks[wi].p1Id === volId || weeks[wi].p2Id === volId) && Math.abs(wi - idx) < 3) {
+              return false;
+            }
+          }
+          if (idx - last[volId] < 3) return false;
+          return true;
+        }
+
         for (var i = 0; i < weeks.length; i++) {
           var p1Pool = volunteers.filter(function (v) {
             if (isVolunteerUnavailableForWeek(v, weeks[i])) return false;
             return opts.maxOncePerBimonth ? used[v.id] === 0 : true;
           }).sort(function (a, b) {
-            var gA = (i - last[a.id]) >= 3 ? 0 : 1;
-            var gB = (i - last[b.id]) >= 3 ? 0 : 1;
+            var gA = hasSymmetricGapOk(a.id, i) ? 0 : 1;
+            var gB = hasSymmetricGapOk(b.id, i) ? 0 : 1;
             if (gA !== gB) return gA - gB;
             if (total[a.id] !== total[b.id]) return total[a.id] - total[b.id];
+            if (subsCount[a.id] !== subsCount[b.id]) return subsCount[a.id] - subsCount[b.id];
             return Math.random() - 0.5;
           });
 
@@ -1714,8 +2168,8 @@
             return true;
           }).sort(function (a, b) {
             var sA = 0, sB = 0;
-            if ((i - last[a.id]) >= 3) sA += 100;
-            if ((i - last[b.id]) >= 3) sB += 100;
+            if (hasSymmetricGapOk(a.id, i)) sA += 100;
+            if (hasSymmetricGapOk(b.id, i)) sB += 100;
             if (opts.sameGender) {
               if (isGenderCompatible(p1, a)) sA += 80;
               if (isGenderCompatible(p1, b)) sB += 80;
@@ -1732,8 +2186,8 @@
               if (a.zone === p1.zone) sA += 15;
               if (b.zone === p1.zone) sB += 15;
             }
-            sA -= total[a.id] * 8;
-            sB -= total[b.id] * 8;
+            sA -= total[a.id] * 8 + subsCount[a.id] * 3;
+            sB -= total[b.id] * 8 + subsCount[b.id] * 3;
             return sB - sA;
           });
 
@@ -1748,16 +2202,12 @@
 
       /* State Management */
       function syncGroupsFromVolunteers() {
-        var uniqueGroups = [];
-        var seen = {};
+        var uniqueGroups = [], seen = {};
         (state.volunteers || []).forEach(function (v) {
           var g = String(v && v.group ? v.group : '').trim();
           if (!g) return;
           var key = g.toLowerCase();
-          if (!seen[key]) {
-            seen[key] = true;
-            uniqueGroups.push(g);
-          }
+          if (!seen[key]) { seen[key] = true; uniqueGroups.push(g); }
         });
         state.groups = uniqueGroups;
       }
@@ -1787,7 +2237,6 @@
 
       function createFreshState() {
         var cur = getRealWorldActiveBimonthBounds();
-        var opts = { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true };
         return {
           volunteers: DEFAULT_VOLUNTEERS.slice(),
           activeStartDate: cur.startISO,
@@ -1798,11 +2247,12 @@
           approvedNextCycle: null,
           archivedCycles: [],
           substitutionsHistory: [],
-          options: opts,
+          options: { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true },
           zones: DEFAULT_ZONES.slice(),
           groups: DEFAULT_GROUPS.slice(),
           families: [],
           pdfNotesHtml: DEFAULT_PDF_NOTES_HTML,
+          pdfTheme: Object.assign({}, PDF_THEME_PRESETS.original),
           lastBackupAt: null,
           changesSinceBackup: 0,
           firstUseAt: new Date().toISOString()
@@ -1833,6 +2283,7 @@
           if (!Array.isArray(state.archivedCycles)) state.archivedCycles = [];
           if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
           if (typeof state.pdfNotesHtml !== 'string') state.pdfNotesHtml = DEFAULT_PDF_NOTES_HTML;
+          state.pdfTheme = normalizePdfTheme(state.pdfTheme);
           if (typeof state.lastBackupAt === 'undefined') state.lastBackupAt = null;
           if (typeof state.changesSinceBackup !== 'number') state.changesSinceBackup = 0;
           if (!state.firstUseAt) state.firstUseAt = new Date().toISOString();
@@ -1897,54 +2348,89 @@
         }
       }
 
+      /* Encrypted-Only Backup Export */
       function exportJsonBackup() {
-        state.lastBackupAt = new Date().toISOString();
-        state.changesSinceBackup = 0;
-        saveState();
-        renderBackupReminder();
-        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'programma_visite_backup_' + toISO(new Date()) + '.json';
-        a.click();
-        showToast('Backup JSON esportato.');
+        openEncryptBackupModal();
+      }
+
+      function openEncryptBackupModal() {
+        if (!isWebCryptoAvailable()) {
+          showToast('Cifratura non disponibile: apri l\'app in un contesto sicuro (HTTPS o localhost).');
+          return;
+        }
+        var modal = byId('encrypt-backup-modal');
+        var ack = byId('enc-ack-checkbox');
+        var p1 = byId('enc-password');
+        var p2 = byId('enc-password-confirm');
+        var err = byId('enc-error-text');
+        if (ack) ack.checked = false;
+        if (p1) p1.value = '';
+        if (p2) p2.value = '';
+        if (err) { err.classList.add('hidden'); err.textContent = ''; }
+        updateEncryptModalState();
+        if (modal) modal.classList.add('open');
+        setTimeout(function () { if (p1) p1.focus(); }, 60);
+      }
+
+      function closeEncryptBackupModal() {
+        var modal = byId('encrypt-backup-modal');
+        if (modal) modal.classList.remove('open');
+        var p1 = byId('enc-password'), p2 = byId('enc-password-confirm');
+        if (p1) p1.value = '';
+        if (p2) p2.value = '';
+      }
+
+      function updateEncryptModalState() {
+        var ack = byId('enc-ack-checkbox');
+        var p1 = byId('enc-password'), p2 = byId('enc-password-confirm');
+        var btn = byId('btn-confirm-enc-backup');
+        var lbl = byId('enc-strength-label'), bar = byId('enc-strength-bar');
+        var pwd = p1 ? p1.value : '', conf = p2 ? p2.value : '';
+        var st = evaluatePasswordStrength(pwd);
+        if (lbl) { lbl.textContent = st.label; lbl.style.color = st.color; }
+        if (bar) { bar.style.width = st.score + '%'; bar.style.backgroundColor = st.color; }
+        if (btn) btn.disabled = !(ack && ack.checked && pwd.length >= 8 && pwd === conf);
+      }
+
+      function openDecryptBackupModal(envelope, fileName) {
+        pendingEncryptedPayload = { envelope: envelope, fileName: fileName };
+        var modal = byId('decrypt-backup-modal');
+        var lbl = byId('dec-file-label'), pwd = byId('dec-password'), err = byId('dec-error-text');
+        if (lbl) lbl.textContent = 'File cifrato: ' + (fileName || 'backup');
+        if (pwd) pwd.value = '';
+        if (err) { err.classList.add('hidden'); err.textContent = ''; }
+        if (modal) modal.classList.add('open');
+        setTimeout(function () { if (pwd) pwd.focus(); }, 60);
+      }
+
+      function closeDecryptBackupModal() {
+        var modal = byId('decrypt-backup-modal');
+        if (modal) modal.classList.remove('open');
+        var pwd = byId('dec-password');
+        if (pwd) pwd.value = '';
+        pendingEncryptedPayload = null;
+      }
+
+      function applyImportedState(imported) {
+        if (!imported || !Array.isArray(imported.volunteers)) {
+          showToast('File JSON non valido.');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+        loadState();
+        initNotesHistory();
+        renderAll();
+        showToast('Backup importato correttamente.');
       }
 
       /* Modals Open/Close */
-      function openClearCycleModal() {
-        var modal = byId('clear-cycle-modal');
-        if (modal) modal.classList.add('open');
-      }
-
-      function closeClearCycleModal() {
-        var modal = byId('clear-cycle-modal');
-        if (modal) modal.classList.remove('open');
-      }
-
-      function openDeleteAllVolsModal() {
-        var modal = byId('delete-all-volunteers-modal');
-        if (modal) modal.classList.add('open');
-      }
-
-      function closeDeleteAllVolsModal() {
-        var modal = byId('delete-all-volunteers-modal');
-        if (modal) modal.classList.remove('open');
-      }
-
-      function openDemoVolsModal() {
-        var modal = byId('demo-vols-modal');
-        if (modal) modal.classList.add('open');
-      }
-
-      function closeDemoVolsModal() {
-        var modal = byId('demo-vols-modal');
-        if (modal) modal.classList.remove('open');
-      }
-
-      function closeVolModal() {
-        var modal = byId('vol-modal');
-        if (modal) modal.classList.remove('open');
-      }
+      function openClearCycleModal() { var m = byId('clear-cycle-modal'); if (m) m.classList.add('open'); }
+      function closeClearCycleModal() { var m = byId('clear-cycle-modal'); if (m) m.classList.remove('open'); }
+      function openDeleteAllVolsModal() { var m = byId('delete-all-volunteers-modal'); if (m) m.classList.add('open'); }
+      function closeDeleteAllVolsModal() { var m = byId('delete-all-volunteers-modal'); if (m) m.classList.remove('open'); }
+      function openDemoVolsModal() { var m = byId('demo-vols-modal'); if (m) m.classList.add('open'); }
+      function closeDemoVolsModal() { var m = byId('demo-vols-modal'); if (m) m.classList.remove('open'); }
+      function closeVolModal() { var m = byId('vol-modal'); if (m) m.classList.remove('open'); }
 
       /* Navigation */
       function switchTab(tabName) {
@@ -2010,7 +2496,7 @@
         var weeksArr = getTargetWeeks(target);
         var v1 = getVolById(week.p1Id), v2 = getVolById(week.p2Id);
         var isComplete = Boolean(v1 && v2);
-        var violations = getPairViolations(weeksArr, idx, v1, v2, state.options);
+        var violations = getPairViolations(weeksArr, idx, v1, v2, state.options, target);
 
         var statusBadge = isComplete ? '<span class="badge badge-green">Completa</span>' : '<span class="badge badge-amber">Incompleta</span>';
         var violHtml = violations.length > 0
@@ -2053,17 +2539,12 @@
             'Bimestre attivo: <strong>' + escapeHtml(getBimonthLabelFromISO(state.activeStartDate)) + '</strong> (' +
             formatShortDate(state.activeStartDate) + ' – ' + formatShortDate(state.activeEndDate) + ')';
         }
-        var startInput = byId('cycle-start-input');
-        var endInput = byId('cycle-end-input');
+        var startInput = byId('cycle-start-input'), endInput = byId('cycle-end-input');
         if (startInput) startInput.value = state.activeStartDate || '';
         if (endInput) endInput.value = state.activeEndDate || '';
         populateBimonthSelect();
 
-        var optCar = byId('opt-require-car');
-        var optZone = byId('opt-prefer-zone');
-        var optFam = byId('opt-prefer-family');
-        var optGen = byId('opt-same-gender');
-        var optMax = byId('opt-max-once-bimonth');
+        var optCar = byId('opt-require-car'), optZone = byId('opt-prefer-zone'), optFam = byId('opt-prefer-family'), optGen = byId('opt-same-gender'), optMax = byId('opt-max-once-bimonth');
         if (optCar) optCar.checked = Boolean(state.options.requireCar);
         if (optZone) optZone.checked = Boolean(state.options.preferZone);
         if (optFam) optFam.checked = Boolean(state.options.preferFamily);
@@ -2075,17 +2556,12 @@
         var hasAnyAssigned = weeks.some(function (w) { return Boolean(w.p1Id || w.p2Id); });
         if (hasAnyAssigned) showEmptyActiveGrid = false;
 
-        var badgeEl = byId('active-cycle-badge');
-        var statsEl = byId('active-cycle-stats');
+        var badgeEl = byId('active-cycle-badge'), statsEl = byId('active-cycle-stats');
         if (badgeEl) badgeEl.textContent = weeks.length > 0 ? (formatShortDate(weeks[0].startISO) + ' – ' + formatShortDate(weeks[weeks.length - 1].endISO) + ' (' + weeks.length + ' sett.)') : '0 sett.';
         if (statsEl) statsEl.textContent = complete + ' / ' + weeks.length + ' complete';
 
-        var activeEmptyEl = byId('active-empty-state');
-        var activeGridEl = byId('active-grid');
-        var backFromManualBtn = byId('btn-back-from-manual');
-        if (backFromManualBtn) {
-          backFromManualBtn.classList.toggle('hidden', !showEmptyActiveGrid);
-        }
+        var activeEmptyEl = byId('active-empty-state'), activeGridEl = byId('active-grid'), backFromManualBtn = byId('btn-back-from-manual');
+        if (backFromManualBtn) backFromManualBtn.classList.toggle('hidden', !showEmptyActiveGrid);
         if (!hasAnyAssigned && !showEmptyActiveGrid) {
           if (activeEmptyEl) activeEmptyEl.classList.remove('hidden');
           if (activeGridEl) { activeGridEl.classList.add('hidden'); activeGridEl.innerHTML = ''; }
@@ -2097,13 +2573,8 @@
           }
         }
 
-        var vAct = byId('view-active-cycle');
-        var vApp = byId('view-approved-cycle');
-        var vDra = byId('view-draft-cycle');
-        var bAct = byId('btn-view-active');
-        var bDra = byId('btn-view-draft');
-        var bApp = byId('btn-view-approved');
-
+        var vAct = byId('view-active-cycle'), vApp = byId('view-approved-cycle'), vDra = byId('view-draft-cycle');
+        var bAct = byId('btn-view-active'), bDra = byId('btn-view-draft'), bApp = byId('btn-view-approved');
         syncNextCycleButton();
         if (vAct) vAct.classList.add('hidden');
         if (vApp) vApp.classList.add('hidden');
@@ -2115,10 +2586,7 @@
         if (activeView === 'approved') {
           if (vApp) vApp.classList.remove('hidden');
           if (bApp) bApp.classList.add('is-current');
-          var appActions = byId('approved-actions');
-          var appEmpty = byId('approved-empty');
-          var appGrid = byId('approved-grid');
-          var appSub = byId('approved-subtitle');
+          var appActions = byId('approved-actions'), appEmpty = byId('approved-empty'), appGrid = byId('approved-grid'), appSub = byId('approved-subtitle');
           if (hasApprovedNextCycle()) {
             var aw = state.approvedNextCycle.weeks;
             if (appSub) appSub.textContent = state.approvedNextCycle.label + ' — ' + formatShortDate(aw[0].startISO) + ' – ' + formatShortDate(aw[aw.length - 1].endISO) + ' (' + aw.length + ' sett.)';
@@ -2138,8 +2606,7 @@
           if (vDra) vDra.classList.remove('hidden');
           if (bDra) bDra.classList.add('is-current');
           var dw = state.pendingDraft.weeks || [];
-          var draftSub = byId('draft-subtitle');
-          var draftGrid = byId('draft-grid');
+          var draftSub = byId('draft-subtitle'), draftGrid = byId('draft-grid');
           if (draftSub) draftSub.textContent = dw.length > 0 ? (state.pendingDraft.label + ' — ' + formatShortDate(dw[0].startISO) + ' – ' + formatShortDate(dw[dw.length - 1].endISO) + ' (' + dw.length + ' sett.)') : state.pendingDraft.label;
           if (draftGrid) draftGrid.innerHTML = dw.map(function (w, i) { return renderWeekCard(w, i, 'draft'); }).join('');
         } else {
@@ -2158,7 +2625,6 @@
             zones.map(function (z) { return '<option value="' + escapeHtml(z) + '">' + escapeHtml(z) + '</option>'; }).join('');
           zSel.value = selectedZone && zones.indexOf(selectedZone) !== -1 ? selectedZone : '';
         }
-
         var gSel = byId('vol-group');
         if (gSel) {
           var grps = Array.isArray(state.groups) ? state.groups : [];
@@ -2166,7 +2632,6 @@
             grps.map(function (g) { return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>'; }).join('');
           gSel.value = selectedGroup && grps.indexOf(selectedGroup) !== -1 ? selectedGroup : '';
         }
-
         var fSel = byId('vol-family');
         if (fSel) {
           var fams = Array.isArray(state.families) ? state.families : [];
@@ -2201,12 +2666,8 @@
         var us = byId('vol-unavail-start'); if (us) us.value = '';
         var ue = byId('vol-unavail-end'); if (ue) ue.value = '';
 
-        var title = byId('vol-modal-title');
-        var idInp = byId('vol-id');
-        var nameInp = byId('vol-name');
-        var genSel = byId('vol-gender');
-        var carChk = byId('vol-car');
-        var notesInp = byId('vol-notes');
+        var title = byId('vol-modal-title'), idInp = byId('vol-id'), nameInp = byId('vol-name');
+        var genSel = byId('vol-gender'), carChk = byId('vol-car'), notesInp = byId('vol-notes');
 
         if (volunteer) {
           if (title) title.textContent = 'Modifica volontario';
@@ -2236,8 +2697,7 @@
       }
 
       function renderVolontari() {
-        var searchEl = byId('staff-search');
-        var filterEl = byId('staff-filter');
+        var searchEl = byId('staff-search'), filterEl = byId('staff-filter');
         var q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
         var f = filterEl ? (filterEl.value || 'all') : 'all';
         var filtered = state.volunteers.filter(function (v) {
@@ -2308,6 +2768,7 @@
       function renderStatistiche() {
         var searchEl = byId('stats-search');
         var q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
+        var subsMap = getVolunteerSubstitutionsMap();
         var allWeeks = (state.activeWeeks || []).slice();
         (state.archivedCycles || []).forEach(function (c) {
           (c.weeks || []).forEach(function (w) { allWeeks.push(w); });
@@ -2321,8 +2782,7 @@
               if (!lastISO || w.startISO > lastISO) lastISO = w.startISO;
             }
           });
-          var subsDone = state.substitutionsHistory.filter(function (s) { return s.addedName === v.name; }).length;
-          return { name: v.name, totalTurns: total, subsDone: subsDone, lastISO: lastISO };
+          return { name: v.name, totalTurns: total, substitutionsCount: subsMap[v.id] || 0, lastISO: lastISO };
         }).filter(function (r) {
           return !q || r.name.toLowerCase().indexOf(q) !== -1;
         });
@@ -2343,64 +2803,37 @@
           tbody.innerHTML = statsRows.map(function (r) {
             return '<tr><td><strong>' + escapeHtml(r.name) + '</strong></td>' +
               '<td style="text-align:right; font-weight:700;">' + r.totalTurns + '</td>' +
-              '<td style="text-align:right;">' + r.subsDone + '</td>' +
+              '<td style="text-align:right; font-weight:700; color:#475569;">' + r.substitutionsCount + '</td>' +
               '<td>' + (r.lastISO ? formatISOtoIT(r.lastISO) : 'Mai') + '</td></tr>';
           }).join('');
-        }
-
-        var subs = state.substitutionsHistory || [];
-        var subsBadge = byId('subs-count-badge');
-        if (subsBadge) subsBadge.textContent = subs.length + (subs.length === 1 ? ' sostituzione' : ' sostituzioni');
-        var subsContainer = byId('subs-container');
-        if (subsContainer) {
-          if (subs.length === 0) {
-            subsContainer.innerHTML = '<div style="font-size:13px; color:#64748b; padding:8px 0;">Nessuna sostituzione registrata.</div>';
-          } else {
-            var subRows = subs.slice().reverse().map(function (s) {
-              var isApproved = s.cycleType === 'approved' || /^ciclo approvato/i.test(String(s.cycleLabel || ''));
-              var cycleText = s.cycleLabel || (isApproved ? 'Ciclo approvato' : 'Ciclo attivo');
-              var cycleBadgeClass = isApproved ? 'badge-green' : 'badge-blue';
-              var dateVal = s.date || s.dateISO || '';
-              var fromVal = s.fromName || s.removedName || '';
-              var toVal = s.toName || s.addedName || '';
-              return '<tr>' +
-                '<td>' + formatISOtoIT(dateVal) + '</td>' +
-                '<td><span class="badge ' + cycleBadgeClass + '">' + escapeHtml(cycleText) + '</span></td>' +
-                '<td>' + escapeHtml(s.weekLabel) + '</td>' +
-                '<td>' + escapeHtml(fromVal) + '</td>' +
-                '<td><strong>' + escapeHtml(toVal) + '</strong></td>' +
-              '</tr>';
-            }).join('');
-            subsContainer.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Ciclo</th><th>Settimana</th><th>Uscente</th><th>Entrante</th></tr></thead><tbody>' + subRows + '</tbody></table></div>';
-          }
         }
 
         var archives = state.archivedCycles || [];
         var archBadge = byId('archive-count-badge');
         if (archBadge) archBadge.textContent = archives.length + (archives.length === 1 ? ' archiviato' : ' archiviati');
-        var sel = byId('archive-select');
-        var btnV = byId('btn-view-archive');
-        var btnDel = byId('btn-delete-archive');
-        var viewer = byId('archive-viewer');
+        var sel = byId('archive-select'), btnV = byId('btn-view-archive'), btnDel = byId('btn-delete-archive'), viewer = byId('archive-viewer');
 
         if (sel && btnV && btnDel && viewer) {
           if (archives.length === 0) {
+            selectedArchiveId = null;
             sel.innerHTML = '<option value="">Nessun bimestre archiviato</option>';
             sel.disabled = true; btnV.disabled = true; btnDel.disabled = true;
             btnV.textContent = 'Visualizza'; btnV.className = 'btn btn-primary';
             viewer.innerHTML = '<div style="font-size:13px; color:#64748b;">Nessun bimestre archiviato.</div>';
           } else {
             sel.disabled = false; btnV.disabled = false; btnDel.disabled = false;
-            var prevVal = sel.value;
-            sel.innerHTML = archives.slice().reverse().map(function (c) {
+            var reversedArchives = archives.slice().reverse();
+            sel.innerHTML = reversedArchives.map(function (c) {
               return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.label) + ' (' + formatShortDate(c.startISO) + ' – ' + formatShortDate(c.endISO) + ')</option>';
             }).join('');
-            if (selectedArchiveId && archives.some(function (c) { return c.id === selectedArchiveId; })) sel.value = selectedArchiveId;
-            else if (prevVal && archives.some(function (c) { return c.id === prevVal; })) sel.value = prevVal;
+            if (!selectedArchiveId || !archives.some(function (c) { return c.id === selectedArchiveId; })) {
+              selectedArchiveId = reversedArchives[0].id;
+            }
+            sel.value = selectedArchiveId;
 
-            var openCyc = selectedArchiveId ? archives.filter(function (c) { return c.id === selectedArchiveId; })[0] : null;
+            var openCyc = archives.filter(function (c) { return c.id === selectedArchiveId; })[0];
             if (openCyc) {
-              btnV.textContent = 'Chiudi';
+              btnV.textContent = 'Nascondi';
               btnV.className = 'btn btn-slate';
               var ws = openCyc.weeks || [];
               var complete = 0, withCar = 0, uniq = {};
@@ -2418,11 +2851,12 @@
               }).join('');
               viewer.innerHTML = '<div class="archive-panel">' +
                 '<div class="metrics-row">' +
-                  '<span class="badge badge-green">Turni completi: ' + complete + '/' + ws.length + '</span>' +
+                  '<span class="badge badge-green">Archiviato</span>' +
+                  '<span class="badge badge-slate">Turni completi: ' + complete + '/' + ws.length + '</span>' +
                   '<span class="badge badge-blue">Volontari coinvolti: ' + Object.keys(uniq).length + '</span>' +
                   '<span class="badge badge-slate">Coppie con auto: ' + withCar + '/' + ws.length + '</span>' +
                 '</div>' +
-                '<div class="table-wrap"><table class="data-table"><thead><tr><th>Settimana</th><th>Date</th><th>Nominativi</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+                '<div class="table-wrap archive-table-scroll"><table class="data-table"><thead><tr><th>Settimana</th><th>Date</th><th>Nominativi</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
               '</div>';
             } else {
               btnV.textContent = 'Visualizza';
@@ -2441,20 +2875,16 @@
         var activeKey = getBimonthKeyFromISO(state.activeStartDate);
         var approvedKey = (state.approvedNextCycle && state.approvedNextCycle.startISO) ? getBimonthKeyFromISO(state.approvedNextCycle.startISO) : '';
         var y = realActive.year, idx = realActive.idx;
-        var keys = [];
-        var html = '';
+        var keys = [], html = '';
 
         for (var step = 0; step <= 4; step++) {
           var b = getBimonthBounds(y, idx);
           keys.push(b.key);
-          var suffix = '';
-          if (b.key === activeKey) suffix += ' (Attivo)';
-          else if (b.key === approvedKey) suffix += ' (Approvato)';
+          var suffix = b.key === activeKey ? ' (Attivo)' : (b.key === approvedKey ? ' (Approvato)' : '');
           html += '<option value="' + b.key + '">' + escapeHtml(b.label + suffix) + '</option>';
           idx++;
           if (idx > 5) { idx = 0; y++; }
         }
-
         sel.innerHTML = html;
         if (!selectedPdfBimonthKey || keys.indexOf(selectedPdfBimonthKey) === -1) {
           selectedPdfBimonthKey = keys.indexOf(activeKey) !== -1 ? activeKey : keys[0];
@@ -2483,6 +2913,7 @@
       }
 
       function renderPdfViews() {
+        applyPdfTheme();
         var ed = byId('pdf-notes-editor');
         if (ed && document.activeElement !== ed) ed.innerHTML = state.pdfNotesHtml || '';
         populatePdfBimonthSelect();
@@ -2512,6 +2943,30 @@
         if (prFoot) prFoot.textContent = footerText;
       }
 
+      /* PDF Notes Undo/Redo History */
+      function updateUndoRedoButtons() {
+        var btnUndo = byId('ed-undo'), btnRedo = byId('ed-redo');
+        if (btnUndo) btnUndo.disabled = pdfNotesUndoStack.length === 0;
+        if (btnRedo) btnRedo.disabled = pdfNotesRedoStack.length === 0;
+      }
+
+      function initNotesHistory() {
+        pdfNotesUndoStack = [];
+        pdfNotesRedoStack = [];
+        pdfNotesLastSnapshot = String((state && state.pdfNotesHtml) || '');
+        updateUndoRedoButtons();
+      }
+
+      function pushNotesSnapshot(html) {
+        var next = String(html || '');
+        if (next === pdfNotesLastSnapshot) return;
+        pdfNotesUndoStack.push(pdfNotesLastSnapshot);
+        if (pdfNotesUndoStack.length > 50) pdfNotesUndoStack.shift();
+        pdfNotesRedoStack = [];
+        pdfNotesLastSnapshot = next;
+        updateUndoRedoButtons();
+      }
+
       function renderAll() {
         syncNextCycleButton();
         renderBackupReminder();
@@ -2522,20 +2977,32 @@
       }
 
       /* Assign Modal */
-      function setAssignConflictBanner(msg, showForceBtn) {
+      function setAssignConflictBanner(msg, showForceBtn, isHardBlock) {
         var banner = byId('assign-conflict-banner');
         var text = byId('assign-conflict-text');
         var forceBtn = byId('btn-force-assign');
         if (banner && text) {
           if (!msg) {
             banner.classList.add('hidden');
+            banner.classList.remove('warn-alert-box');
+            banner.classList.add('amber-alert-box');
             text.textContent = '';
           } else {
             text.textContent = msg;
             banner.classList.remove('hidden');
+            if (isHardBlock) {
+              banner.classList.remove('amber-alert-box');
+              banner.classList.add('warn-alert-box');
+            } else {
+              banner.classList.remove('warn-alert-box');
+              banner.classList.add('amber-alert-box');
+            }
           }
         }
-        if (forceBtn) forceBtn.classList.toggle('hidden', !showForceBtn);
+        if (forceBtn) {
+          forceBtn.classList.toggle('hidden', Boolean(isHardBlock) || !showForceBtn);
+          forceBtn.disabled = Boolean(isHardBlock);
+        }
       }
 
       function openAssignModal(target, weekIdx, slotNum) {
@@ -2547,16 +3014,18 @@
         var otherVol = getVolById(otherId);
         var confirmBtn = byId('btn-confirm-assign');
         if (confirmBtn) confirmBtn.disabled = true;
-        setAssignConflictBanner('', false);
+        setAssignConflictBanner('', false, false);
 
-        var titleEl = byId('assign-modal-title');
-        var subEl = byId('assign-modal-subtitle');
+        var titleEl = byId('assign-modal-title'), subEl = byId('assign-modal-subtitle');
         if (titleEl) titleEl.textContent = 'Sett. ' + (weekIdx + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')';
         if (subEl) subEl.textContent = otherVol ? ('In coppia con: ' + otherVol.name) : 'Scegli un volontario';
 
         var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).sort(function (a, b) {
-          var vA = getCandidateViolations(weeks, weekIdx, a, otherVol, state.options).length;
-          var vB = getCandidateViolations(weeks, weekIdx, b, otherVol, state.options).length;
+          var uA = isVolunteerUnavailableForWeek(a, w) ? 1 : 0;
+          var uB = isVolunteerUnavailableForWeek(b, w) ? 1 : 0;
+          if (uA !== uB) return uA - uB;
+          var vA = getCandidateViolations(weeks, weekIdx, a, otherVol, state.options, target).length;
+          var vB = getCandidateViolations(weeks, weekIdx, b, otherVol, state.options, target).length;
           if (vA !== vB) return vA - vB;
           return a.name.localeCompare(b.name, 'it');
         });
@@ -2567,16 +3036,17 @@
             listEl.innerHTML = '<div style="text-align:center; padding:18px; color:#64748b; font-size:13px;">Nessun volontario disponibile. Aggiungi volontari nella scheda Volontari.</div>';
           } else {
             listEl.innerHTML = cands.map(function (v) {
-              var reasons = getCandidateViolations(weeks, weekIdx, v, otherVol, state.options);
+              var isUnavail = isVolunteerUnavailableForWeek(v, w);
+              var reasons = getCandidateViolations(weeks, weekIdx, v, otherVol, state.options, target);
               var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
               var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
                 (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
                 (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
                 '<span class="badge ' + (shiftsInCycle === 0 ? 'badge-green' : 'badge-slate') + '">' + shiftsInCycle + (shiftsInCycle === 1 ? ' turno' : ' turni') + '</span>' +
                 reasons.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
-              return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + '" data-id="' + v.id + '">' +
+              return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + (isUnavail ? ' is-blocked' : '') + '" data-id="' + v.id + '">' +
                 '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(v.name) + '</div><div class="badges-row" style="margin-top:4px;">' + tags + '</div></div>' +
-                '<span class="candidate-status" style="font-size:12px; font-weight:700; color:#2563eb; white-space:nowrap;">Seleziona</span>' +
+                '<span class="candidate-status" style="font-size:12px; font-weight:700; color:' + (isUnavail ? '#dc2626' : '#2563eb') + '; white-space:nowrap;">' + (isUnavail ? 'Bloccato' : 'Seleziona') + '</span>' +
               '</button>';
             }).join('');
           }
@@ -2591,7 +3061,7 @@
         if (modal) modal.classList.remove('open');
         var confirmBtn = byId('btn-confirm-assign');
         if (confirmBtn) confirmBtn.disabled = true;
-        setAssignConflictBanner('', false);
+        setAssignConflictBanner('', false, false);
         assignContext = null;
       }
 
@@ -2602,32 +3072,37 @@
         var w = weeks[assignContext.weekIdx];
         if (!w) return;
         var key = assignContext.slotNum === 1 ? 'p1Id' : 'p2Id';
-        var prevId = w[key], newId = assignContext.selectedCandidateId;
-        w[key] = newId;
-        if (prevId && prevId !== newId && (target === 'active' || target === 'approved')) {
-          var oldV = getVolById(prevId), newV = getVolById(newId);
-          var isApprovedTarget = target === 'approved';
-          var bimesterLabel = isApprovedTarget
-            ? ((state.approvedNextCycle && state.approvedNextCycle.label) || getBimonthLabelFromISO(w.startISO))
-            : getBimonthLabelFromISO(state.activeStartDate);
-          var todayISO = toISO(new Date());
-          var oldName = oldV ? oldV.name : 'Sconosciuto';
-          var newName = newV ? newV.name : 'Sconosciuto';
+        var prevId = w[key] || null;
+        var nextId = assignContext.selectedCandidateId;
+        var nextVol = getVolById(nextId);
+
+        // Guardia di sicurezza: blocco rigido per indisponibilità
+        if (nextVol && isVolunteerUnavailableForWeek(nextVol, w)) {
+          setAssignConflictBanner('Assegnazione bloccata: ' + nextVol.name + ' risulta indisponibile nel periodo selezionato.', false, true);
+          showToast('Assegnazione bloccata: volontario indisponibile.');
+          return;
+        }
+
+        if (prevId && prevId !== nextId && (target === 'active' || target === 'approved')) {
           if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
+          var prevVol = getVolById(prevId);
           state.substitutionsHistory.push({
-            id: 'sub_' + Date.now(),
-            date: todayISO,
-            dateISO: todayISO,
+            id: 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            dateISO: toISO(new Date()),
             cycleType: target,
-            cycleLabel: (isApprovedTarget ? 'Ciclo approvato' : 'Ciclo attivo') + (bimesterLabel ? (' · ' + bimesterLabel) : ''),
-            weekLabel: 'Sett. ' + (assignContext.weekIdx + 1) + ' (' + formatShortDate(w.startISO) + '–' + formatShortDate(w.endISO) + ')',
-            fromName: oldName,
-            removedName: oldName,
-            toName: newName,
-            addedName: newName,
-            reason: 'Cambio manuale'
+            cycleLabel: target === 'approved'
+              ? ('Ciclo approvato · ' + (state.approvedNextCycle ? state.approvedNextCycle.label : getBimonthLabelFromISO(w.startISO)))
+              : ('Ciclo attivo · ' + getBimonthLabelFromISO(state.activeStartDate)),
+            bimonthKey: getBimonthKeyFromISO(w.startISO),
+            weekLabel: 'Sett. ' + (assignContext.weekIdx + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')',
+            fromId: prevId,
+            fromName: prevVol ? prevVol.name : '—',
+            toId: nextId,
+            toName: nextVol ? nextVol.name : '—',
+            type: 'Sostituzione manuale'
           });
         }
+        w[key] = nextId;
         if (target === 'active') saveCurrentCycleToMap();
         markBackupChange();
         saveState();
@@ -2642,8 +3117,7 @@
           btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
         });
 
-        var pBim = byId('panel-bimonth-select');
-        var pMan = byId('panel-manual-dates');
+        var pBim = byId('panel-bimonth-select'), pMan = byId('panel-manual-dates');
         on('btn-toggle-bimonth', 'click', function () {
           if (!pBim || !pMan) return;
           var open = pBim.classList.contains('hidden');
@@ -2658,6 +3132,7 @@
         });
 
         on('btn-view-active', 'click', function () { activeView = 'active'; renderTurni(); });
+        on('btn-view-approved', 'click', function () { activeView = 'approved'; renderTurni(); });
         on('btn-view-draft', 'click', function () {
           if (state.volunteers.length < 2) {
             setHomeFeedback('Aggiungi almeno 2 volontari nella scheda Volontari per creare una bozza automatica.');
@@ -2677,7 +3152,6 @@
           activeView = 'draft';
           renderTurni();
         });
-        on('btn-view-approved', 'click', function () { activeView = 'approved'; renderTurni(); });
 
         on('bimonth-select', 'change', function (e) {
           var val = e.target.value;
@@ -2711,8 +3185,7 @@
         });
 
         on('btn-apply-dates', 'click', function () {
-          var s = byId('cycle-start-input').value;
-          var e = byId('cycle-end-input').value;
+          var s = byId('cycle-start-input').value, e = byId('cycle-end-input').value;
           var wks = buildWeeksBetween(s, e);
           if (wks.length === 0) { showToast('Controlla le date inserite.'); return; }
           state.activeStartDate = s;
@@ -2727,13 +3200,12 @@
 
         on('btn-generate-active', 'click', function () {
           if (!Array.isArray(state.volunteers) || state.volunteers.length < 2) {
-            setHomeFeedback("Attenzione: impossibile generare automaticamente i turni. Aggiungi almeno 2 volontari nella scheda 'Volontari' o crea i 30 profili demo.");
+            setHomeFeedback("Attenzione: impossibile generare automaticamente i turni. Aggiungi almeno 2 volontari nella scheda 'Volontari' o crea i 30 profili test.");
             showToast('Servono almeno 2 volontari per generare i turni.');
             return;
           }
           var generated = generateRotation(buildWeeksBetween(state.activeStartDate, state.activeEndDate), state.volunteers, state.options, []);
-          var anyAssigned = generated.some(function (w) { return Boolean(w.p1Id || w.p2Id); });
-          if (!anyAssigned) {
+          if (!generated.some(function (w) { return Boolean(w.p1Id || w.p2Id); })) {
             setHomeFeedback('Nessun volontario idoneo trovato per le date selezionate. Controlla i periodi di indisponibilità nella scheda Volontari.');
             showToast('Nessun turno assegnabile per queste date.');
             return;
@@ -2748,25 +3220,14 @@
           showToast('Turni del ciclo attivo compilati automaticamente.');
         });
 
-        on('btn-manual-assign-active', 'click', function () {
-          setHomeFeedback('');
-          showEmptyActiveGrid = true;
-          renderTurni();
-        });
-
-        on('btn-back-from-manual', 'click', function () {
-          showEmptyActiveGrid = false;
-          setHomeFeedback('');
-          renderTurni();
-        });
+        on('btn-manual-assign-active', 'click', function () { setHomeFeedback(''); showEmptyActiveGrid = true; renderTurni(); });
+        on('btn-back-from-manual', 'click', function () { showEmptyActiveGrid = false; setHomeFeedback(''); renderTurni(); });
 
         // Clear Cycle Modal
         on('btn-clear-active', 'click', openClearCycleModal);
         on('btn-close-clear-modal', 'click', closeClearCycleModal);
         on('btn-cancel-clear-active', 'click', closeClearCycleModal);
-        on('clear-cycle-modal', 'click', function (e) {
-          if (e.target && e.target.id === 'clear-cycle-modal') closeClearCycleModal();
-        });
+        on('clear-cycle-modal', 'click', function (e) { if (e.target && e.target.id === 'clear-cycle-modal') closeClearCycleModal(); });
         on('btn-confirm-clear-active', 'click', function () {
           state.activeWeeks = state.activeWeeks.map(function (w) {
             return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: null, p2Id: null };
@@ -2782,40 +3243,27 @@
 
         on('btn-regenerate-draft', 'click', function () {
           if (!state.pendingDraft) return;
-          if (state.volunteers.length < 2) {
-            showToast('Servono almeno 2 volontari.');
-            return;
-          }
+          if (state.volunteers.length < 2) { showToast('Servono almeno 2 volontari.'); return; }
           state.pendingDraft.weeks = generateRotation(buildWeeksBetween(state.pendingDraft.startISO, state.pendingDraft.endISO), state.volunteers, state.options, state.activeWeeks);
           saveState(); renderAll(); showToast('Bozza rigenerata.');
         });
-
-        on('btn-discard-draft', 'click', function () {
-          state.pendingDraft = null; activeView = 'active'; saveState(); renderAll(); showToast('Bozza scartata.');
-        });
-
+        on('btn-discard-draft', 'click', function () { state.pendingDraft = null; activeView = 'active'; saveState(); renderAll(); showToast('Bozza scartata.'); });
         on('btn-approve-draft', 'click', function () {
           if (!state.pendingDraft) return;
           state.approvedNextCycle = {
-            startISO: state.pendingDraft.startISO,
-            endISO: state.pendingDraft.endISO,
-            label: state.pendingDraft.label,
-            weeks: cloneWeeks(state.pendingDraft.weeks)
+            startISO: state.pendingDraft.startISO, endISO: state.pendingDraft.endISO,
+            label: state.pendingDraft.label, weeks: cloneWeeks(state.pendingDraft.weeks)
           };
           state.pendingDraft = null;
           activeView = 'approved';
           markBackupChange();
           saveState(); renderAll(); showToast('Bozza approvata in Visualizzazione ciclo successivo.');
         });
-
         on('btn-promote-approved', 'click', function () {
           if (!state.approvedNextCycle) return;
           state.archivedCycles.push({
-            id: 'arch_' + Date.now(),
-            label: getBimonthLabelFromISO(state.activeStartDate),
-            startISO: state.activeStartDate,
-            endISO: state.activeEndDate,
-            weeks: state.activeWeeks
+            id: 'arch_' + Date.now(), label: getBimonthLabelFromISO(state.activeStartDate),
+            startISO: state.activeStartDate, endISO: state.activeEndDate, weeks: state.activeWeeks
           });
           state.activeStartDate = state.approvedNextCycle.startISO;
           state.activeEndDate = state.approvedNextCycle.endISO;
@@ -2825,54 +3273,40 @@
           activeView = 'active';
           saveState(); renderAll(); showToast('Ciclo successivo promosso ad attivo.');
         });
-
-        on('btn-delete-approved', 'click', function () {
-          state.approvedNextCycle = null; activeView = 'active'; saveState(); renderAll(); showToast('Pianificazione rimossa.');
-        });
+        on('btn-delete-approved', 'click', function () { state.approvedNextCycle = null; activeView = 'active'; saveState(); renderAll(); showToast('Pianificazione rimossa.'); });
 
         [['opt-require-car', 'requireCar'], ['opt-prefer-zone', 'preferZone'], ['opt-prefer-family', 'preferFamily'], ['opt-same-gender', 'sameGender'], ['opt-max-once-bimonth', 'maxOncePerBimonth']].forEach(function (pair) {
-          on(pair[0], 'change', function (e) {
-            state.options[pair[1]] = e.target.checked;
-            saveState(); renderTurni();
-          });
+          on(pair[0], 'change', function (e) { state.options[pair[1]] = e.target.checked; saveState(); renderTurni(); });
         });
 
         // Demo Volunteers Modal
         on('btn-load-demo-vols', 'click', openDemoVolsModal);
         on('btn-close-demo-vols-modal', 'click', closeDemoVolsModal);
         on('btn-cancel-demo-vols', 'click', closeDemoVolsModal);
-        on('demo-vols-modal', 'click', function (e) {
-          if (e.target && e.target.id === 'demo-vols-modal') closeDemoVolsModal();
-        });
+        on('demo-vols-modal', 'click', function (e) { if (e.target && e.target.id === 'demo-vols-modal') closeDemoVolsModal(); });
         on('btn-confirm-demo-vols', 'click', function () {
           state.volunteers = getDemoVolunteers();
-          state.zones = [];
-          state.groups = [];
-          state.families = [];
+          state.zones = []; state.groups = []; state.families = [];
           ensureLists();
           setHomeFeedback('');
           markBackupChange();
           saveState();
           closeDemoVolsModal();
           renderAll();
-          showToast('30 profili demo creati.');
+          showToast('30 profili test creati.');
         });
 
         // Volunteer Modal
         on('btn-open-add-vol', 'click', function () { openVolModal(null); });
         on('btn-close-vol-modal', 'click', closeVolModal);
         on('btn-cancel-vol', 'click', closeVolModal);
-        on('vol-modal', 'click', function (e) {
-          if (e.target && e.target.id === 'vol-modal') closeVolModal();
-        });
+        on('vol-modal', 'click', function (e) { if (e.target && e.target.id === 'vol-modal') closeVolModal(); });
 
         // Delete All Volunteers Modal
         on('btn-open-delete-all-vols', 'click', openDeleteAllVolsModal);
         on('btn-close-delete-all-vols', 'click', closeDeleteAllVolsModal);
         on('btn-cancel-delete-all-vols', 'click', closeDeleteAllVolsModal);
-        on('delete-all-volunteers-modal', 'click', function (e) {
-          if (e.target && e.target.id === 'delete-all-volunteers-modal') closeDeleteAllVolsModal();
-        });
+        on('delete-all-volunteers-modal', 'click', function (e) { if (e.target && e.target.id === 'delete-all-volunteers-modal') closeDeleteAllVolsModal(); });
         on('btn-confirm-delete-all-vols', 'click', function () {
           state.volunteers = [];
           syncGroupsFromVolunteers();
@@ -2885,10 +3319,8 @@
 
         // Unavailable periods add
         on('btn-add-unavail', 'click', function () {
-          var sInp = byId('vol-unavail-start');
-          var eInp = byId('vol-unavail-end');
-          var s = sInp ? sInp.value : '';
-          var e = eInp ? eInp.value : '';
+          var sInp = byId('vol-unavail-start'), eInp = byId('vol-unavail-end');
+          var s = sInp ? sInp.value : '', e = eInp ? eInp.value : '';
           if (!s || !e) { showToast('Inserisci sia la data Dal che Al.'); return; }
           if (s > e) { showToast('La data di fine deve essere successiva a quella di inizio.'); return; }
           modalUnavailablePeriods.push({ start: s, end: e });
@@ -2897,34 +3329,25 @@
           renderModalUnavailablePeriods();
         });
 
-        // Inline toggles with single-step save
+        // Inline add toggles
         on('btn-toggle-new-zone', 'click', function () {
           var row = byId('new-zone-row'); if (!row) return;
           row.classList.toggle('hidden');
           if (!row.classList.contains('hidden')) { var inp = byId('vol-zone-new'); if (inp) inp.focus(); }
         });
-        on('btn-cancel-new-zone', 'click', function () {
-          var row = byId('new-zone-row'), inp = byId('vol-zone-new');
-          if (inp) inp.value = ''; if (row) row.classList.add('hidden');
-        });
+        on('btn-cancel-new-zone', 'click', function () { var row = byId('new-zone-row'), inp = byId('vol-zone-new'); if (inp) inp.value = ''; if (row) row.classList.add('hidden'); });
         on('btn-toggle-new-group', 'click', function () {
           var row = byId('new-group-row'); if (!row) return;
           row.classList.toggle('hidden');
           if (!row.classList.contains('hidden')) { var inp = byId('vol-group-new'); if (inp) inp.focus(); }
         });
-        on('btn-cancel-new-group', 'click', function () {
-          var row = byId('new-group-row'), inp = byId('vol-group-new');
-          if (inp) inp.value = ''; if (row) row.classList.add('hidden');
-        });
+        on('btn-cancel-new-group', 'click', function () { var row = byId('new-group-row'), inp = byId('vol-group-new'); if (inp) inp.value = ''; if (row) row.classList.add('hidden'); });
         on('btn-toggle-new-family', 'click', function () {
           var row = byId('new-family-row'); if (!row) return;
           row.classList.toggle('hidden');
           if (!row.classList.contains('hidden')) { var inp = byId('vol-family-new'); if (inp) inp.focus(); }
         });
-        on('btn-cancel-new-family', 'click', function () {
-          var row = byId('new-family-row'), inp = byId('vol-family-new');
-          if (inp) inp.value = ''; if (row) row.classList.add('hidden');
-        });
+        on('btn-cancel-new-family', 'click', function () { var row = byId('new-family-row'), inp = byId('vol-family-new'); if (inp) inp.value = ''; if (row) row.classList.add('hidden'); });
 
         on('volunteer-form', 'submit', function (e) {
           e.preventDefault();
@@ -2997,9 +3420,7 @@
           selectedArchiveId = (selectedArchiveId === sel.value) ? null : sel.value;
           renderStatistiche();
         });
-        on('archive-select', 'change', function (e) {
-          if (selectedArchiveId) { selectedArchiveId = e.target.value || null; renderStatistiche(); }
-        });
+        on('archive-select', 'change', function (e) { selectedArchiveId = e.target.value || null; renderStatistiche(); });
         on('btn-delete-archive', 'click', function () {
           var sel = byId('archive-select');
           if (!sel || !sel.value) return;
@@ -3007,10 +3428,6 @@
           state.archivedCycles = state.archivedCycles.filter(function (c) { return c.id !== id; });
           if (selectedArchiveId === id) selectedArchiveId = null;
           saveState(); renderStatistiche(); showToast('Bimestre archiviato eliminato.');
-        });
-
-        on('btn-clear-subs', 'click', function () {
-          state.substitutionsHistory = []; saveState(); renderStatistiche(); showToast('Storico sostituzioni svuotato.');
         });
 
         // Delegated Clicks
@@ -3053,7 +3470,15 @@
               var isSel = el.getAttribute('data-id') === pickedId;
               el.classList.toggle('selected', isSel);
               var st = el.querySelector('.candidate-status');
-              if (st) st.innerHTML = isSel ? '<span class="badge badge-blue">✓ Selezionato</span>' : 'Seleziona';
+              if (st) {
+                if (el.classList.contains('is-blocked')) {
+                  st.textContent = 'Bloccato';
+                  st.style.color = '#dc2626';
+                } else {
+                  st.innerHTML = isSel ? '<span class="badge badge-blue">✓ Selezionato</span>' : 'Seleziona';
+                  st.style.color = '#2563eb';
+                }
+              }
             });
 
             var weeks = getTargetWeeks(assignContext.target);
@@ -3061,14 +3486,18 @@
             var otherId = assignContext.slotNum === 1 ? w.p2Id : w.p1Id;
             var otherVol = getVolById(otherId);
             var candVol = getVolById(pickedId);
-            var reasons = getCandidateViolations(weeks, assignContext.weekIdx, candVol, otherVol, state.options);
+            var isUnavail = Boolean(candVol && isVolunteerUnavailableForWeek(candVol, w));
+            var reasons = getCandidateViolations(weeks, assignContext.weekIdx, candVol, otherVol, state.options, assignContext.target);
             var confirmBtn = byId('btn-confirm-assign');
 
-            if (reasons.length > 0) {
-              setAssignConflictBanner('Attenzione: ' + (candVol ? candVol.name : 'Il volontario') + ' presenta conflitti (' + reasons.join(', ') + '). Puoi scegliere un altro volontario oppure usare "Assegna comunque".', true);
+            if (isUnavail) {
+              setAssignConflictBanner('Assegnazione bloccata: ' + (candVol ? candVol.name : 'Il volontario') + ' ha un periodo di indisponibilità registrato in questa settimana. Scegli un altro volontario.', false, true);
+              if (confirmBtn) confirmBtn.disabled = true;
+            } else if (reasons.length > 0) {
+              setAssignConflictBanner('Attenzione: ' + (candVol ? candVol.name : 'Il volontario') + ' presenta conflitti (' + reasons.join('; ') + '). Puoi scegliere un altro volontario oppure usare "Assegna comunque".', true, false);
               if (confirmBtn) confirmBtn.disabled = true;
             } else {
-              setAssignConflictBanner('', false);
+              setAssignConflictBanner('', false, false);
               if (confirmBtn) confirmBtn.disabled = false;
             }
           }
@@ -3076,10 +3505,7 @@
 
         on('btn-confirm-assign', 'click', commitAssignment);
         on('btn-force-assign', 'click', commitAssignment);
-        on('btn-back-to-home-assign', 'click', function () {
-          closeAssignModal();
-          switchTab('turni');
-        });
+        on('btn-back-to-home-assign', 'click', function () { closeAssignModal(); switchTab('turni'); });
         on('btn-close-assign-modal', 'click', closeAssignModal);
         on('btn-cancel-assign', 'click', closeAssignModal);
         on('assign-modal', 'click', function (e) { if (e.target && e.target.id === 'assign-modal') closeAssignModal(); });
@@ -3105,23 +3531,80 @@
           });
         });
 
-        // Backup JSON
+        // Encrypted-Only Backup Export & Import
         on('backup-reminder-btn', 'click', exportJsonBackup);
         on('btn-export-json', 'click', exportJsonBackup);
+        on('enc-ack-checkbox', 'change', updateEncryptModalState);
+        on('enc-password', 'input', updateEncryptModalState);
+        on('enc-password-confirm', 'input', updateEncryptModalState);
+        on('btn-close-enc-modal', 'click', closeEncryptBackupModal);
+        on('btn-cancel-enc-backup', 'click', closeEncryptBackupModal);
+        on('encrypt-backup-modal', 'click', function (e) { if (e.target && e.target.id === 'encrypt-backup-modal') closeEncryptBackupModal(); });
+        on('btn-confirm-enc-backup', 'click', function () {
+          var ack = byId('enc-ack-checkbox'), p1 = byId('enc-password'), p2 = byId('enc-password-confirm'), err = byId('enc-error-text');
+          var pwd = p1 ? p1.value : '', conf = p2 ? p2.value : '';
+          if (!ack || !ack.checked) {
+            if (err) { err.textContent = 'Spunta la casella di presa visione prima di esportare.'; err.classList.remove('hidden'); }
+            return;
+          }
+          if (pwd.length < 8) {
+            if (err) { err.textContent = 'Inserisci una password di almeno 8 caratteri.'; err.classList.remove('hidden'); }
+            return;
+          }
+          if (pwd !== conf) {
+            if (err) { err.textContent = 'Le due password non coincidono.'; err.classList.remove('hidden'); }
+            return;
+          }
+          if (err) err.classList.add('hidden');
+          encryptStateJson(state, pwd).then(function (envelope) {
+            var filename = 'programma_visite_backup_' + toISO(new Date()) + '.pvbackup.json';
+            closeEncryptBackupModal();
+            finalizeBackupCountersAndExport(envelope, filename, 'Backup cifrato esportato.');
+          }).catch(function (cryptoErr) {
+            if (err) {
+              err.textContent = cryptoErr && cryptoErr.message ? cryptoErr.message : 'Errore durante la cifratura.';
+              err.classList.remove('hidden');
+            }
+          });
+        });
+
+        on('btn-close-dec-modal', 'click', closeDecryptBackupModal);
+        on('btn-cancel-dec-backup', 'click', closeDecryptBackupModal);
+        on('decrypt-backup-modal', 'click', function (e) { if (e.target && e.target.id === 'decrypt-backup-modal') closeDecryptBackupModal(); });
+        on('btn-confirm-dec-backup', 'click', function () {
+          var pwdEl = byId('dec-password'), err = byId('dec-error-text');
+          var pwd = pwdEl ? pwdEl.value : '';
+          if (!pendingEncryptedPayload || !pendingEncryptedPayload.envelope) { closeDecryptBackupModal(); return; }
+          if (!pwd) {
+            if (err) { err.textContent = 'Inserisci la password del backup.'; err.classList.remove('hidden'); }
+            return;
+          }
+          decryptStateEnvelope(pendingEncryptedPayload.envelope, pwd).then(function (imported) {
+            closeDecryptBackupModal();
+            applyImportedState(imported);
+          }).catch(function (decErr) {
+            if (err) {
+              err.textContent = (decErr && decErr.name === 'OperationError')
+                ? 'Password errata o file cifrato danneggiato.'
+                : (decErr && decErr.message ? decErr.message : 'Impossibile decifrare il backup.');
+              err.classList.remove('hidden');
+            }
+          });
+        });
+
         on('input-import-json', 'change', function (e) {
           var file = e.target.files && e.target.files[0];
+          e.target.value = '';
           if (!file) return;
           var reader = new FileReader();
           reader.onload = function () {
             try {
-              var imported = JSON.parse(String(reader.result));
-              if (imported && Array.isArray(imported.volunteers)) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
-                loadState();
-                initNotesHistory();
-                renderAll();
-                showToast('Backup JSON importato correttamente.');
-              } else { showToast('File JSON non valido.'); }
+              var parsed = JSON.parse(String(reader.result));
+              if (parsed && parsed.format === BACKUP_ENC_FORMAT && parsed.dataB64 && parsed.saltB64 && parsed.ivB64) {
+                openDecryptBackupModal(parsed, file.name);
+                return;
+              }
+              applyImportedState(parsed);
             } catch (err) { showToast('Errore nella lettura del backup JSON.'); }
           };
           reader.readAsText(file);
@@ -3129,30 +3612,7 @@
 
         // Rich Text Editor & PDF
         var editor = byId('pdf-notes-editor');
-        var btnUndo = byId('ed-undo');
-        var btnRedo = byId('ed-redo');
-
-        function updateUndoRedoButtons() {
-          if (btnUndo) btnUndo.disabled = pdfNotesUndoStack.length === 0;
-          if (btnRedo) btnRedo.disabled = pdfNotesRedoStack.length === 0;
-        }
-
-        function initNotesHistory() {
-          pdfNotesUndoStack = [];
-          pdfNotesRedoStack = [];
-          pdfNotesLastSnapshot = String((state && state.pdfNotesHtml) || '');
-          updateUndoRedoButtons();
-        }
-
-        function pushNotesSnapshot(html) {
-          var next = String(html || '');
-          if (next === pdfNotesLastSnapshot) return;
-          pdfNotesUndoStack.push(pdfNotesLastSnapshot);
-          if (pdfNotesUndoStack.length > 50) pdfNotesUndoStack.shift();
-          pdfNotesRedoStack = [];
-          pdfNotesLastSnapshot = next;
-          updateUndoRedoButtons();
-        }
+        var btnUndo = byId('ed-undo'), btnRedo = byId('ed-redo');
 
         function syncEditor(skipHistory) {
           if (!editor) return;
@@ -3173,13 +3633,10 @@
             pdfNotesLastSnapshot = prevHtml;
             editor.innerHTML = prevHtml;
             state.pdfNotesHtml = prevHtml;
-            saveState();
-            renderPdfViews();
-            updateUndoRedoButtons();
+            saveState(); renderPdfViews(); updateUndoRedoButtons();
             editor.focus();
           });
         }
-
         if (btnRedo) {
           btnRedo.addEventListener('click', function () {
             if (!editor || pdfNotesRedoStack.length === 0) return;
@@ -3188,18 +3645,13 @@
             pdfNotesLastSnapshot = nextHtml;
             editor.innerHTML = nextHtml;
             state.pdfNotesHtml = nextHtml;
-            saveState();
-            renderPdfViews();
-            updateUndoRedoButtons();
+            saveState(); renderPdfViews(); updateUndoRedoButtons();
             editor.focus();
           });
         }
-
         if (editor) {
           editor.addEventListener('input', function () { syncEditor(false); });
-          editor.addEventListener('paste', function () {
-            setTimeout(function () { syncEditor(false); }, 0);
-          });
+          editor.addEventListener('paste', function () { setTimeout(function () { syncEditor(false); }, 0); });
         }
         document.querySelectorAll('.ed-btn[data-cmd]').forEach(function (btn) {
           btn.addEventListener('click', function () {
@@ -3208,11 +3660,7 @@
             syncEditor(false);
           });
         });
-        on('ed-font', 'change', function (e) {
-          if (editor) editor.focus();
-          document.execCommand('fontName', false, e.target.value);
-          syncEditor(false);
-        });
+        on('ed-font', 'change', function (e) { if (editor) editor.focus(); document.execCommand('fontName', false, e.target.value); syncEditor(false); });
         on('ed-font-size', 'change', function (e) {
           if (!editor) return;
           var sizePt = e.target.value;
@@ -3234,21 +3682,34 @@
           }
           syncEditor(false);
         });
-        on('ed-color', 'input', function (e) {
-          if (editor) editor.focus();
-          document.execCommand('foreColor', false, e.target.value);
-          syncEditor(false);
-        });
-        on('pdf-bimonth-select', 'change', function (e) {
-          selectedPdfBimonthKey = e.target.value;
-          renderPdfViews();
-        });
-        on('btn-print-pdf', 'click', function () {
-          renderPdfViews();
-          window.print();
-        });
+        on('ed-color', 'input', function (e) { if (editor) editor.focus(); document.execCommand('foreColor', false, e.target.value); syncEditor(false); });
+        on('pdf-bimonth-select', 'change', function (e) { selectedPdfBimonthKey = e.target.value; renderPdfViews(); });
 
-        // Escape key closes open modals cleanly
+        document.querySelectorAll('.pdf-theme-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var presetKey = btn.getAttribute('data-pdf-preset');
+            var preset = PDF_THEME_PRESETS[presetKey] || PDF_THEME_PRESETS.original;
+            state.pdfTheme = Object.assign({}, preset);
+            saveState(); applyPdfTheme();
+          });
+        });
+        on('pdf-color-primary', 'input', function (e) {
+          var current = normalizePdfTheme(state.pdfTheme);
+          state.pdfTheme = { preset: 'custom', primary: e.target.value, bg: current.bg, accent: e.target.value, zebra: current.zebra, border: current.border };
+          saveState(); applyPdfTheme();
+        });
+        on('pdf-color-bg', 'input', function (e) {
+          var current = normalizePdfTheme(state.pdfTheme);
+          state.pdfTheme = { preset: 'custom', primary: current.primary, bg: e.target.value, accent: current.accent, zebra: e.target.value, border: current.border };
+          saveState(); applyPdfTheme();
+        });
+        on('btn-reset-pdf-theme', 'click', function () {
+          state.pdfTheme = Object.assign({}, PDF_THEME_PRESETS.original);
+          saveState(); applyPdfTheme(); showToast('Colori PDF ripristinati.');
+        });
+        on('btn-print-pdf', 'click', function () { renderPdfViews(); window.print(); });
+
+        // Escape key closes all modals
         document.addEventListener('keydown', function (e) {
           if (e.key !== 'Escape') return;
           closeAssignModal();
@@ -3256,6 +3717,8 @@
           closeClearCycleModal();
           closeDeleteAllVolsModal();
           closeDemoVolsModal();
+          closeEncryptBackupModal();
+          closeDecryptBackupModal();
         });
       }
 
