@@ -1,1 +1,2649 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Programma visite</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+      --green: #10b981;
+      --green-dark: #059669;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --slate: #334155;
+      --slate-hover: #1e293b;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.045);
+    }
 
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #0f172a 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #047857;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main Container */
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 104px;
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-draft {
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-approved {
+      background: var(--green-soft);
+      border: 2px solid var(--green-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+
+    .info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 12px; min-height: 34px; font-size: 12.5px; border-radius: 9px; }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary.is-current { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+
+    .btn.btn-primary-outline { background: #ffffff; color: #2563eb; border: 1.5px solid #93c5fd; }
+    .btn.btn-primary-outline:hover { background: #eff6ff; border-color: #60a5fa; }
+    .btn.btn-primary-outline.is-current { background: #eff6ff; color: #1d4ed8; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+
+    .btn-purple-outline { background: #ffffff; color: var(--purple); border-color: var(--purple-border); }
+    .btn-purple-outline:hover { background: var(--purple-soft); }
+    .btn-purple-outline.is-current { background: #ede9fe; color: #4c1d95; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.2); }
+
+    .btn-teal-outline { background: #f0fdfa; color: #0f766e; border-color: #5eead4; }
+    .btn-teal-outline:hover { background: #ccfbf1; }
+    .btn-teal-outline.is-current { background: #0f766e; color: #ffffff; border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22); }
+
+    .btn-purple-soft { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
+    .btn-purple-soft:hover { background: #ede9fe; }
+
+    .btn-success { background: var(--green); color: #ffffff; }
+    .btn-success:hover { background: var(--green-dark); }
+
+    .btn-danger { background: var(--red); color: #ffffff; }
+    .btn-danger:hover { background: var(--red-dark); }
+
+    .btn-danger-outline { background: var(--red-soft); color: var(--red-dark); border-color: var(--red-border); }
+    .btn-danger-outline:hover { background: #fee2e2; }
+
+    .btn-slate { background: var(--slate); color: #ffffff; }
+    .btn-slate:hover { background: var(--slate-hover); }
+
+    .btn-secondary { background: #ffffff; color: var(--slate); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    .hidden { display: none !important; }
+
+    /* Collapsible Panels & Form Controls */
+    .collapsible-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input, .select { height: 44px; }
+    .textarea { padding: 10px 12px; resize: vertical; min-height: 68px; line-height: 1.4; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+
+    .date-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+    .date-field { flex: 1 1 200px; min-width: 0; }
+
+    .date-field input[type="date"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 44px;
+      text-align: center;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .date-field input[type="date"]::-webkit-date-and-time-value {
+      text-align: center;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+    }
+
+    .date-field input[type="date"]::-webkit-datetime-edit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+    }
+
+    @media (max-width: 639px) { .date-apply-btn { width: 100%; } }
+
+    /* Options Box inside Draft */
+    .options-box {
+      background: #f8fafc;
+      border: 1px solid var(--purple-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .options-title { font-size: 12.5px; font-weight: 800; color: #4c1d95; margin: 0 0 10px 0; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 16px; }
+    .check-label { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: #1e293b; cursor: pointer; }
+    .check-label input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
+
+    /* Empty Active Cycle Card */
+    .empty-cycle-card {
+      background: #ffffff;
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .empty-cycle-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #eff6ff;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-cycle-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .empty-cycle-sub {
+      margin: 0;
+      max-width: 520px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Clear Cycle Warning Modal */
+    .warn-icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .warn-alert-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: #991b1b;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* Weekly Grid */
+    .weeks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+
+    .week-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+
+    .week-card.has-warning { border-color: #fca5a5; }
+    .week-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .week-num { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .week-dates { font-size: 12px; color: var(--muted); margin-left: 6px; }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-green { background: var(--green-soft); color: #047857; border: 1px solid var(--green-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-red { background: var(--red-soft); color: var(--red-dark); border: 1px solid var(--red-border); }
+    .badge-blue { background: #eff6ff; color: #1d4ed8; }
+    .badge-sky { background: #f0f9ff; color: #0369a1; }
+    .badge-pink { background: #fdf2f8; color: #be185d; }
+    .badge-slate { background: #f1f5f9; color: #475569; }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple-border); }
+
+    .slot-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .slot-box.empty { border-style: dashed; border-color: var(--border-strong); }
+    .slot-info { min-width: 0; }
+    .slot-name { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .note-dot { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 800; cursor: help; }
+
+    /* Volunteers Form & List */
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 639px) { .form-grid-2 { grid-template-columns: 1fr; } }
+    .inline-add-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .inline-add-link:hover { text-decoration: underline; }
+    .inline-add-row { display: flex; gap: 6px; margin-top: 6px; }
+    .inline-add-row .input { height: 38px; font-size: 13px; }
+
+    .filter-row { display: grid; grid-template-columns: 1fr 200px; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 639px) { .filter-row { grid-template-columns: 1fr; } }
+
+    .vol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .vol-card { border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .vol-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .vol-note { font-size: 12px; color: #475569; font-style: italic; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; margin-top: 4px; }
+    .vol-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+    .groups-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .group-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #ffffff; }
+    .group-card-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .group-member-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f1f5f9; }
+    .group-member-row:last-child { border-bottom: none; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #ffffff; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    table.data-table th { background: var(--surface-soft); color: #475569; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.data-table th.sortable { cursor: pointer; user-select: none; }
+    table.data-table th.sortable:hover { background: #eef2f6; }
+    table.data-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: var(--text); }
+    table.data-table tbody tr:last-child td { border-bottom: none; }
+    table.data-table tbody tr:nth-child(even) td { background: #fafcff; }
+
+    .archive-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .archive-select-wrap { flex: 1 1 240px; min-width: 0; }
+    .archive-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .metrics-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Rich Text Editor & A4 Print Preview */
+    .editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+    .ed-select, .ed-btn, .ed-color { height: 34px; border-radius: 8px; border: 1px solid var(--border-strong); background: #ffffff; color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer; }
+    .ed-select { padding: 0 8px; }
+    .ed-btn { min-width: 34px; padding: 0 9px; font-weight: 700; }
+    .ed-btn:hover { background: #f1f5f9; }
+    .ed-color { width: 36px; padding: 2px; }
+
+    .editor-content { min-height: 140px; border: 1px solid var(--border-strong); border-radius: 10px; background: #ffffff; padding: 14px; font-size: 13.5px; line-height: 1.5; color: #1e293b; outline: none; white-space: pre-wrap; word-break: break-word; }
+    .editor-content:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+
+    .a4-preview-wrap { background: #e2e8f0; border-radius: 12px; padding: 16px; overflow-x: auto; }
+    .a4-sheet { max-width: 210mm; margin: 0 auto; background: #ffffff; border-radius: 6px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1); padding: 14mm 14mm 12mm; display: flex; flex-direction: column; min-height: 180mm; }
+    .pdf-header { border-bottom: 1.5px solid #cbd5e1; padding-bottom: 10px; margin-bottom: 14px; }
+    .pdf-title { font-size: 24pt; font-weight: 800; color: #0f172a; margin: 0 0 4px 0; line-height: 1.15; }
+    .pdf-subtitle { font-size: 11pt; color: #475569; margin: 0; }
+    .pdf-notes { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 15px; margin-bottom: 16px; color: #1e293b; font-size: 9.8pt; line-height: 1.5; white-space: pre-wrap; word-break: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-table { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+    .pdf-table th { background: #f1f5f9; color: #0f172a; font-size: 9.5pt; font-weight: 700; padding: 10px 12px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #e2e8f0; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-table th:last-child, .pdf-table td:last-child { border-right: none; }
+    .pdf-table td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 10px 12px; font-size: 10pt; color: #0f172a; text-align: left; }
+    .pdf-table tbody tr:last-child td { border-bottom: none; }
+    .pdf-table tbody tr:nth-child(even) td { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-col-week { width: 15%; }
+    .pdf-col-date { width: 25%; }
+    .pdf-col-names { width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pdf-footer { margin-top: auto; padding-top: 16px; text-align: center; font-style: italic; font-size: 9.5pt; color: #64748b; }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: 64px; }
+    .bottom-nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .bottom-nav-btn:hover { background: var(--surface-soft); color: var(--slate); }
+    .bottom-nav-btn.active { color: var(--primary); }
+    .bottom-nav-btn svg { width: 22px; height: 22px; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #ffffff; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22); width: 100%; max-width: 520px; max-height: 92vh; display: flex; flex-direction: column; padding: 20px; gap: 14px; overflow-y: auto; }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .modal-close { border: none; background: transparent; font-size: 24px; line-height: 1; color: #94a3b8; cursor: pointer; padding: 0 4px; }
+    .modal-close:hover { color: var(--text); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    .candidate-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; max-height: 55vh; }
+    .candidate-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-family: inherit; transition: border-color 0.12s ease, background-color 0.12s ease; }
+    .candidate-btn:hover { border-color: #93c5fd; background: #f8fbff; }
+    .candidate-btn.warn { border-color: var(--amber-border); background: var(--amber-soft); }
+    .candidate-btn.selected { border: 1.5px solid #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+
+    /* Toast */
+    #toast-box { position: fixed; top: 16px; right: 16px; z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast-item { background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); opacity: 0; transform: translateY(-6px); transition: opacity 0.2s ease, transform 0.2s ease; }
+    .toast-item.show { opacity: 1; transform: translateY(0); }
+
+    /* Print */
+    #print-area { display: none; }
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .app-header, .app-container, .bottom-nav, .modal-overlay, #toast-box { display: none !important; }
+      #print-area { display: flex !important; flex-direction: column; width: 100%; min-height: 272mm; background: #ffffff; color: #0f172a; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-box" aria-live="polite"></div>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4.5" width="18" height="16.5" rx="3"></rect>
+            <line x1="8" y1="2.5" x2="8" y2="6.5"></line>
+            <line x1="16" y1="2.5" x2="16" y2="6.5"></line>
+            <line x1="3" y1="9.5" x2="21" y2="9.5"></line>
+            <path d="M8.5 15.2l2.3 2.3 4.7-4.8" stroke-width="2.2"></path>
+          </svg>
+        </div>
+        <h1 class="brand-title">Programma visite</h1>
+      </div>
+      <div class="saved-pill">● Salvato localmente</div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- TAB 1: TURNI -->
+    <section id="tab-turni" class="tab-section active">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              Impostazione Ciclo Bimestrale
+            </h2>
+          </div>
+
+          <div class="info-bar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span id="active-bimonth-summary"></span>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-toggle-bimonth" type="button" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Seleziona bimestre
+            </button>
+            <button id="btn-toggle-manual" type="button" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Inserimento manuale
+            </button>
+            <button id="btn-view-active" type="button" class="btn btn-primary is-current">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Visualizza ciclo attivo
+            </button>
+            <button id="btn-view-approved" type="button" class="btn btn-primary-outline" title="Nessuna bozza approvata">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Visualizza ciclo successivo
+            </button>
+            <button id="btn-view-draft" type="button" class="btn btn-purple-outline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              Bozza ciclo successivo
+            </button>
+          </div>
+
+          <div id="panel-bimonth-select" class="collapsible-panel hidden">
+            <label for="bimonth-select" class="field-label">Seleziona Bimestre</label>
+            <select id="bimonth-select" class="select" style="max-width: 340px;"></select>
+            <p class="card-subtitle" style="margin-top:8px;">Calcolo automatico dal 1° lunedì del 1° mese all'ultimo lunedì del 2° mese.</p>
+          </div>
+
+          <div id="panel-manual-dates" class="collapsible-panel hidden">
+            <div class="date-row">
+              <div class="date-field">
+                <label for="cycle-start-input" class="field-label">Inizio ciclo</label>
+                <input id="cycle-start-input" type="date" class="input" />
+              </div>
+              <div class="date-field">
+                <label for="cycle-end-input" class="field-label">Fine ciclo</label>
+                <input id="cycle-end-input" type="date" class="input" />
+              </div>
+              <button id="btn-apply-dates" type="button" class="btn btn-primary date-apply-btn" style="height:44px;">Applica date ciclo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW A: Ciclo Attivo -->
+        <div id="view-active-cycle" class="stack" style="gap: 12px;">
+          <div class="card" style="padding: 14px 16px;">
+            <div class="card-header" style="margin-bottom: 0;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <h2 class="card-title">Ciclo Attivo</h2>
+                <span id="active-cycle-badge" class="badge badge-slate"></span>
+                <span id="active-cycle-stats" class="badge badge-green"></span>
+              </div>
+              <div class="btn-row">
+                <button id="btn-clear-active" type="button" class="btn btn-danger-outline btn-sm">Svuota ciclo</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="active-empty-state" class="empty-cycle-card hidden">
+            <div class="empty-cycle-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <path d="M12 13v4M10 15h4"></path>
+              </svg>
+            </div>
+            <h3 class="empty-cycle-title">Nessun turno assegnato per questo bimestre</h3>
+            <p class="empty-cycle-sub">Puoi compilare tutte le settimane automaticamente rispettando i parametri di abbinamento, oppure inserire i volontari manualmente.</p>
+            <div class="btn-row" style="justify-content:center; margin-top:4px;">
+              <button id="btn-generate-active" type="button" class="btn btn-primary">Compila turni automaticamente</button>
+              <button id="btn-manual-assign-active" type="button" class="btn btn-secondary">+ Assegna manualmente</button>
+            </div>
+          </div>
+
+          <div id="active-grid" class="weeks-grid"></div>
+        </div>
+
+        <!-- VIEW B: Visualizzazione ciclo successivo (Approvato) -->
+        <div id="view-approved-cycle" class="card-approved hidden">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" style="color:#065f46;">Visualizzazione ciclo successivo</h2>
+              <p id="approved-subtitle" class="card-subtitle" style="color:#047857; font-weight:600;"></p>
+            </div>
+            <div id="approved-actions" class="btn-row">
+              <button id="btn-promote-approved" type="button" class="btn btn-success btn-sm">Promuovi ad attivo</button>
+              <button id="btn-delete-approved" type="button" class="btn btn-danger-outline btn-sm">Rimuovi pianificazione</button>
+            </div>
+          </div>
+          <div id="approved-empty" class="hidden" style="background:#ffffff; border:1px dashed #6ee7b7; border-radius:12px; padding:24px; text-align:center; color:#047857; font-size:14px; font-weight:600;">
+            Nessun ciclo successivo approvato. Approva una bozza da <strong>Bozza ciclo successivo</strong>.
+          </div>
+          <div id="approved-grid" class="weeks-grid"></div>
+        </div>
+
+        <!-- VIEW C: Bozza ciclo successivo -->
+        <div id="view-draft-cycle" class="card-draft hidden">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" style="color:#4c1d95;">Bozza ciclo successivo</h2>
+              <p id="draft-subtitle" class="card-subtitle" style="color:#6d28d9; font-weight:600;"></p>
+            </div>
+            <div class="btn-row">
+              <button id="btn-regenerate-draft" type="button" class="btn btn-purple-soft btn-sm">Rigenera bozza</button>
+              <button id="btn-discard-draft" type="button" class="btn btn-danger btn-sm">Scarta bozza</button>
+              <button id="btn-approve-draft" type="button" class="btn btn-success btn-sm">Approva bozza</button>
+            </div>
+          </div>
+
+          <div class="options-box">
+            <p class="options-title">Parametri abbinamento prima dell'approvazione</p>
+            <div class="options-grid">
+              <label class="check-label"><input id="opt-require-car" type="checkbox" /><span>Almeno 1 persona con auto per coppia</span></label>
+              <label class="check-label"><input id="opt-prefer-zone" type="checkbox" /><span>Preferisci stessa zona</span></label>
+              <label class="check-label"><input id="opt-prefer-family" type="checkbox" /><span>Preferisci membri dello stesso nucleo familiare</span></label>
+              <label class="check-label"><input id="opt-same-gender" type="checkbox" /><span>Abbinamento stesso genere (salvo familiari)</span></label>
+              <label class="check-label"><input id="opt-max-once-bimonth" type="checkbox" /><span>Massimo 1 turno a bimestre per volontario</span></label>
+            </div>
+          </div>
+
+          <div id="draft-grid" class="weeks-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VOLONTARI -->
+    <section id="tab-volontari" class="tab-section">
+      <div class="stack">
+        <!-- Elenco Volontari -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Elenco volontari</h2>
+              <p id="volunteers-count-label" class="card-subtitle"></p>
+            </div>
+            <button id="btn-open-add-vol" type="button" class="btn btn-primary btn-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Aggiungi volontario
+            </button>
+          </div>
+          <div class="filter-row">
+            <input id="staff-search" type="search" class="input" placeholder="Cerca per nome, zona, nucleo, gruppo o note..." />
+            <select id="staff-filter" class="select">
+              <option value="all">Tutti i volontari</option>
+              <option value="car">Solo con auto</option>
+              <option value="no-car">Solo senza auto</option>
+              <option value="M">Solo Uomini (M)</option>
+              <option value="F">Solo Donne (F)</option>
+            </select>
+          </div>
+          <div id="staff-list" class="vol-grid"></div>
+        </div>
+
+        <!-- Volontari per gruppo di servizio -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Volontari per gruppo di servizio</h2>
+              <p class="card-subtitle">Visualizzazione raggruppata per gruppo di servizio.</p>
+            </div>
+          </div>
+          <div id="staff-by-group" class="groups-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATISTICHE -->
+    <section id="tab-statistiche" class="tab-section">
+      <div class="stack">
+        <!-- 1. Statistiche volontari -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Statistiche volontari</h2>
+              <p class="card-subtitle">Clicca su un'intestazione per ordinare la tabella.</p>
+            </div>
+            <input id="stats-search" type="search" class="input" style="max-width:240px; height:38px;" placeholder="Filtra volontari..." />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="name">Nominativo <span class="sort-ind"></span></th>
+                  <th class="sortable" data-sort="totalTurns" style="text-align:right;">Totale turni <span class="sort-ind"></span></th>
+                  <th class="sortable" data-sort="subsDone" style="text-align:right;">Sostituzioni fatte <span class="sort-ind"></span></th>
+                  <th class="sortable" data-sort="lastISO">Ultima volta impiegato <span class="sort-ind"></span></th>
+                </tr>
+              </thead>
+              <tbody id="stats-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Storico delle sostituzioni -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Storico delle sostituzioni</h2>
+              <p class="card-subtitle">Registro cronologico dei cambi effettuati manualmente nel ciclo attivo.</p>
+            </div>
+            <div class="btn-row">
+              <span id="subs-count-badge" class="badge badge-slate"></span>
+              <button id="btn-clear-subs" type="button" class="btn btn-danger-outline btn-sm">Svuota storico</button>
+            </div>
+          </div>
+          <div id="subs-container"></div>
+        </div>
+
+        <!-- 3. Storico dei bimestri precedenti -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Storico dei bimestri precedenti</h2>
+              <p class="card-subtitle">Seleziona un bimestre archiviato per consultarne il riepilogo.</p>
+            </div>
+            <span id="archive-count-badge" class="badge badge-slate"></span>
+          </div>
+
+          <div class="archive-controls">
+            <div class="archive-select-wrap">
+              <select id="archive-select" class="select" aria-label="Seleziona bimestre archiviato"></select>
+            </div>
+            <button id="btn-view-archive" type="button" class="btn btn-primary" style="height:44px;">Visualizza</button>
+            <button id="btn-delete-archive" type="button" class="btn btn-danger-outline" style="height:44px; padding:0 12px;" title="Elimina bimestre selezionato" aria-label="Elimina bimestre selezionato">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>
+          <div id="archive-viewer"></div>
+        </div>
+
+        <!-- 4. Backup e Ripristino -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Backup e Ripristino</h2>
+              <p class="card-subtitle">Esporta o importa un file JSON completo con volontari, zone, gruppi, nuclei familiari, ciclo attivo, bozza, ciclo successivo, sostituzioni, storico bimestri, opzioni e note PDF.</p>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-export-json" type="button" class="btn btn-primary">Esporta Backup JSON</button>
+            <label class="btn btn-secondary" style="cursor:pointer;">
+              Importa Backup JSON
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PDF -->
+    <section id="tab-pdf" class="tab-section">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Note per la stampa PDF</h2>
+              <p class="card-subtitle">Il testo formattato apparirà nel riquadro in alto sul foglio A4 senza etichetta.</p>
+            </div>
+            <button id="btn-restore-notes" type="button" class="btn btn-secondary btn-sm">Ripristina nota predefinita</button>
+          </div>
+
+          <div class="editor-toolbar">
+            <select id="ed-font" class="ed-select" title="Carattere">
+              <option value="Arial, sans-serif">Arial</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="Verdana, sans-serif">Verdana</option>
+              <option value="Times New Roman, serif">Times New Roman</option>
+            </select>
+            <button type="button" class="ed-btn" data-cmd="bold" title="Grassetto">B</button>
+            <button type="button" class="ed-btn" data-cmd="italic" title="Corsivo" style="font-style:italic; font-family:Georgia,serif;">I</button>
+            <button type="button" class="ed-btn" data-cmd="underline" title="Sottolineato" style="text-decoration:underline;">U</button>
+            <input id="ed-color" type="color" class="ed-color" value="#1e293b" title="Colore testo" />
+            <button type="button" class="ed-btn" data-cmd="justifyLeft" title="Allinea a sinistra">Sx</button>
+            <button type="button" class="ed-btn" data-cmd="justifyCenter" title="Centra">Cen</button>
+            <button type="button" class="ed-btn" data-cmd="justifyRight" title="Allinea a destra">Dx</button>
+          </div>
+
+          <div id="pdf-notes-editor" contenteditable="true" class="editor-content"></div>
+
+          <div class="btn-row" style="margin-top: 14px; justify-content: flex-end;">
+            <select id="pdf-bimonth-select" class="select" style="width: auto; min-width: 240px; max-width: 320px; height: 42px;" aria-label="Bimestre da stampare"></select>
+            <button id="btn-print-pdf" type="button" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Stampa / Salva PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Anteprima A4 dal vivo</h2>
+          </div>
+          <div class="a4-preview-wrap">
+            <div class="a4-sheet">
+              <div class="pdf-header">
+                <h1 class="pdf-title">Programma visite</h1>
+                <p id="preview-subtitle" class="pdf-subtitle"></p>
+              </div>
+              <div id="preview-notes" class="pdf-notes"></div>
+              <table class="pdf-table">
+                <thead>
+                  <tr>
+                    <th class="pdf-col-week">Settimana</th>
+                    <th class="pdf-col-date">Date</th>
+                    <th class="pdf-col-names">Nominativi</th>
+                  </tr>
+                </thead>
+                <tbody id="preview-tbody"></tbody>
+              </table>
+              <div id="preview-footer" class="pdf-footer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-btn active" data-tab="turni">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span>Turni</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="volontari">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Volontari</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="statistiche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>Statistiche</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        <span>PDF</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Volunteer Add/Edit Modal -->
+  <div id="vol-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="vol-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="vol-modal-title" class="card-title">Aggiungi volontario</h3>
+        <button id="btn-close-vol-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <form id="volunteer-form" class="stack" style="gap:12px;">
+        <input id="vol-id" type="hidden" />
+        <div class="form-grid-2">
+          <div>
+            <label for="vol-name" class="field-label">Nome e cognome *</label>
+            <input id="vol-name" type="text" class="input" placeholder="Es. Mario Rossi" required />
+          </div>
+          <div>
+            <label for="vol-gender" class="field-label">Sesso</label>
+            <select id="vol-gender" class="select">
+              <option value="M">Uomo</option>
+              <option value="F">Donna</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="vol-zone" class="field-label">Zona</label>
+            <select id="vol-zone" class="select"></select>
+            <button id="btn-toggle-new-zone" type="button" class="inline-add-link">+ Nuova zona</button>
+            <div id="new-zone-row" class="inline-add-row hidden">
+              <input id="vol-zone-new" type="text" class="input" placeholder="Nome nuova zona..." />
+              <button id="btn-add-zone" type="button" class="btn btn-secondary btn-sm" style="height:38px;">Salva</button>
+            </div>
+          </div>
+          <div>
+            <label for="vol-group" class="field-label">Gruppo di servizio</label>
+            <select id="vol-group" class="select"></select>
+            <button id="btn-toggle-new-group" type="button" class="inline-add-link">+ Nuovo gruppo</button>
+            <div id="new-group-row" class="inline-add-row hidden">
+              <input id="vol-group-new" type="text" class="input" placeholder="Nome nuovo gruppo..." />
+              <button id="btn-add-group" type="button" class="btn btn-secondary btn-sm" style="height:38px;">Salva</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="vol-family" class="field-label">Nucleo familiare (facoltativo)</label>
+            <select id="vol-family" class="select"></select>
+            <button id="btn-toggle-new-family" type="button" class="inline-add-link">+ Nuovo nucleo familiare</button>
+            <div id="new-family-row" class="inline-add-row hidden">
+              <input id="vol-family-new" type="text" class="input" placeholder="Nome nuovo nucleo..." />
+              <button id="btn-add-family" type="button" class="btn btn-secondary btn-sm" style="height:38px;">Salva</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:flex-end; padding-bottom:10px;">
+            <label class="check-label"><input id="vol-car" type="checkbox" checked /><span>Disponibilità auto</span></label>
+          </div>
+        </div>
+
+        <div>
+          <label for="vol-notes" class="field-label">Note (facoltative)</label>
+          <textarea id="vol-notes" rows="2" class="textarea" placeholder="Inserisci eventuali note o disponibilità particolari..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-vol" type="button" class="btn btn-secondary">Annulla</button>
+          <button id="btn-submit-vol" type="submit" class="btn btn-primary">Salva volontario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assign Volunteer Modal -->
+  <div id="assign-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="assign-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="assign-modal-title" class="card-title">Assegna volontario</h3>
+          <p id="assign-modal-subtitle" class="card-subtitle"></p>
+        </div>
+        <button id="btn-close-assign-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <div id="assign-candidates-list" class="candidate-list"></div>
+      <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
+        <button id="btn-unassign-slot" type="button" class="btn btn-danger-outline btn-sm">Rimuovi dal turno</button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="btn-cancel-assign" type="button" class="btn btn-secondary btn-sm">Annulla</button>
+          <button id="btn-confirm-assign" type="button" class="btn btn-primary btn-sm" disabled>Conferma sostituzione</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Active Cycle Confirmation Modal -->
+  <div id="clear-cycle-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="clear-cycle-modal-title">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head" style="align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="warn-icon-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <h3 id="clear-cycle-modal-title" class="card-title">Svuotare il ciclo attivo?</h3>
+        </div>
+        <button id="btn-close-clear-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <p id="clear-cycle-modal-desc" style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;"></p>
+      <div class="warn-alert-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Attenzione: dovrai riassegnare i volontari manualmente o ricompilare i turni automaticamente.</span>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-clear-active" type="button" class="btn btn-secondary">Annulla</button>
+        <button id="btn-confirm-clear-active" type="button" class="btn btn-danger">Svuota ciclo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Area -->
+  <div id="print-area" aria-hidden="true">
+    <div class="pdf-header">
+      <h1 class="pdf-title">Programma visite</h1>
+      <p id="print-subtitle" class="pdf-subtitle"></p>
+    </div>
+    <div id="print-notes" class="pdf-notes"></div>
+    <table class="pdf-table">
+      <thead>
+        <tr>
+          <th class="pdf-col-week">Settimana</th>
+          <th class="pdf-col-date">Date</th>
+          <th class="pdf-col-names">Nominativi</th>
+        </tr>
+      </thead>
+      <tbody id="print-tbody"></tbody>
+    </table>
+    <div id="print-footer" class="pdf-footer"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'programma_visite_v6';
+      var MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+      var BIMONTH_DEFS = [
+        { idx: 0, m1: 0, m2: 1, label: 'Gennaio – Febbraio' },
+        { idx: 1, m1: 2, m2: 3, label: 'Marzo – Aprile' },
+        { idx: 2, m1: 4, m2: 5, label: 'Maggio – Giugno' },
+        { idx: 3, m1: 6, m2: 7, label: 'Luglio – Agosto' },
+        { idx: 4, m1: 8, m2: 9, label: 'Settembre – Ottobre' },
+        { idx: 5, m1: 10, m2: 11, label: 'Novembre – Dicembre' }
+      ];
+
+      var DEFAULT_ZONES = ['Centro', 'Nord', 'Sud', 'Est', 'Ovest'];
+      var DEFAULT_GROUPS = ['Gruppo 1', 'Gruppo 2', 'Gruppo 3', 'Gruppo 4'];
+      var DEFAULT_PDF_NOTES_HTML =
+        '"Davanti ai capelli bianchi ti devi alzare, e devi mostrare onore alla persona anziana; e devi aver timore del tuo Dio. Io sono Geova." (Lev. 19:32)<br>' +
+        'Sarebbe incoraggiante leggere con gli anziani la scrittura del giorno o qualche versetto della Bibbia.<br><br>' +
+        '<b>RESIDENCE SAN GIUSEPPE (Casa di riposo)</b><br>' +
+        'Orari: 09:30–12:00 e 16:30–18:00 (esclusi festivi)<br><br>' +
+        '<b>VILLA ANNA (Casa famiglia)</b><br>' +
+        'Orari: 10:00–12:00 e 16:00–18:00 (esclusi festivi)';
+
+      var state = null;
+      var activeView = 'active';
+      var selectedArchiveId = null;
+      var selectedPdfBimonthKey = null;
+      var showEmptyActiveGrid = false;
+      var assignContext = null;
+      var sortState = { key: 'name', dir: 'asc' };
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function on(id, eventName, handler) {
+        var el = byId(id);
+        if (el) el.addEventListener(eventName, handler);
+      }
+
+      function getInitialVolunteers() {
+        return [
+          { id: 'v1', name: 'Marco Rossi', gender: 'M', hasCar: true, zone: 'Centro', family: 'Fam. Rossi', group: 'Gruppo 1', notes: 'Preferisce la mattina' },
+          { id: 'v2', name: 'Lucia Rossi', gender: 'F', hasCar: false, zone: 'Centro', family: 'Fam. Rossi', group: 'Gruppo 1', notes: '' },
+          { id: 'v3', name: 'Paolo Verdi', gender: 'M', hasCar: true, zone: 'Nord', family: '', group: 'Gruppo 1', notes: '' },
+          { id: 'v4', name: 'Elena Conti', gender: 'F', hasCar: true, zone: 'Centro', family: '', group: 'Gruppo 1', notes: 'Disponibile anche pomeriggio' },
+          { id: 'v5', name: 'Giuseppe Russo', gender: 'M', hasCar: false, zone: 'Nord', family: '', group: 'Gruppo 1', notes: '' },
+          { id: 'v6', name: 'Sara Marino', gender: 'F', hasCar: false, zone: 'Sud', family: '', group: 'Gruppo 1', notes: '' },
+          { id: 'v7', name: 'Antonio Gallo', gender: 'M', hasCar: true, zone: 'Sud', family: '', group: 'Gruppo 2', notes: '' },
+          { id: 'v8', name: 'Marta Greco', gender: 'F', hasCar: true, zone: 'Sud', family: '', group: 'Gruppo 2', notes: '' },
+          { id: 'v9', name: 'Andrea Lombardi', gender: 'M', hasCar: true, zone: 'Centro', family: 'Fam. Lombardi', group: 'Gruppo 2', notes: '' },
+          { id: 'v10', name: 'Giulia Lombardi', gender: 'F', hasCar: false, zone: 'Centro', family: 'Fam. Lombardi', group: 'Gruppo 2', notes: '' },
+          { id: 'v11', name: 'Roberto Moretti', gender: 'M', hasCar: true, zone: 'Nord', family: '', group: 'Gruppo 2', notes: 'Evitare festivi' },
+          { id: 'v12', name: 'Silvia Barbieri', gender: 'F', hasCar: true, zone: 'Nord', family: '', group: 'Gruppo 2', notes: '' },
+          { id: 'v13', name: 'Stefano Fontana', gender: 'M', hasCar: false, zone: 'Sud', family: '', group: 'Gruppo 3', notes: '' },
+          { id: 'v14', name: 'Federica Santoro', gender: 'F', hasCar: false, zone: 'Sud', family: '', group: 'Gruppo 3', notes: '' },
+          { id: 'v15', name: 'Lorenzo Rinaldi', gender: 'M', hasCar: true, zone: 'Est', family: 'Fam. Rinaldi', group: 'Gruppo 3', notes: '' },
+          { id: 'v16', name: 'Francesca Rinaldi', gender: 'F', hasCar: false, zone: 'Est', family: 'Fam. Rinaldi', group: 'Gruppo 3', notes: '' },
+          { id: 'v17', name: 'Simone Caruso', gender: 'M', hasCar: true, zone: 'Ovest', family: '', group: 'Gruppo 3', notes: '' },
+          { id: 'v18', name: 'Alessia Ferrara', gender: 'F', hasCar: true, zone: 'Ovest', family: '', group: 'Gruppo 3', notes: '' },
+          { id: 'v19', name: 'Federico Galli', gender: 'M', hasCar: false, zone: 'Centro', family: '', group: 'Gruppo 4', notes: '' },
+          { id: 'v20', name: 'Valentina Costa', gender: 'F', hasCar: false, zone: 'Centro', family: '', group: 'Gruppo 4', notes: '' },
+          { id: 'v21', name: 'Michele Martini', gender: 'M', hasCar: true, zone: 'Nord', family: 'Fam. Martini', group: 'Gruppo 4', notes: '' },
+          { id: 'v22', name: 'Anna Martini', gender: 'F', hasCar: false, zone: 'Nord', family: 'Fam. Martini', group: 'Gruppo 4', notes: '' },
+          { id: 'v23', name: 'Claudio Leone', gender: 'M', hasCar: true, zone: 'Est', family: '', group: 'Gruppo 4', notes: '' },
+          { id: 'v24', name: 'Beatrice Longo', gender: 'F', hasCar: true, zone: 'Ovest', family: '', group: 'Gruppo 4', notes: '' },
+          { id: 'v25', name: 'Davide Serra', gender: 'M', hasCar: true, zone: 'Sud', family: '', group: 'Gruppo 4', notes: '' },
+          { id: 'v26', name: 'Chiara Pellegrini', gender: 'F', hasCar: false, zone: 'Ovest', family: '', group: 'Gruppo 4', notes: '' }
+        ];
+      }
+
+      /* Helpers */
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        var box = byId('toast-box');
+        if (!box) return;
+        var el = document.createElement('div');
+        el.className = 'toast-item';
+        el.textContent = msg;
+        box.appendChild(el);
+        requestAnimationFrame(function () { el.classList.add('show'); });
+        setTimeout(function () {
+          el.classList.remove('show');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
+        }, 2800);
+      }
+
+      function toISO(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function parseISO(iso) {
+        if (!iso || typeof iso !== 'string') return new Date(NaN);
+        var p = iso.split('-');
+        if (p.length !== 3) return new Date(NaN);
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      }
+
+      function addDays(d, days) {
+        var c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        c.setDate(c.getDate() + days);
+        return c;
+      }
+
+      function formatShortDate(iso) {
+        var d = parseISO(iso);
+        if (isNaN(d.getTime())) return iso || '';
+        return d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()];
+      }
+
+      function formatFullDateIT(date) {
+        return String(date.getDate()).padStart(2, '0') + '/' + String(date.getMonth() + 1).padStart(2, '0') + '/' + date.getFullYear();
+      }
+
+      function formatISOtoIT(iso) {
+        var d = parseISO(iso);
+        return isNaN(d.getTime()) ? 'Mai' : formatFullDateIT(d);
+      }
+
+      function getFirstMondayOfMonth(year, monthIdx) {
+        var d = new Date(year, monthIdx, 1);
+        var day = d.getDay();
+        var offset = (day === 0) ? 1 : (day === 1 ? 0 : 8 - day);
+        d.setDate(1 + offset);
+        return toISO(d);
+      }
+
+      function getLastMondayOfMonth(year, monthIdx) {
+        var d = new Date(year, monthIdx + 1, 0);
+        var day = d.getDay();
+        var offset = (day === 0) ? 6 : (day - 1);
+        d.setDate(d.getDate() - offset);
+        return toISO(d);
+      }
+
+      function getBimonthBounds(year, bimonthIdx) {
+        var def = BIMONTH_DEFS[bimonthIdx] || BIMONTH_DEFS[0];
+        return {
+          key: year + '-' + def.idx,
+          year: year,
+          idx: def.idx,
+          label: def.label + ' ' + year,
+          startISO: getFirstMondayOfMonth(year, def.m1),
+          endISO: getLastMondayOfMonth(year, def.m2)
+        };
+      }
+
+      function getRealWorldActiveBimonthBounds() {
+        var now = new Date();
+        var todayISO = toISO(now);
+        var y = now.getFullYear();
+        var idx = Math.floor(now.getMonth() / 2);
+        var calBounds = getBimonthBounds(y, idx);
+        if (todayISO < calBounds.startISO) {
+          var prevIdx = idx - 1, prevY = y;
+          if (prevIdx < 0) { prevIdx = 5; prevY = y - 1; }
+          return getBimonthBounds(prevY, prevIdx);
+        }
+        return calBounds;
+      }
+
+      function getBimonthLabelFromISO(iso) {
+        var d = parseISO(iso);
+        if (isNaN(d.getTime())) return 'Ciclo';
+        return getBimonthBounds(d.getFullYear(), Math.floor(d.getMonth() / 2)).label;
+      }
+
+      function getBimonthKeyFromISO(iso) {
+        var d = parseISO(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.getFullYear() + '-' + Math.floor(d.getMonth() / 2);
+      }
+
+      function cloneWeeks(weeks) {
+        if (!Array.isArray(weeks)) return [];
+        return weeks.map(function (w) {
+          return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: w.p1Id || null, p2Id: w.p2Id || null };
+        });
+      }
+
+      function saveCurrentCycleToMap() {
+        if (!state || !state.activeStartDate) return;
+        if (!state.savedCycles || typeof state.savedCycles !== 'object') state.savedCycles = {};
+        var key = getBimonthKeyFromISO(state.activeStartDate);
+        if (!key) return;
+        state.savedCycles[key] = {
+          startISO: state.activeStartDate,
+          endISO: state.activeEndDate,
+          weeks: cloneWeeks(state.activeWeeks)
+        };
+      }
+
+      function getNextBimonthBounds(startISO) {
+        var d = parseISO(startISO);
+        if (isNaN(d.getTime())) return getRealWorldActiveBimonthBounds();
+        var y = d.getFullYear(), idx = Math.floor(d.getMonth() / 2) + 1;
+        if (idx > 5) { idx = 0; y += 1; }
+        return getBimonthBounds(y, idx);
+      }
+
+      function getPrevBimonthBounds(startISO) {
+        var d = parseISO(startISO);
+        if (isNaN(d.getTime())) return getRealWorldActiveBimonthBounds();
+        var y = d.getFullYear(), idx = Math.floor(d.getMonth() / 2) - 1;
+        if (idx < 0) { idx = 5; y -= 1; }
+        return getBimonthBounds(y, idx);
+      }
+
+      function buildWeeksBetween(startISO, endISO) {
+        var start = parseISO(startISO), end = parseISO(endISO);
+        if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end) return [];
+        var weeks = [], cur = new Date(start.getFullYear(), start.getMonth(), start.getDate()), num = 1;
+        while (cur <= end && num <= 52) {
+          weeks.push({ weekNum: num, startISO: toISO(cur), endISO: toISO(addDays(cur, 6)), p1Id: null, p2Id: null });
+          cur = addDays(cur, 7);
+          num++;
+        }
+        return weeks;
+      }
+
+      /* Volunteer & Matching Logic */
+      function getVolById(id) {
+        if (!id || !state) return null;
+        for (var i = 0; i < state.volunteers.length; i++) {
+          if (state.volunteers[i].id === id) return state.volunteers[i];
+        }
+        return null;
+      }
+
+      function isSameFamily(v1, v2) {
+        if (!v1 || !v2) return false;
+        var f1 = (v1.family || '').trim().toLowerCase();
+        var f2 = (v2.family || '').trim().toLowerCase();
+        return f1 !== '' && f1 === f2;
+      }
+
+      function isGenderCompatible(v1, v2) {
+        if (!v1 || !v2) return true;
+        if (isSameFamily(v1, v2)) return true;
+        return v1.gender === v2.gender;
+      }
+
+      function getOccInWeeks(volId, weeks) {
+        var out = [];
+        if (!volId || !Array.isArray(weeks)) return out;
+        for (var i = 0; i < weeks.length; i++) {
+          if (weeks[i].p1Id === volId || weeks[i].p2Id === volId) out.push(i);
+        }
+        return out;
+      }
+
+      function getPairViolations(weeks, idx, v1, v2, opts) {
+        var res = [], o = opts || {};
+        var pair = [v1, v2].filter(Boolean);
+        if (o.maxOncePerBimonth && pair.some(function (v) { return getOccInWeeks(v.id, weeks).length > 1; })) {
+          res.push('Già assegnato nel bimestre');
+        }
+        if (o.sameGender && v1 && v2 && !isGenderCompatible(v1, v2)) {
+          res.push('Genere diverso');
+        }
+        if (o.requireCar && v1 && v2 && !v1.hasCar && !v2.hasCar) {
+          res.push('Nessuna auto nella coppia');
+        }
+        if (pair.some(function (v) {
+          return getOccInWeeks(v.id, weeks).some(function (wi) { return wi !== idx && Math.abs(wi - idx) < 3; });
+        })) {
+          res.push('Stacco < 3 settimane');
+        }
+        return res;
+      }
+
+      function getCandidateViolations(weeks, idx, cand, otherVol, opts) {
+        var res = [], o = opts || {};
+        if (!cand) return res;
+        var otherOcc = getOccInWeeks(cand.id, weeks).filter(function (wi) { return wi !== idx; });
+        if (o.maxOncePerBimonth && otherOcc.length > 0) res.push('Già assegnato nel bimestre');
+        if (o.sameGender && otherVol && !isGenderCompatible(otherVol, cand)) res.push('Genere diverso');
+        if (o.requireCar && otherVol && !otherVol.hasCar && !cand.hasCar) res.push('Nessuna auto nella coppia');
+        if (otherOcc.some(function (wi) { return Math.abs(wi - idx) < 3; })) res.push('Stacco < 3 settimane');
+        return res;
+      }
+
+      function generateRotation(weeksTemplate, volunteers, opts, priorWeeks) {
+        var weeks = weeksTemplate.map(function (w, i) {
+          return { weekNum: i + 1, startISO: w.startISO, endISO: w.endISO, p1Id: null, p2Id: null };
+        });
+        if (!volunteers || volunteers.length < 2) return weeks;
+
+        var used = {}, total = {}, last = {};
+        volunteers.forEach(function (v) { used[v.id] = 0; total[v.id] = 0; last[v.id] = -10; });
+
+        (priorWeeks || []).forEach(function (w, idx) {
+          [w.p1Id, w.p2Id].forEach(function (id) {
+            if (id && total[id] !== undefined) { total[id]++; last[id] = idx - priorWeeks.length; }
+          });
+        });
+
+        for (var i = 0; i < weeks.length; i++) {
+          var p1Pool = volunteers.filter(function (v) {
+            return opts.maxOncePerBimonth ? used[v.id] === 0 : true;
+          }).sort(function (a, b) {
+            var gA = (i - last[a.id]) >= 3 ? 0 : 1;
+            var gB = (i - last[b.id]) >= 3 ? 0 : 1;
+            if (gA !== gB) return gA - gB;
+            if (total[a.id] !== total[b.id]) return total[a.id] - total[b.id];
+            return Math.random() - 0.5;
+          });
+
+          var p1 = p1Pool[0] || null;
+          if (!p1) continue;
+
+          var p2Pool = volunteers.filter(function (v) {
+            if (v.id === p1.id) return false;
+            if (opts.maxOncePerBimonth && used[v.id] > 0) return false;
+            return true;
+          }).sort(function (a, b) {
+            var sA = 0, sB = 0;
+            if ((i - last[a.id]) >= 3) sA += 100;
+            if ((i - last[b.id]) >= 3) sB += 100;
+            if (opts.sameGender) {
+              if (isGenderCompatible(p1, a)) sA += 80;
+              if (isGenderCompatible(p1, b)) sB += 80;
+            }
+            if (opts.requireCar && !p1.hasCar) {
+              if (a.hasCar) sA += 60;
+              if (b.hasCar) sB += 60;
+            }
+            if (opts.preferFamily) {
+              if (isSameFamily(p1, a)) sA += 25;
+              if (isSameFamily(p1, b)) sB += 25;
+            }
+            if (opts.preferZone && p1.zone) {
+              if (a.zone === p1.zone) sA += 15;
+              if (b.zone === p1.zone) sB += 15;
+            }
+            sA -= total[a.id] * 8;
+            sB -= total[b.id] * 8;
+            return sB - sA;
+          });
+
+          var p2 = p2Pool[0] || null;
+          weeks[i].p1Id = p1.id;
+          weeks[i].p2Id = p2 ? p2.id : null;
+          used[p1.id]++; total[p1.id]++; last[p1.id] = i;
+          if (p2) { used[p2.id]++; total[p2.id]++; last[p2.id] = i; }
+        }
+        return weeks;
+      }
+
+      /* State & Automatic First-Monday Synchronization */
+      function ensureLists() {
+        if (!Array.isArray(state.zones) || state.zones.length === 0) state.zones = DEFAULT_ZONES.slice();
+        if (!Array.isArray(state.groups) || state.groups.length === 0) state.groups = DEFAULT_GROUPS.slice();
+        if (!Array.isArray(state.families)) state.families = [];
+        state.volunteers.forEach(function (v) {
+          if (v.zone && state.zones.indexOf(v.zone) === -1) state.zones.push(v.zone);
+          if (v.group && state.groups.indexOf(v.group) === -1) state.groups.push(v.group);
+          var fam = (v.family || '').trim();
+          if (fam && state.families.indexOf(fam) === -1) state.families.push(fam);
+        });
+      }
+
+      function createFreshState() {
+        var cur = getRealWorldActiveBimonthBounds();
+        var prev = getPrevBimonthBounds(cur.startISO);
+        var vols = getInitialVolunteers();
+        var opts = { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true };
+        var prevWeeks = generateRotation(buildWeeksBetween(prev.startISO, prev.endISO), vols, opts, []);
+        var activeWeeks = generateRotation(buildWeeksBetween(cur.startISO, cur.endISO), vols, opts, prevWeeks);
+        var families = [];
+        vols.forEach(function (v) {
+          var fam = (v.family || '').trim();
+          if (fam && families.indexOf(fam) === -1) families.push(fam);
+        });
+        return {
+          volunteers: vols,
+          activeStartDate: cur.startISO,
+          activeEndDate: cur.endISO,
+          activeWeeks: activeWeeks,
+          savedCycles: {},
+          pendingDraft: null,
+          approvedNextCycle: null,
+          archivedCycles: [{ id: 'arch_prev_1', label: prev.label, startISO: prev.startISO, endISO: prev.endISO, weeks: prevWeeks }],
+          substitutionsHistory: [],
+          options: opts,
+          zones: DEFAULT_ZONES.slice(),
+          groups: DEFAULT_GROUPS.slice(),
+          families: families,
+          pdfNotesHtml: DEFAULT_PDF_NOTES_HTML
+        };
+      }
+
+      function autoSyncBimonthOnStartup() {
+        var realActive = getRealWorldActiveBimonthBounds();
+        if (!state.activeStartDate || state.activeStartDate >= realActive.startISO) return;
+
+        var alreadyArchived = state.archivedCycles.some(function (c) {
+          return c.startISO === state.activeStartDate && c.endISO === state.activeEndDate;
+        });
+        if (!alreadyArchived && Array.isArray(state.activeWeeks) && state.activeWeeks.length > 0) {
+          state.archivedCycles.push({
+            id: 'arch_' + Date.now(),
+            label: getBimonthLabelFromISO(state.activeStartDate),
+            startISO: state.activeStartDate,
+            endISO: state.activeEndDate,
+            weeks: state.activeWeeks
+          });
+        }
+
+        if (state.approvedNextCycle && state.approvedNextCycle.startISO === realActive.startISO) {
+          state.activeStartDate = state.approvedNextCycle.startISO;
+          state.activeEndDate = state.approvedNextCycle.endISO;
+          state.activeWeeks = state.approvedNextCycle.weeks;
+          state.approvedNextCycle = null;
+        } else {
+          state.activeStartDate = realActive.startISO;
+          state.activeEndDate = realActive.endISO;
+          state.activeWeeks = buildWeeksBetween(realActive.startISO, realActive.endISO);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Errore salvataggio localStorage:', err);
+        }
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = createFreshState();
+            saveState();
+            return;
+          }
+          state = JSON.parse(raw);
+          if (!Array.isArray(state.volunteers) || state.volunteers.length === 0) state.volunteers = getInitialVolunteers();
+          if (!state.options) state.options = { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true };
+          if (!Array.isArray(state.activeWeeks)) state.activeWeeks = [];
+          if (!state.savedCycles || typeof state.savedCycles !== 'object') state.savedCycles = {};
+          if (!Array.isArray(state.archivedCycles)) state.archivedCycles = [];
+          if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
+          if (typeof state.pdfNotesHtml !== 'string') state.pdfNotesHtml = DEFAULT_PDF_NOTES_HTML;
+          ensureLists();
+          autoSyncBimonthOnStartup();
+          saveCurrentCycleToMap();
+          saveState();
+        } catch (err) {
+          console.error('Errore caricamento stato:', err);
+          state = createFreshState();
+        }
+      }
+
+      /* Navigation */
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-section').forEach(function (sec) {
+          sec.classList.toggle('active', sec.id === 'tab-' + tabName);
+        });
+        document.querySelectorAll('.bottom-nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+        if (tabName === 'pdf') renderPdfViews();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function getTargetWeeks(target) {
+        if (target === 'draft' && state.pendingDraft) return state.pendingDraft.weeks;
+        if (target === 'approved' && state.approvedNextCycle) return state.approvedNextCycle.weeks;
+        return state.activeWeeks;
+      }
+
+      function hasApprovedNextCycle() {
+        return Boolean(
+          state &&
+          state.approvedNextCycle &&
+          typeof state.approvedNextCycle === 'object' &&
+          Array.isArray(state.approvedNextCycle.weeks) &&
+          state.approvedNextCycle.weeks.length > 0
+        );
+      }
+
+      function syncNextCycleButton() {
+        var bApp = byId('btn-view-approved');
+        if (!bApp) return;
+        if (!hasApprovedNextCycle()) {
+          bApp.classList.remove('btn-primary');
+          bApp.classList.add('btn-primary-outline');
+          bApp.title = 'Nessuna bozza approvata';
+        } else {
+          bApp.classList.remove('btn-primary-outline');
+          bApp.classList.add('btn-primary');
+          bApp.title = 'Visualizza il ciclo successivo approvato';
+        }
+      }
+
+      /* Render Functions */
+      function populateBimonthSelect() {
+        var sel = document.getElementById('bimonth-select');
+        var realActive = getRealWorldActiveBimonthBounds();
+        var html = '', matched = '';
+        var y = realActive.year, idx = realActive.idx;
+
+        for (var step = 0; step <= 4; step++) {
+          var b = getBimonthBounds(y, idx);
+          var isCur = (step === 0);
+          if (state.activeStartDate === b.startISO && state.activeEndDate === b.endISO) matched = b.key;
+          html += '<option value="' + b.key + '">' + escapeHtml(b.label) + (isCur ? ' (Corrente)' : '') + '</option>';
+          idx++;
+          if (idx > 5) { idx = 0; y++; }
+        }
+        if (!matched) {
+          sel.innerHTML = '<option value="custom">Date personalizzate (manuali)</option>' + html;
+          sel.value = 'custom';
+        } else {
+          sel.innerHTML = html;
+          sel.value = matched;
+        }
+      }
+
+      function renderWeekCard(week, idx, target) {
+        var weeksArr = getTargetWeeks(target);
+        var v1 = getVolById(week.p1Id), v2 = getVolById(week.p2Id);
+        var isComplete = Boolean(v1 && v2);
+        var violations = getPairViolations(weeksArr, idx, v1, v2, state.options);
+
+        var statusBadge = isComplete ? '<span class="badge badge-green">Completa</span>' : '<span class="badge badge-amber">Incompleta</span>';
+        var violHtml = violations.length > 0
+          ? '<div class="badges-row">' + violations.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('') + '</div>'
+          : '';
+
+        function renderSlot(v, slotNum) {
+          if (!v) {
+            return '<div class="slot-box empty">' +
+              '<span style="font-size:12.5px; color:#94a3b8;">Non assegnato</span>' +
+              '<button type="button" class="btn btn-secondary btn-sm btn-assign" data-target="' + target + '" data-week="' + idx + '" data-slot="' + slotNum + '">Assegna</button>' +
+              '</div>';
+          }
+          var meta = [];
+          if (v.zone) meta.push(v.zone);
+          if (v.gender) meta.push(v.gender);
+          var noteIcon = v.notes ? '<span class="note-dot" title="' + escapeHtml(v.notes) + '">i</span>' : '';
+          return '<div class="slot-box">' +
+            '<div class="slot-info">' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                '<span class="slot-name">' + escapeHtml(v.name) + '</span>' +
+                (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') + noteIcon +
+              '</div>' +
+              '<div class="slot-meta">' + escapeHtml(meta.join(' · ')) + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-secondary btn-sm btn-assign" data-target="' + target + '" data-week="' + idx + '" data-slot="' + slotNum + '">Cambia</button>' +
+          '</div>';
+        }
+
+        return '<div class="week-card' + (violations.length > 0 ? ' has-warning' : '') + '">' +
+          '<div class="week-head"><div><span class="week-num">Sett. ' + (idx + 1) + '</span><span class="week-dates">' + formatShortDate(week.startISO) + ' – ' + formatShortDate(week.endISO) + '</span></div>' + statusBadge + '</div>' +
+          violHtml + renderSlot(v1, 1) + renderSlot(v2, 2) +
+        '</div>';
+      }
+
+      function renderTurni() {
+        var summaryEl = byId('active-bimonth-summary');
+        if (summaryEl) {
+          summaryEl.innerHTML =
+            'Bimestre attivo: <strong>' + escapeHtml(getBimonthLabelFromISO(state.activeStartDate)) + '</strong> (' +
+            formatShortDate(state.activeStartDate) + ' – ' + formatShortDate(state.activeEndDate) + ')';
+        }
+        var startInput = byId('cycle-start-input');
+        var endInput = byId('cycle-end-input');
+        if (startInput) startInput.value = state.activeStartDate || '';
+        if (endInput) endInput.value = state.activeEndDate || '';
+        populateBimonthSelect();
+
+        var optCar = byId('opt-require-car');
+        var optZone = byId('opt-prefer-zone');
+        var optFam = byId('opt-prefer-family');
+        var optGen = byId('opt-same-gender');
+        var optMax = byId('opt-max-once-bimonth');
+        if (optCar) optCar.checked = Boolean(state.options.requireCar);
+        if (optZone) optZone.checked = Boolean(state.options.preferZone);
+        if (optFam) optFam.checked = Boolean(state.options.preferFamily);
+        if (optGen) optGen.checked = Boolean(state.options.sameGender);
+        if (optMax) optMax.checked = Boolean(state.options.maxOncePerBimonth);
+
+        var weeks = state.activeWeeks || [];
+        var complete = weeks.filter(function (w) { return w.p1Id && w.p2Id; }).length;
+        var hasAnyAssigned = weeks.some(function (w) { return Boolean(w.p1Id || w.p2Id); });
+        if (hasAnyAssigned) showEmptyActiveGrid = false;
+
+        var badgeEl = byId('active-cycle-badge');
+        var statsEl = byId('active-cycle-stats');
+        if (badgeEl) badgeEl.textContent = weeks.length > 0 ? (formatShortDate(weeks[0].startISO) + ' – ' + formatShortDate(weeks[weeks.length - 1].endISO) + ' (' + weeks.length + ' sett.)') : '0 sett.';
+        if (statsEl) statsEl.textContent = complete + ' / ' + weeks.length + ' complete';
+
+        var activeEmptyEl = byId('active-empty-state');
+        var activeGridEl = byId('active-grid');
+        if (!hasAnyAssigned && !showEmptyActiveGrid) {
+          if (activeEmptyEl) activeEmptyEl.classList.remove('hidden');
+          if (activeGridEl) {
+            activeGridEl.classList.add('hidden');
+            activeGridEl.innerHTML = '';
+          }
+        } else {
+          if (activeEmptyEl) activeEmptyEl.classList.add('hidden');
+          if (activeGridEl) {
+            activeGridEl.classList.remove('hidden');
+            activeGridEl.innerHTML = weeks.map(function (w, i) { return renderWeekCard(w, i, 'active'); }).join('');
+          }
+        }
+
+        var vAct = byId('view-active-cycle');
+        var vApp = byId('view-approved-cycle');
+        var vDra = byId('view-draft-cycle');
+        var bAct = byId('btn-view-active');
+        var bDra = byId('btn-view-draft');
+        var bApp = byId('btn-view-approved');
+
+        syncNextCycleButton();
+
+        if (vAct) vAct.classList.add('hidden');
+        if (vApp) vApp.classList.add('hidden');
+        if (vDra) vDra.classList.add('hidden');
+        if (bAct) bAct.classList.remove('is-current');
+        if (bDra) bDra.classList.remove('is-current');
+        if (bApp) bApp.classList.remove('is-current');
+
+        if (activeView === 'approved') {
+          if (vApp) vApp.classList.remove('hidden');
+          if (bApp) bApp.classList.add('is-current');
+          var appActions = byId('approved-actions');
+          var appEmpty = byId('approved-empty');
+          var appGrid = byId('approved-grid');
+          var appSub = byId('approved-subtitle');
+          if (hasApprovedNextCycle()) {
+            var aw = state.approvedNextCycle.weeks;
+            if (appSub) appSub.textContent = state.approvedNextCycle.label + ' — ' + formatShortDate(aw[0].startISO) + ' – ' + formatShortDate(aw[aw.length - 1].endISO) + ' (' + aw.length + ' sett.)';
+            if (appActions) appActions.classList.remove('hidden');
+            if (appEmpty) appEmpty.classList.add('hidden');
+            if (appGrid) {
+              appGrid.classList.remove('hidden');
+              appGrid.innerHTML = aw.map(function (w, i) { return renderWeekCard(w, i, 'approved'); }).join('');
+            }
+          } else {
+            if (appSub) appSub.textContent = 'Pianificazione approvata in attesa di attivazione';
+            if (appActions) appActions.classList.add('hidden');
+            if (appEmpty) appEmpty.classList.remove('hidden');
+            if (appGrid) {
+              appGrid.classList.add('hidden');
+              appGrid.innerHTML = '';
+            }
+          }
+        } else if (activeView === 'draft' && state.pendingDraft) {
+          if (vDra) vDra.classList.remove('hidden');
+          if (bDra) bDra.classList.add('is-current');
+          var dw = state.pendingDraft.weeks || [];
+          var draftSub = byId('draft-subtitle');
+          var draftGrid = byId('draft-grid');
+          if (draftSub) draftSub.textContent = dw.length > 0 ? (state.pendingDraft.label + ' — ' + formatShortDate(dw[0].startISO) + ' – ' + formatShortDate(dw[dw.length - 1].endISO) + ' (' + dw.length + ' sett.)') : state.pendingDraft.label;
+          if (draftGrid) draftGrid.innerHTML = dw.map(function (w, i) { return renderWeekCard(w, i, 'draft'); }).join('');
+        } else {
+          activeView = 'active';
+          if (vAct) vAct.classList.remove('hidden');
+          if (bAct) bAct.classList.add('is-current');
+        }
+      }
+
+      /* Volunteer Modal */
+      function populateVolFormSelects(selectedZone, selectedGroup, selectedFamily) {
+        var zSel = byId('vol-zone');
+        if (zSel) {
+          zSel.innerHTML = state.zones.map(function (z) { return '<option value="' + escapeHtml(z) + '">' + escapeHtml(z) + '</option>'; }).join('');
+          zSel.value = selectedZone && state.zones.indexOf(selectedZone) !== -1 ? selectedZone : state.zones[0];
+        }
+
+        var gSel = byId('vol-group');
+        if (gSel) {
+          gSel.innerHTML = state.groups.map(function (g) { return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>'; }).join('');
+          gSel.value = selectedGroup && state.groups.indexOf(selectedGroup) !== -1 ? selectedGroup : state.groups[0];
+        }
+
+        var fSel = byId('vol-family');
+        if (fSel) {
+          var fams = Array.isArray(state.families) ? state.families : [];
+          fSel.innerHTML = '<option value="">Nessun nucleo</option>' +
+            fams.map(function (f) { return '<option value="' + escapeHtml(f) + '">' + escapeHtml(f) + '</option>'; }).join('');
+          fSel.value = selectedFamily && fams.indexOf(selectedFamily) !== -1 ? selectedFamily : '';
+        }
+      }
+
+      function openVolModal(volunteer) {
+        var nz = byId('new-zone-row'); if (nz) nz.classList.add('hidden');
+        var ng = byId('new-group-row'); if (ng) ng.classList.add('hidden');
+        var nf = byId('new-family-row'); if (nf) nf.classList.add('hidden');
+        var nzi = byId('vol-zone-new'); if (nzi) nzi.value = '';
+        var ngi = byId('vol-group-new'); if (ngi) ngi.value = '';
+        var nfi = byId('vol-family-new'); if (nfi) nfi.value = '';
+
+        var title = byId('vol-modal-title');
+        var idInp = byId('vol-id');
+        var nameInp = byId('vol-name');
+        var genSel = byId('vol-gender');
+        var carChk = byId('vol-car');
+        var notesInp = byId('vol-notes');
+
+        if (volunteer) {
+          if (title) title.textContent = 'Modifica volontario';
+          if (idInp) idInp.value = volunteer.id;
+          if (nameInp) nameInp.value = volunteer.name;
+          if (genSel) genSel.value = volunteer.gender || 'M';
+          if (carChk) carChk.checked = Boolean(volunteer.hasCar);
+          if (notesInp) notesInp.value = volunteer.notes || '';
+          populateVolFormSelects(volunteer.zone, volunteer.group, volunteer.family || '');
+        } else {
+          if (title) title.textContent = 'Aggiungi volontario';
+          if (idInp) idInp.value = '';
+          if (nameInp) nameInp.value = '';
+          if (genSel) genSel.value = 'M';
+          if (carChk) carChk.checked = true;
+          if (notesInp) notesInp.value = '';
+          populateVolFormSelects('', '', '');
+        }
+        var modal = byId('vol-modal');
+        if (modal) modal.classList.add('open');
+        setTimeout(function () { if (nameInp) nameInp.focus(); }, 60);
+      }
+
+      function closeVolModal() {
+        var modal = byId('vol-modal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      /* Clear Cycle Modal */
+      function openClearCycleModal() {
+        var desc = byId('clear-cycle-modal-desc');
+        if (desc) {
+          desc.textContent =
+            'Questa azione rimuoverà tutti i turni assegnati nel bimestre corrente (' +
+            getBimonthLabelFromISO(state.activeStartDate) +
+            "). Lo storico dei bimestri precedenti e l'eventuale ciclo successivo non verranno modificati.";
+        }
+        var modal = byId('clear-cycle-modal');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeClearCycleModal() {
+        var modal = byId('clear-cycle-modal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      function renderVolontari() {
+        var searchEl = byId('staff-search');
+        var filterEl = byId('staff-filter');
+        var q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
+        var f = filterEl ? (filterEl.value || 'all') : 'all';
+        var filtered = state.volunteers.filter(function (v) {
+          if (f === 'car' && !v.hasCar) return false;
+          if (f === 'no-car' && v.hasCar) return false;
+          if (f === 'M' && v.gender !== 'M') return false;
+          if (f === 'F' && v.gender !== 'F') return false;
+          if (q) {
+            var hay = (v.name + ' ' + v.zone + ' ' + v.family + ' ' + v.group + ' ' + (v.notes || '')).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
+
+        var countLbl = byId('volunteers-count-label');
+        if (countLbl) countLbl.textContent = filtered.length + ' di ' + state.volunteers.length + ' volontari';
+
+        var list = byId('staff-list');
+        if (list) {
+          if (filtered.length === 0) {
+            list.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8;">Nessun volontario trovato.</div>';
+          } else {
+            list.innerHTML = filtered.map(function (v) {
+              var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+                (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
+                (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
+                (v.family ? '<span class="badge badge-purple">' + escapeHtml(v.family) + '</span>' : '') +
+                (v.group ? '<span class="badge badge-green">' + escapeHtml(v.group) + '</span>' : '');
+              var noteHtml = v.notes ? '<div class="vol-note">' + escapeHtml(v.notes) + '</div>' : '';
+              return '<div class="vol-card">' +
+                '<div><div class="vol-name">' + escapeHtml(v.name) + '</div><div class="badges-row">' + tags + '</div>' + noteHtml + '</div>' +
+                '<div class="vol-actions">' +
+                  '<button type="button" class="btn btn-secondary btn-sm btn-edit-vol" data-id="' + v.id + '">Modifica</button>' +
+                  '<button type="button" class="btn btn-danger-outline btn-sm btn-del-vol" data-id="' + v.id + '">Elimina</button>' +
+                '</div></div>';
+            }).join('');
+          }
+        }
+
+        var byGroupEl = byId('staff-by-group');
+        if (byGroupEl) {
+          byGroupEl.innerHTML = state.groups.map(function (g) {
+            var mems = filtered.filter(function (v) { return v.group === g; });
+            var rows = mems.length === 0
+              ? '<div style="font-size:12.5px; color:#94a3b8; padding:6px 0;">Nessun volontario</div>'
+              : mems.map(function (v) {
+                  return '<div class="group-member-row">' +
+                    '<div><div style="font-size:13.5px; font-weight:600;">' + escapeHtml(v.name) + '</div>' +
+                    '<div class="badges-row" style="margin-top:3px;">' +
+                    (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+                    (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
+                    (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
+                    '</div></div>' +
+                    '<button type="button" class="btn btn-secondary btn-sm btn-edit-vol" data-id="' + v.id + '">Modifica</button>' +
+                  '</div>';
+                }).join('');
+            return '<div class="group-card">' +
+              '<div class="group-card-head"><span class="badge badge-green">' + escapeHtml(g) + '</span><span style="font-size:12px; color:#64748b; font-weight:600;">' + mems.length + ' volontari</span></div>' +
+              rows + '</div>';
+          }).join('');
+        }
+      }
+
+      function renderStatistiche() {
+        var searchEl = byId('stats-search');
+        var q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
+        var allWeeks = (state.activeWeeks || []).slice();
+        (state.archivedCycles || []).forEach(function (c) {
+          (c.weeks || []).forEach(function (w) { allWeeks.push(w); });
+        });
+
+        var statsRows = state.volunteers.map(function (v) {
+          var total = 0, lastISO = '';
+          allWeeks.forEach(function (w) {
+            if (w.p1Id === v.id || w.p2Id === v.id) {
+              total++;
+              if (!lastISO || w.startISO > lastISO) lastISO = w.startISO;
+            }
+          });
+          var subsDone = state.substitutionsHistory.filter(function (s) { return s.addedName === v.name; }).length;
+          return { name: v.name, totalTurns: total, subsDone: subsDone, lastISO: lastISO };
+        }).filter(function (r) {
+          return !q || r.name.toLowerCase().indexOf(q) !== -1;
+        });
+
+        var k = sortState.key, dir = sortState.dir === 'asc' ? 1 : -1;
+        statsRows.sort(function (a, b) {
+          if (typeof a[k] === 'number' && typeof b[k] === 'number') return (a[k] - b[k]) * dir;
+          return String(a[k]).localeCompare(String(b[k]), 'it') * dir;
+        });
+
+        document.querySelectorAll('th.sortable').forEach(function (th) {
+          var ind = th.querySelector('.sort-ind');
+          if (ind) ind.textContent = th.getAttribute('data-sort') === k ? (dir === 1 ? '▲' : '▼') : '';
+        });
+
+        var tbody = byId('stats-tbody');
+        if (tbody) {
+          tbody.innerHTML = statsRows.map(function (r) {
+            return '<tr><td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+              '<td style="text-align:right; font-weight:700;">' + r.totalTurns + '</td>' +
+              '<td style="text-align:right;">' + r.subsDone + '</td>' +
+              '<td>' + (r.lastISO ? formatISOtoIT(r.lastISO) : 'Mai') + '</td></tr>';
+          }).join('');
+        }
+
+        var subs = state.substitutionsHistory || [];
+        var subsBadge = byId('subs-count-badge');
+        if (subsBadge) subsBadge.textContent = subs.length + (subs.length === 1 ? ' sostituzione' : ' sostituzioni');
+        var subsContainer = byId('subs-container');
+        if (subsContainer) {
+          if (subs.length === 0) {
+            subsContainer.innerHTML = '<div style="font-size:13px; color:#64748b; padding:8px 0;">Nessuna sostituzione registrata.</div>';
+          } else {
+            var subRows = subs.slice().reverse().map(function (s) {
+              return '<tr><td>' + formatISOtoIT(s.dateISO) + '</td><td>' + escapeHtml(s.weekLabel) + '</td><td>' + escapeHtml(s.removedName) + '</td><td><strong>' + escapeHtml(s.addedName) + '</strong></td></tr>';
+            }).join('');
+            subsContainer.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Settimana</th><th>Uscente</th><th>Entrante</th></tr></thead><tbody>' + subRows + '</tbody></table></div>';
+          }
+        }
+
+        var archives = state.archivedCycles || [];
+        var archBadge = byId('archive-count-badge');
+        if (archBadge) archBadge.textContent = archives.length + (archives.length === 1 ? ' archiviato' : ' archiviati');
+        var sel = byId('archive-select');
+        var btnV = byId('btn-view-archive');
+        var btnDel = byId('btn-delete-archive');
+        var viewer = byId('archive-viewer');
+
+        if (sel && btnV && btnDel && viewer) {
+          if (archives.length === 0) {
+            sel.innerHTML = '<option value="">Nessun bimestre archiviato</option>';
+            sel.disabled = true; btnV.disabled = true; btnDel.disabled = true;
+            btnV.textContent = 'Visualizza'; btnV.className = 'btn btn-primary';
+            viewer.innerHTML = '<div style="font-size:13px; color:#64748b;">Nessun bimestre archiviato.</div>';
+          } else {
+            sel.disabled = false; btnV.disabled = false; btnDel.disabled = false;
+            var prevVal = sel.value;
+            sel.innerHTML = archives.slice().reverse().map(function (c) {
+              return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.label) + ' (' + formatShortDate(c.startISO) + ' – ' + formatShortDate(c.endISO) + ')</option>';
+            }).join('');
+            if (selectedArchiveId && archives.some(function (c) { return c.id === selectedArchiveId; })) sel.value = selectedArchiveId;
+            else if (prevVal && archives.some(function (c) { return c.id === prevVal; })) sel.value = prevVal;
+
+            var openCyc = selectedArchiveId ? archives.filter(function (c) { return c.id === selectedArchiveId; })[0] : null;
+            if (openCyc) {
+              btnV.textContent = 'Chiudi';
+              btnV.className = 'btn btn-slate';
+              var ws = openCyc.weeks || [];
+              var complete = 0, withCar = 0, uniq = {};
+              ws.forEach(function (w) {
+                var v1 = getVolById(w.p1Id), v2 = getVolById(w.p2Id);
+                if (v1 && v2) complete++;
+                if ((v1 && v1.hasCar) || (v2 && v2.hasCar)) withCar++;
+                if (v1) uniq[v1.id] = true;
+                if (v2) uniq[v2.id] = true;
+              });
+              var rows = ws.map(function (w, i) {
+                var v1 = getVolById(w.p1Id), v2 = getVolById(w.p2Id);
+                var names = [v1 ? v1.name : '', v2 ? v2.name : ''].filter(Boolean).join(' e ');
+                return '<tr><td><strong>Sett. ' + (i + 1) + '</strong></td><td>' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + '</td><td>' + (names ? escapeHtml(names) : '—') + '</td></tr>';
+              }).join('');
+              viewer.innerHTML = '<div class="archive-panel">' +
+                '<div class="metrics-row">' +
+                  '<span class="badge badge-green">Turni completi: ' + complete + '/' + ws.length + '</span>' +
+                  '<span class="badge badge-blue">Volontari coinvolti: ' + Object.keys(uniq).length + '</span>' +
+                  '<span class="badge badge-slate">Coppie con auto: ' + withCar + '/' + ws.length + '</span>' +
+                '</div>' +
+                '<div class="table-wrap"><table class="data-table"><thead><tr><th>Settimana</th><th>Date</th><th>Nominativi</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+              '</div>';
+            } else {
+              btnV.textContent = 'Visualizza';
+              btnV.className = 'btn btn-primary';
+              viewer.innerHTML = '';
+            }
+          }
+        }
+      }
+
+      function populatePdfBimonthSelect() {
+        var sel = byId('pdf-bimonth-select');
+        if (!sel) return;
+        var realActive = getRealWorldActiveBimonthBounds();
+        var activeKey = getBimonthKeyFromISO(state.activeStartDate);
+        var approvedKey = (state.approvedNextCycle && state.approvedNextCycle.startISO) ? getBimonthKeyFromISO(state.approvedNextCycle.startISO) : '';
+        var y = realActive.year, idx = realActive.idx;
+        var keys = [];
+        var html = '';
+
+        for (var step = 0; step <= 4; step++) {
+          var b = getBimonthBounds(y, idx);
+          keys.push(b.key);
+          var suffix = '';
+          if (b.key === activeKey) suffix += ' (Attivo)';
+          else if (b.key === approvedKey) suffix += ' (Approvato)';
+          html += '<option value="' + b.key + '">' + escapeHtml(b.label + suffix) + '</option>';
+          idx++;
+          if (idx > 5) { idx = 0; y++; }
+        }
+
+        sel.innerHTML = html;
+        if (!selectedPdfBimonthKey || keys.indexOf(selectedPdfBimonthKey) === -1) {
+          selectedPdfBimonthKey = keys.indexOf(activeKey) !== -1 ? activeKey : keys[0];
+        }
+        sel.value = selectedPdfBimonthKey;
+      }
+
+      function getPdfTargetWeeksAndBounds(key) {
+        var activeKey = getBimonthKeyFromISO(state.activeStartDate);
+        if (key && key === activeKey) {
+          return {
+            label: getBimonthLabelFromISO(state.activeStartDate),
+            startISO: state.activeStartDate,
+            endISO: state.activeEndDate,
+            weeks: state.activeWeeks || []
+          };
+        }
+        var saved = key && state.savedCycles && state.savedCycles[key];
+        if (saved && Array.isArray(saved.weeks) && saved.weeks.length > 0) {
+          return {
+            label: getBimonthLabelFromISO(saved.startISO || state.activeStartDate),
+            startISO: saved.startISO,
+            endISO: saved.endISO,
+            weeks: saved.weeks
+          };
+        }
+        if (key && state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks) && state.approvedNextCycle.weeks.length > 0) {
+          var appKey = getBimonthKeyFromISO(state.approvedNextCycle.startISO);
+          if (appKey === key) {
+            return {
+              label: state.approvedNextCycle.label,
+              startISO: state.approvedNextCycle.startISO,
+              endISO: state.approvedNextCycle.endISO,
+              weeks: state.approvedNextCycle.weeks
+            };
+          }
+        }
+        var parts = String(key || '').split('-');
+        var y = Number(parts[0]), i = Number(parts[1]);
+        var b = (!isNaN(y) && !isNaN(i)) ? getBimonthBounds(y, i) : getRealWorldActiveBimonthBounds();
+        return {
+          label: b.label,
+          startISO: b.startISO,
+          endISO: b.endISO,
+          weeks: buildWeeksBetween(b.startISO, b.endISO)
+        };
+      }
+
+      function renderPdfViews() {
+        var ed = byId('pdf-notes-editor');
+        if (ed && document.activeElement !== ed) ed.innerHTML = state.pdfNotesHtml || '';
+        populatePdfBimonthSelect();
+        var target = getPdfTargetWeeksAndBounds(selectedPdfBimonthKey);
+        var weeks = target.weeks || [];
+        var subText = weeks.length > 0 ? (formatShortDate(weeks[0].startISO) + ' – ' + formatShortDate(weeks[weeks.length - 1].endISO) + ' (' + weeks.length + ' settimane)') : '';
+        var notesHtml = (state.pdfNotesHtml || '').trim();
+        var hasNotes = notesHtml.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '').trim() !== '';
+
+        var rowsHtml = weeks.map(function (w, i) {
+          var v1 = getVolById(w.p1Id), v2 = getVolById(w.p2Id);
+          var names = [v1 ? v1.name : '', v2 ? v2.name : ''].filter(Boolean).join(' e ');
+          return '<tr><td class="pdf-col-week"><strong>Sett. ' + (i + 1) + '</strong></td><td class="pdf-col-date">' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + '</td><td class="pdf-col-names">' + (names ? escapeHtml(names) : '—') + '</td></tr>';
+        }).join('');
+        var footerText = 'Aggiornato al ' + formatFullDateIT(new Date());
+
+        var prevSub = byId('preview-subtitle'), prevNotes = byId('preview-notes'), prevBody = byId('preview-tbody'), prevFoot = byId('preview-footer');
+        if (prevSub) prevSub.textContent = subText;
+        if (prevNotes) { prevNotes.innerHTML = notesHtml; prevNotes.classList.toggle('hidden', !hasNotes); }
+        if (prevBody) prevBody.innerHTML = rowsHtml;
+        if (prevFoot) prevFoot.textContent = footerText;
+
+        var prSub = byId('print-subtitle'), prNotes = byId('print-notes'), prBody = byId('print-tbody'), prFoot = byId('print-footer');
+        if (prSub) prSub.textContent = subText;
+        if (prNotes) { prNotes.innerHTML = notesHtml; prNotes.classList.toggle('hidden', !hasNotes); }
+        if (prBody) prBody.innerHTML = rowsHtml;
+        if (prFoot) prFoot.textContent = footerText;
+      }
+
+      function renderAll() {
+        syncNextCycleButton();
+        renderTurni();
+        renderVolontari();
+        renderStatistiche();
+        renderPdfViews();
+      }
+
+      /* Assign Modal */
+      function openAssignModal(target, weekIdx, slotNum) {
+        assignContext = { target: target, weekIdx: weekIdx, slotNum: slotNum, selectedCandidateId: null };
+        var weeks = getTargetWeeks(target);
+        var w = weeks[weekIdx];
+        if (!w) return;
+        var otherId = slotNum === 1 ? w.p2Id : w.p1Id;
+        var otherVol = getVolById(otherId);
+        var confirmBtn = byId('btn-confirm-assign');
+        if (confirmBtn) confirmBtn.disabled = true;
+
+        var titleEl = byId('assign-modal-title');
+        var subEl = byId('assign-modal-subtitle');
+        if (titleEl) titleEl.textContent = 'Sett. ' + (weekIdx + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')';
+        if (subEl) subEl.textContent = otherVol ? ('In coppia con: ' + otherVol.name) : 'Scegli un volontario';
+
+        var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).sort(function (a, b) {
+          var vA = getCandidateViolations(weeks, weekIdx, a, otherVol, state.options).length;
+          var vB = getCandidateViolations(weeks, weekIdx, b, otherVol, state.options).length;
+          if (vA !== vB) return vA - vB;
+          return a.name.localeCompare(b.name, 'it');
+        });
+
+        var listEl = byId('assign-candidates-list');
+        if (listEl) {
+          listEl.innerHTML = cands.map(function (v) {
+            var reasons = getCandidateViolations(weeks, weekIdx, v, otherVol, state.options);
+            var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
+            var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+              (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
+              (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
+              '<span class="badge ' + (shiftsInCycle === 0 ? 'badge-green' : 'badge-slate') + '">' + shiftsInCycle + (shiftsInCycle === 1 ? ' turno' : ' turni') + '</span>' +
+              reasons.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
+            return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + '" data-id="' + v.id + '">' +
+              '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(v.name) + '</div><div class="badges-row" style="margin-top:4px;">' + tags + '</div></div>' +
+              '<span class="candidate-status" style="font-size:12px; font-weight:700; color:#2563eb; white-space:nowrap;">Seleziona</span>' +
+            '</button>';
+          }).join('');
+        }
+
+        var modal = byId('assign-modal');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeAssignModal() {
+        var modal = byId('assign-modal');
+        if (modal) modal.classList.remove('open');
+        var confirmBtn = byId('btn-confirm-assign');
+        if (confirmBtn) confirmBtn.disabled = true;
+        assignContext = null;
+      }
+
+      /* Event Bindings */
+      function bindEvents() {
+        document.querySelectorAll('.bottom-nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+        });
+
+        var pBim = byId('panel-bimonth-select');
+        var pMan = byId('panel-manual-dates');
+        on('btn-toggle-bimonth', 'click', function () {
+          if (!pBim || !pMan) return;
+          var open = pBim.classList.contains('hidden');
+          pBim.classList.toggle('hidden', !open);
+          if (open) pMan.classList.add('hidden');
+        });
+        on('btn-toggle-manual', 'click', function () {
+          if (!pBim || !pMan) return;
+          var open = pMan.classList.contains('hidden');
+          pMan.classList.toggle('hidden', !open);
+          if (open) pBim.classList.add('hidden');
+        });
+
+        on('btn-view-active', 'click', function () { activeView = 'active'; renderTurni(); });
+        on('btn-view-draft', 'click', function () {
+          if (!state.pendingDraft) {
+            var nb = getNextBimonthBounds(state.activeStartDate);
+            state.pendingDraft = {
+              startISO: nb.startISO, endISO: nb.endISO, label: nb.label,
+              weeks: generateRotation(buildWeeksBetween(nb.startISO, nb.endISO), state.volunteers, state.options, state.activeWeeks)
+            };
+            saveState();
+            showToast('Bozza ' + nb.label + ' creata.');
+          }
+          activeView = 'draft';
+          renderTurni();
+        });
+        on('btn-view-approved', 'click', function () {
+          activeView = 'approved';
+          renderTurni();
+        });
+
+        on('bimonth-select', 'change', function (e) {
+          var val = e.target.value;
+          if (!val || val === 'custom') return;
+          saveCurrentCycleToMap();
+          var p = val.split('-');
+          var b = getBimonthBounds(Number(p[0]), Number(p[1]));
+          var saved = state.savedCycles && state.savedCycles[val];
+          var hasSavedAssigned = saved && Array.isArray(saved.weeks) && saved.weeks.some(function (w) { return Boolean(w.p1Id || w.p2Id); });
+          var matchesApproved = state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks) && state.approvedNextCycle.weeks.length > 0 && state.approvedNextCycle.startISO === b.startISO;
+          if (hasSavedAssigned) {
+            state.activeStartDate = saved.startISO || b.startISO;
+            state.activeEndDate = saved.endISO || b.endISO;
+            state.activeWeeks = cloneWeeks(saved.weeks);
+          } else if (matchesApproved) {
+            state.activeStartDate = state.approvedNextCycle.startISO || b.startISO;
+            state.activeEndDate = state.approvedNextCycle.endISO || b.endISO;
+            state.activeWeeks = cloneWeeks(state.approvedNextCycle.weeks);
+          } else {
+            state.activeStartDate = b.startISO;
+            state.activeEndDate = b.endISO;
+            state.activeWeeks = buildWeeksBetween(b.startISO, b.endISO);
+          }
+          showEmptyActiveGrid = false;
+          activeView = 'active';
+          if (pBim) pBim.classList.add('hidden');
+          saveState();
+          renderAll();
+          showToast('Bimestre impostato: ' + b.label);
+        });
+
+        on('btn-apply-dates', 'click', function () {
+          var s = byId('cycle-start-input').value;
+          var e = byId('cycle-end-input').value;
+          var wks = buildWeeksBetween(s, e);
+          if (wks.length === 0) { showToast('Controlla le date inserite.'); return; }
+          state.activeStartDate = s;
+          state.activeEndDate = e;
+          state.activeWeeks = wks;
+          showEmptyActiveGrid = false;
+          if (pMan) pMan.classList.add('hidden');
+          saveState();
+          renderAll();
+          showToast('Date ciclo applicate (' + wks.length + ' sett.).');
+        });
+
+        on('btn-generate-active', 'click', function () {
+          state.activeWeeks = generateRotation(buildWeeksBetween(state.activeStartDate, state.activeEndDate), state.volunteers, state.options, []);
+          showEmptyActiveGrid = false;
+          saveCurrentCycleToMap();
+          saveState(); renderAll(); showToast('Turni del ciclo attivo compilati automaticamente.');
+        });
+
+        on('btn-manual-assign-active', 'click', function () {
+          showEmptyActiveGrid = true;
+          renderTurni();
+        });
+
+        // Clear Cycle Confirmation Modal
+        on('btn-clear-active', 'click', openClearCycleModal);
+        on('btn-close-clear-modal', 'click', closeClearCycleModal);
+        on('btn-cancel-clear-active', 'click', closeClearCycleModal);
+        on('clear-cycle-modal', 'click', function (e) {
+          if (e.target && e.target.id === 'clear-cycle-modal') closeClearCycleModal();
+        });
+        on('btn-confirm-clear-active', 'click', function () {
+          state.activeWeeks = state.activeWeeks.map(function (w) {
+            return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: null, p2Id: null };
+          });
+          showEmptyActiveGrid = false;
+          saveCurrentCycleToMap();
+          saveState();
+          closeClearCycleModal();
+          renderAll();
+          showToast('Ciclo attivo svuotato.');
+        });
+
+        on('btn-regenerate-draft', 'click', function () {
+          if (!state.pendingDraft) return;
+          state.pendingDraft.weeks = generateRotation(buildWeeksBetween(state.pendingDraft.startISO, state.pendingDraft.endISO), state.volunteers, state.options, state.activeWeeks);
+          saveState(); renderAll(); showToast('Bozza rigenerata.');
+        });
+
+        on('btn-discard-draft', 'click', function () {
+          state.pendingDraft = null; activeView = 'active'; saveState(); renderAll(); showToast('Bozza scartata.');
+        });
+
+        on('btn-approve-draft', 'click', function () {
+          if (!state.pendingDraft) return;
+          state.approvedNextCycle = {
+            startISO: state.pendingDraft.startISO,
+            endISO: state.pendingDraft.endISO,
+            label: state.pendingDraft.label,
+            weeks: state.pendingDraft.weeks.map(function (w) { return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: w.p1Id, p2Id: w.p2Id }; })
+          };
+          state.pendingDraft = null;
+          activeView = 'approved';
+          saveState(); renderAll(); showToast('Bozza approvata in Visualizzazione ciclo successivo.');
+        });
+
+        on('btn-promote-approved', 'click', function () {
+          if (!state.approvedNextCycle) return;
+          state.archivedCycles.push({
+            id: 'arch_' + Date.now(),
+            label: getBimonthLabelFromISO(state.activeStartDate),
+            startISO: state.activeStartDate,
+            endISO: state.activeEndDate,
+            weeks: state.activeWeeks
+          });
+          state.activeStartDate = state.approvedNextCycle.startISO;
+          state.activeEndDate = state.approvedNextCycle.endISO;
+          state.activeWeeks = state.approvedNextCycle.weeks;
+          state.approvedNextCycle = null;
+          showEmptyActiveGrid = false;
+          activeView = 'active';
+          saveState(); renderAll(); showToast('Ciclo successivo promosso ad attivo.');
+        });
+
+        on('btn-delete-approved', 'click', function () {
+          state.approvedNextCycle = null; activeView = 'active'; saveState(); renderAll(); showToast('Pianificazione rimossa.');
+        });
+
+        [['opt-require-car', 'requireCar'], ['opt-prefer-zone', 'preferZone'], ['opt-prefer-family', 'preferFamily'], ['opt-same-gender', 'sameGender'], ['opt-max-once-bimonth', 'maxOncePerBimonth']].forEach(function (pair) {
+          on(pair[0], 'change', function (e) {
+            state.options[pair[1]] = e.target.checked;
+            saveState(); renderTurni();
+          });
+        });
+
+        // Volunteer Modal Triggers
+        on('btn-open-add-vol', 'click', function () { openVolModal(null); });
+        on('btn-close-vol-modal', 'click', closeVolModal);
+        on('btn-cancel-vol', 'click', closeVolModal);
+        on('vol-modal', 'click', function (e) {
+          if (e.target && e.target.id === 'vol-modal') closeVolModal();
+        });
+
+        on('btn-toggle-new-zone', 'click', function () {
+          var row = byId('new-zone-row');
+          if (!row) return;
+          row.classList.toggle('hidden');
+          if (!row.classList.contains('hidden')) { var inp = byId('vol-zone-new'); if (inp) inp.focus(); }
+        });
+        on('btn-toggle-new-group', 'click', function () {
+          var row = byId('new-group-row');
+          if (!row) return;
+          row.classList.toggle('hidden');
+          if (!row.classList.contains('hidden')) { var inp = byId('vol-group-new'); if (inp) inp.focus(); }
+        });
+        on('btn-toggle-new-family', 'click', function () {
+          var row = byId('new-family-row');
+          if (!row) return;
+          row.classList.toggle('hidden');
+          if (!row.classList.contains('hidden')) { var inp = byId('vol-family-new'); if (inp) inp.focus(); }
+        });
+
+        on('btn-add-zone', 'click', function () {
+          var inp = byId('vol-zone-new');
+          if (!inp) return;
+          var val = inp.value.trim();
+          if (!val) return;
+          if (state.zones.indexOf(val) === -1) state.zones.push(val);
+          inp.value = '';
+          var row = byId('new-zone-row'); if (row) row.classList.add('hidden');
+          saveState();
+          populateVolFormSelects(val, byId('vol-group').value, byId('vol-family').value);
+          showToast('Zona "' + val + '" aggiunta.');
+        });
+
+        on('btn-add-group', 'click', function () {
+          var inp = byId('vol-group-new');
+          if (!inp) return;
+          var val = inp.value.trim();
+          if (!val) return;
+          if (state.groups.indexOf(val) === -1) state.groups.push(val);
+          inp.value = '';
+          var row = byId('new-group-row'); if (row) row.classList.add('hidden');
+          saveState();
+          populateVolFormSelects(byId('vol-zone').value, val, byId('vol-family').value);
+          showToast('Gruppo "' + val + '" aggiunto.');
+        });
+
+        on('btn-add-family', 'click', function () {
+          var inp = byId('vol-family-new');
+          if (!inp) return;
+          var val = inp.value.trim();
+          if (!val) return;
+          if (!Array.isArray(state.families)) state.families = [];
+          if (state.families.indexOf(val) === -1) state.families.push(val);
+          inp.value = '';
+          var row = byId('new-family-row'); if (row) row.classList.add('hidden');
+          saveState();
+          populateVolFormSelects(byId('vol-zone').value, byId('vol-group').value, val);
+          showToast('Nucleo "' + val + '" aggiunto.');
+        });
+
+        on('volunteer-form', 'submit', function (e) {
+          e.preventDefault();
+          var id = byId('vol-id').value;
+          var obj = {
+            id: id || ('v_' + Date.now()),
+            name: byId('vol-name').value.trim(),
+            gender: byId('vol-gender').value,
+            hasCar: byId('vol-car').checked,
+            zone: byId('vol-zone').value,
+            family: byId('vol-family').value.trim(),
+            group: byId('vol-group').value,
+            notes: byId('vol-notes').value.trim()
+          };
+          if (!obj.name) return;
+          if (id) state.volunteers = state.volunteers.map(function (v) { return v.id === id ? obj : v; });
+          else state.volunteers.push(obj);
+          saveState();
+          closeVolModal();
+          renderAll();
+          showToast(id ? 'Volontario aggiornato.' : 'Volontario aggiunto.');
+        });
+
+        // Archive Toggle Visualizza / Chiudi
+        on('btn-view-archive', 'click', function () {
+          var sel = byId('archive-select');
+          if (!sel || !sel.value) return;
+          selectedArchiveId = (selectedArchiveId === sel.value) ? null : sel.value;
+          renderStatistiche();
+        });
+        on('archive-select', 'change', function (e) {
+          if (selectedArchiveId) { selectedArchiveId = e.target.value || null; renderStatistiche(); }
+        });
+        on('btn-delete-archive', 'click', function () {
+          var sel = byId('archive-select');
+          if (!sel || !sel.value) return;
+          var id = sel.value;
+          state.archivedCycles = state.archivedCycles.filter(function (c) { return c.id !== id; });
+          if (selectedArchiveId === id) selectedArchiveId = null;
+          saveState(); renderStatistiche(); showToast('Bimestre archiviato eliminato.');
+        });
+
+        on('btn-clear-subs', 'click', function () {
+          state.substitutionsHistory = []; saveState(); renderStatistiche(); showToast('Storico sostituzioni svuotato.');
+        });
+
+        // Delegated Clicks
+        document.body.addEventListener('click', function (e) {
+          var assignBtn = e.target.closest('.btn-assign');
+          if (assignBtn) {
+            openAssignModal(assignBtn.getAttribute('data-target'), Number(assignBtn.getAttribute('data-week')), Number(assignBtn.getAttribute('data-slot')));
+            return;
+          }
+          var editBtn = e.target.closest('.btn-edit-vol');
+          if (editBtn) {
+            var v = getVolById(editBtn.getAttribute('data-id'));
+            if (v) openVolModal(v);
+            return;
+          }
+          var delBtn = e.target.closest('.btn-del-vol');
+          if (delBtn) {
+            var vid = delBtn.getAttribute('data-id');
+            state.volunteers = state.volunteers.filter(function (v) { return v.id !== vid; });
+            [state.activeWeeks, state.pendingDraft && state.pendingDraft.weeks, state.approvedNextCycle && state.approvedNextCycle.weeks].forEach(function (arr) {
+              if (!arr) return;
+              arr.forEach(function (w) { if (w.p1Id === vid) w.p1Id = null; if (w.p2Id === vid) w.p2Id = null; });
+            });
+            saveState(); renderAll(); showToast('Volontario eliminato.');
+            return;
+          }
+          var pick = e.target.closest('.btn-pick-candidate');
+          if (pick && assignContext) {
+            var pickedId = pick.getAttribute('data-id');
+            assignContext.selectedCandidateId = pickedId;
+            document.querySelectorAll('#assign-candidates-list .btn-pick-candidate').forEach(function (el) {
+              var isSel = el.getAttribute('data-id') === pickedId;
+              el.classList.toggle('selected', isSel);
+              var st = el.querySelector('.candidate-status');
+              if (st) {
+                st.innerHTML = isSel ? '<span class="badge badge-blue">✓ Selezionato</span>' : 'Seleziona';
+              }
+            });
+            var confirmBtn = byId('btn-confirm-assign');
+            if (confirmBtn) confirmBtn.disabled = false;
+          }
+        });
+
+        on('btn-confirm-assign', 'click', function () {
+          if (!assignContext || !assignContext.selectedCandidateId) return;
+          var weeks = getTargetWeeks(assignContext.target);
+          var w = weeks[assignContext.weekIdx];
+          if (!w) return;
+          var key = assignContext.slotNum === 1 ? 'p1Id' : 'p2Id';
+          var prevId = w[key];
+          var newId = assignContext.selectedCandidateId;
+          w[key] = newId;
+
+          if (prevId && prevId !== newId && assignContext.target === 'active') {
+            var oldV = getVolById(prevId), newV = getVolById(newId);
+            state.substitutionsHistory.push({
+              id: 'sub_' + Date.now(),
+              dateISO: toISO(new Date()),
+              weekLabel: 'Sett. ' + (assignContext.weekIdx + 1) + ' (' + formatShortDate(w.startISO) + '–' + formatShortDate(w.endISO) + ')',
+              removedName: oldV ? oldV.name : 'Sconosciuto',
+              addedName: newV ? newV.name : 'Sconosciuto',
+              reason: 'Cambio manuale'
+            });
+          }
+          if (assignContext.target === 'active') saveCurrentCycleToMap();
+          saveState(); closeAssignModal(); renderAll(); showToast('Turno aggiornato.');
+        });
+
+        on('btn-close-assign-modal', 'click', closeAssignModal);
+        on('btn-cancel-assign', 'click', closeAssignModal);
+        on('assign-modal', 'click', function (e) {
+          if (e.target && e.target.id === 'assign-modal') closeAssignModal();
+        });
+        on('btn-unassign-slot', 'click', function () {
+          if (!assignContext) return;
+          var w = getTargetWeeks(assignContext.target)[assignContext.weekIdx];
+          if (!w) return;
+          w[assignContext.slotNum === 1 ? 'p1Id' : 'p2Id'] = null;
+          if (assignContext.target === 'active') saveCurrentCycleToMap();
+          saveState(); closeAssignModal(); renderAll(); showToast('Volontario rimosso dal turno.');
+        });
+
+        // Search & Sort
+        on('staff-search', 'input', renderVolontari);
+        on('staff-filter', 'change', renderVolontari);
+        on('stats-search', 'input', renderStatistiche);
+        document.querySelectorAll('th.sortable').forEach(function (th) {
+          th.addEventListener('click', function () {
+            var k = th.getAttribute('data-sort');
+            if (sortState.key === k) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+            else { sortState.key = k; sortState.dir = 'asc'; }
+            renderStatistiche();
+          });
+        });
+
+        // Backup JSON
+        on('btn-export-json', 'click', function () {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'programma_visite_backup_' + toISO(new Date()) + '.json';
+          a.click();
+          showToast('Backup JSON esportato.');
+        });
+        on('input-import-json', 'change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var imported = JSON.parse(String(reader.result));
+              if (imported && Array.isArray(imported.volunteers)) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+                loadState(); renderAll(); showToast('Backup JSON importato correttamente.');
+              } else { showToast('File JSON non valido.'); }
+            } catch (err) { showToast('Errore nella lettura del backup JSON.'); }
+          };
+          reader.readAsText(file);
+        });
+
+        // Rich Text Editor & PDF
+        var editor = byId('pdf-notes-editor');
+        function syncEditor() {
+          if (!editor) return;
+          state.pdfNotesHtml = editor.innerHTML;
+          saveState();
+          renderPdfViews();
+        }
+        if (editor) editor.addEventListener('input', syncEditor);
+        document.querySelectorAll('.ed-btn[data-cmd]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (editor) editor.focus();
+            document.execCommand(btn.getAttribute('data-cmd'), false, null);
+            syncEditor();
+          });
+        });
+        on('ed-font', 'change', function (e) {
+          if (editor) editor.focus();
+          document.execCommand('fontName', false, e.target.value);
+          syncEditor();
+        });
+        on('ed-color', 'input', function (e) {
+          if (editor) editor.focus();
+          document.execCommand('foreColor', false, e.target.value);
+          syncEditor();
+        });
+        on('btn-restore-notes', 'click', function () {
+          state.pdfNotesHtml = DEFAULT_PDF_NOTES_HTML;
+          if (editor) editor.innerHTML = DEFAULT_PDF_NOTES_HTML;
+          saveState(); renderPdfViews(); showToast('Nota predefinita ripristinata.');
+        });
+        on('pdf-bimonth-select', 'change', function (e) {
+          selectedPdfBimonthKey = e.target.value;
+          renderPdfViews();
+        });
+        on('btn-print-pdf', 'click', function () {
+          renderPdfViews();
+          window.print();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          loadState();
+          bindEvents();
+          renderAll();
+        } catch (err) {
+          console.error('Errore avvio Programma visite:', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
