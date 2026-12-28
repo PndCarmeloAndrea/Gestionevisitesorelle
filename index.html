@@ -95,20 +95,29 @@
       text-overflow: ellipsis;
     }
 
-    .saved-pill {
+    .backup-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--green-soft);
-      border: 1px solid var(--green-border);
-      color: #047857;
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 999px;
+      font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
     }
+    .backup-pill:active { transform: scale(0.97); }
+    .backup-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .backup-pill.is-ok { background: var(--green-soft); border-color: var(--green-border); color: #047857; }
+    .backup-pill.is-ok:hover { background: #d1fae5; }
+    .backup-pill.is-warn { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .backup-pill.is-warn:hover { background: #fef3c7; }
+    .backup-pill.is-expired { background: var(--red-soft); border-color: var(--red-border); color: var(--red-dark); }
+    .backup-pill.is-expired:hover { background: #fee2e2; }
 
     /* Main Container */
     .app-container {
@@ -218,10 +227,6 @@
     .btn-purple-outline:hover { background: var(--purple-soft); }
     .btn-purple-outline.is-current { background: #ede9fe; color: #4c1d95; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.2); }
 
-    .btn-teal-outline { background: #f0fdfa; color: #0f766e; border-color: #5eead4; }
-    .btn-teal-outline:hover { background: #ccfbf1; }
-    .btn-teal-outline.is-current { background: #0f766e; color: #ffffff; border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22); }
-
     .btn-purple-soft { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
     .btn-purple-soft:hover { background: #ede9fe; }
 
@@ -283,24 +288,6 @@
       appearance: none;
     }
 
-    .date-field input[type="date"]::-webkit-date-and-time-value {
-      text-align: center;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0;
-    }
-
-    .date-field input[type="date"]::-webkit-datetime-edit {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      padding: 0;
-    }
-
     @media (max-width: 639px) { .date-apply-btn { width: 100%; } }
 
     /* Options Box inside Draft */
@@ -342,22 +329,10 @@
       justify-content: center;
     }
 
-    .empty-cycle-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-    }
+    .empty-cycle-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); }
+    .empty-cycle-sub { margin: 0; max-width: 520px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 
-    .empty-cycle-sub {
-      margin: 0;
-      max-width: 520px;
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    /* Clear Cycle Warning Modal */
+    /* Icon Circles & Alert Boxes */
     .warn-icon-circle {
       width: 40px;
       height: 40px;
@@ -384,18 +359,48 @@
       line-height: 1.45;
     }
 
-    /* Weekly Grid */
-    .weeks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .info-icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .amber-alert-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* Weeks Grid */
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
 
     .week-card {
-      background: #ffffff;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      box-shadow: var(--shadow);
     }
 
     .week-card.has-warning { border-color: #fca5a5; }
@@ -496,21 +501,23 @@
     .editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
     .ed-select, .ed-btn, .ed-color { height: 34px; border-radius: 8px; border: 1px solid var(--border-strong); background: #ffffff; color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer; }
     .ed-select { padding: 0 8px; }
-    .ed-btn { min-width: 34px; padding: 0 9px; font-weight: 700; }
-    .ed-btn:hover { background: #f1f5f9; }
+    .ed-btn { min-width: 34px; padding: 0 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .ed-btn:hover:not(:disabled) { background: #f1f5f9; }
+    .ed-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ed-sep { width: 1px; height: 22px; background: var(--border-strong); margin: 0 2px; flex-shrink: 0; }
     .ed-color { width: 36px; padding: 2px; }
 
-    .editor-content { min-height: 140px; border: 1px solid var(--border-strong); border-radius: 10px; background: #ffffff; padding: 14px; font-size: 13.5px; line-height: 1.5; color: #1e293b; outline: none; white-space: pre-wrap; word-break: break-word; }
+    .editor-content { min-height: 140px; border: 1px solid var(--border-strong); border-radius: 10px; background: #ffffff; padding: 14px; font-size: 12pt; line-height: 1.5; color: #1e293b; outline: none; white-space: pre-wrap; word-break: break-word; }
     .editor-content:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
 
     .a4-preview-wrap { background: #e2e8f0; border-radius: 12px; padding: 16px; overflow-x: auto; }
     .a4-sheet { max-width: 210mm; margin: 0 auto; background: #ffffff; border-radius: 6px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1); padding: 14mm 14mm 12mm; display: flex; flex-direction: column; min-height: 180mm; }
-    .pdf-header { border-bottom: 1.5px solid #cbd5e1; padding-bottom: 10px; margin-bottom: 14px; }
-    .pdf-title { font-size: 24pt; font-weight: 800; color: #0f172a; margin: 0 0 4px 0; line-height: 1.15; }
-    .pdf-subtitle { font-size: 11pt; color: #475569; margin: 0; }
-    .pdf-notes { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 15px; margin-bottom: 16px; color: #1e293b; font-size: 9.8pt; line-height: 1.5; white-space: pre-wrap; word-break: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-header { border-bottom: 1.5px solid #cbd5e1; padding-bottom: 12px; margin-bottom: 16px; text-align: center; }
+    .pdf-title { font-size: 24pt; font-weight: 800; color: #0f172a; margin: 0 0 5px 0; line-height: 1.15; text-align: center; }
+    .pdf-subtitle { font-size: 11.5pt; color: #475569; margin: 0; text-align: center; }
+    .pdf-notes { background: #f1f5f9; border: 1px solid #cbd5e1; border-left: 4px solid #64748b; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; color: #1e293b; font-size: 9.8pt; line-height: 1.55; white-space: pre-wrap; word-break: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .pdf-table { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
-    .pdf-table th { background: #f1f5f9; color: #0f172a; font-size: 9.5pt; font-weight: 700; padding: 10px 12px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #e2e8f0; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-table th { background: #e2e8f0; color: #0f172a; font-size: 9.5pt; font-weight: 700; padding: 10px 12px; border-bottom: 1.5px solid #cbd5e1; border-right: 1px solid #cbd5e1; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .pdf-table th:last-child, .pdf-table td:last-child { border-right: none; }
     .pdf-table td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; padding: 10px 12px; font-size: 10pt; color: #0f172a; text-align: left; }
     .pdf-table tbody tr:last-child td { border-bottom: none; }
@@ -557,6 +564,76 @@
     .candidate-btn.warn { border-color: var(--amber-border); background: var(--amber-soft); }
     .candidate-btn.selected { border: 1.5px solid #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
 
+    /* Unavailable Periods Box inside Volunteer Modal (Safari/iPad safe) */
+    .unavail-box {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .unavail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 12px;
+      row-gap: 10px;
+      align-items: end;
+    }
+    .unavail-grid > * {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .unavail-grid .input {
+      height: 38px;
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 13px;
+      padding: 0 8px;
+    }
+    .unavail-grid input[type="date"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .unavail-grid #btn-add-unavail {
+      grid-column: 1 / -1;
+      justify-self: end;
+      margin-top: 2px;
+    }
+    .unavail-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .unavail-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+    .unavail-del {
+      border: none;
+      background: transparent;
+      color: #dc2626;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .unavail-del:hover { color: #991b1b; }
+
     /* Toast */
     #toast-box { position: fixed; top: 16px; right: 16px; z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
     .toast-item { background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); opacity: 0; transform: translateY(-6px); transition: opacity 0.2s ease, transform 0.2s ease; }
@@ -564,11 +641,53 @@
 
     /* Print */
     #print-area { display: none; }
-    @page { size: A4 portrait; margin: 12mm; }
+    @page { size: A4 portrait; margin: 8mm; }
     @media print {
-      html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .app-header, .app-container, .bottom-nav, .modal-overlay, #toast-box { display: none !important; }
-      #print-area { display: flex !important; flex-direction: column; width: 100%; min-height: 272mm; background: #ffffff; color: #0f172a; }
+      #print-area {
+        display: flex !important;
+        flex-direction: column;
+        width: 100% !important;
+        max-height: 278mm !important;
+        overflow: visible !important;
+      }
+      #print-area .pdf-header { padding-bottom: 8px !important; margin-bottom: 10px !important; text-align: center !important; }
+      #print-area .pdf-title { font-size: 20pt !important; margin: 0 0 3px 0 !important; line-height: 1.15 !important; text-align: center !important; }
+      #print-area .pdf-subtitle { font-size: 10pt !important; text-align: center !important; }
+      #print-area .pdf-notes {
+        background: #f1f5f9 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #64748b !important;
+        padding: 10px 13px !important;
+        margin-bottom: 12px !important;
+        font-size: 8.8pt !important;
+        line-height: 1.38 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #print-area .pdf-table {
+        border-color: #cbd5e1 !important;
+        overflow: visible !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #print-area .pdf-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #print-area .pdf-table th { background: #e2e8f0 !important; color: #0f172a !important; padding: 6px 10px !important; font-size: 8.8pt !important; }
+      #print-area .pdf-table td { padding: 6px 10px !important; font-size: 9.2pt !important; line-height: 1.25 !important; }
+      #print-area .pdf-table tbody tr:nth-child(even) td { background: #f8fafc !important; }
+      #print-area .pdf-footer { margin-top: 10px !important; padding-top: 6px !important; font-size: 8.5pt !important; text-align: center !important; }
     }
   </style>
 </head>
@@ -590,12 +709,15 @@
         </div>
         <h1 class="brand-title">Programma visite</h1>
       </div>
-      <div class="saved-pill">● Salvato localmente</div>
+      <button id="backup-reminder-btn" type="button" class="backup-pill is-warn" title="Clicca per esportare un backup JSON">
+        <span id="backup-reminder-icon" aria-hidden="true"></span>
+        <span id="backup-reminder-text">Backup consigliato</span>
+      </button>
     </div>
   </header>
 
   <main class="app-container">
-    <!-- TAB 1: TURNI -->
+    <!-- TAB 1: HOME -->
     <section id="tab-turni" class="tab-section active">
       <div class="stack">
         <div class="card">
@@ -655,6 +777,16 @@
           </div>
         </div>
 
+        <!-- Feedback Banner for Generator -->
+        <div id="home-feedback-banner" class="amber-alert-box hidden" role="status">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span id="home-feedback-text"></span>
+        </div>
+
         <!-- VIEW A: Ciclo Attivo -->
         <div id="view-active-cycle" class="stack" style="gap: 12px;">
           <div class="card" style="padding: 14px 16px;">
@@ -665,6 +797,10 @@
                 <span id="active-cycle-stats" class="badge badge-green"></span>
               </div>
               <div class="btn-row">
+                <button id="btn-back-from-manual" type="button" class="btn btn-secondary btn-sm hidden">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                  Torna indietro
+                </button>
                 <button id="btn-clear-active" type="button" class="btn btn-danger-outline btn-sm">Svuota ciclo</button>
               </div>
             </div>
@@ -683,7 +819,7 @@
             <h3 class="empty-cycle-title">Nessun turno assegnato per questo bimestre</h3>
             <p class="empty-cycle-sub">Puoi compilare tutte le settimane automaticamente rispettando i parametri di abbinamento, oppure inserire i volontari manualmente.</p>
             <div class="btn-row" style="justify-content:center; margin-top:4px;">
-              <button id="btn-generate-active" type="button" class="btn btn-primary">Compila turni automaticamente</button>
+              <button id="btn-generate-active" type="button" class="btn btn-primary">Genera automaticamente</button>
               <button id="btn-manual-assign-active" type="button" class="btn btn-secondary">+ Assegna manualmente</button>
             </div>
           </div>
@@ -742,17 +878,25 @@
     <!-- TAB 2: VOLONTARI -->
     <section id="tab-volontari" class="tab-section">
       <div class="stack">
-        <!-- Elenco Volontari -->
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">Elenco volontari</h2>
               <p id="volunteers-count-label" class="card-subtitle"></p>
             </div>
-            <button id="btn-open-add-vol" type="button" class="btn btn-primary btn-sm">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              Aggiungi volontario
-            </button>
+            <div class="btn-row">
+              <button id="btn-load-demo-vols" type="button" class="btn btn-secondary btn-sm" title="Crea 30 profili di esempio per i test">
+                Crea 30 profili demo
+              </button>
+              <button id="btn-open-delete-all-vols" type="button" class="btn btn-danger-outline btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                Elimina tutti
+              </button>
+              <button id="btn-open-add-vol" type="button" class="btn btn-primary btn-sm">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                + Aggiungi volontario
+              </button>
+            </div>
           </div>
           <div class="filter-row">
             <input id="staff-search" type="search" class="input" placeholder="Cerca per nome, zona, nucleo, gruppo o note..." />
@@ -767,7 +911,6 @@
           <div id="staff-list" class="vol-grid"></div>
         </div>
 
-        <!-- Volontari per gruppo di servizio -->
         <div class="card">
           <div class="card-header">
             <div>
@@ -783,7 +926,6 @@
     <!-- TAB 3: STATISTICHE -->
     <section id="tab-statistiche" class="tab-section">
       <div class="stack">
-        <!-- 1. Statistiche volontari -->
         <div class="card">
           <div class="card-header">
             <div>
@@ -807,12 +949,11 @@
           </div>
         </div>
 
-        <!-- 2. Storico delle sostituzioni -->
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">Storico delle sostituzioni</h2>
-              <p class="card-subtitle">Registro cronologico dei cambi effettuati manualmente nel ciclo attivo.</p>
+              <p class="card-subtitle">Registro cronologico dei cambi effettuati manualmente nel ciclo attivo e nel ciclo approvato.</p>
             </div>
             <div class="btn-row">
               <span id="subs-count-badge" class="badge badge-slate"></span>
@@ -822,7 +963,6 @@
           <div id="subs-container"></div>
         </div>
 
-        <!-- 3. Storico dei bimestri precedenti -->
         <div class="card">
           <div class="card-header">
             <div>
@@ -844,12 +984,11 @@
           <div id="archive-viewer"></div>
         </div>
 
-        <!-- 4. Backup e Ripristino -->
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">Backup e Ripristino</h2>
-              <p class="card-subtitle">Esporta o importa un file JSON completo con volontari, zone, gruppi, nuclei familiari, ciclo attivo, bozza, ciclo successivo, sostituzioni, storico bimestri, opzioni e note PDF.</p>
+              <p class="card-subtitle">Esporta o importa un file JSON completo con tutti i dati dell'applicazione.</p>
             </div>
           </div>
           <div class="btn-row">
@@ -872,15 +1011,31 @@
               <h2 class="card-title">Note per la stampa PDF</h2>
               <p class="card-subtitle">Il testo formattato apparirà nel riquadro in alto sul foglio A4 senza etichetta.</p>
             </div>
-            <button id="btn-restore-notes" type="button" class="btn btn-secondary btn-sm">Ripristina nota predefinita</button>
           </div>
 
           <div class="editor-toolbar">
+            <button id="ed-undo" type="button" class="ed-btn" title="Annulla" aria-label="Annulla" style="width:34px; padding:0;" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            </button>
+            <button id="ed-redo" type="button" class="ed-btn" title="Ripristina" aria-label="Ripristina" style="width:34px; padding:0;" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            </button>
+            <span class="ed-sep" aria-hidden="true"></span>
             <select id="ed-font" class="ed-select" title="Carattere">
               <option value="Arial, sans-serif">Arial</option>
               <option value="Georgia, serif">Georgia</option>
               <option value="Verdana, sans-serif">Verdana</option>
               <option value="Times New Roman, serif">Times New Roman</option>
+            </select>
+            <select id="ed-font-size" class="ed-select" title="Grandezza carattere" aria-label="Grandezza carattere">
+              <option value="10pt">10pt</option>
+              <option value="11pt">11pt</option>
+              <option value="12pt" selected>12pt</option>
+              <option value="14pt">14pt</option>
+              <option value="16pt">16pt</option>
+              <option value="18pt">18pt</option>
+              <option value="20pt">20pt</option>
+              <option value="24pt">24pt</option>
             </select>
             <button type="button" class="ed-btn" data-cmd="bold" title="Grassetto">B</button>
             <button type="button" class="ed-btn" data-cmd="italic" title="Corsivo" style="font-style:italic; font-family:Georgia,serif;">I</button>
@@ -912,7 +1067,7 @@
                 <h1 class="pdf-title">Programma visite</h1>
                 <p id="preview-subtitle" class="pdf-subtitle"></p>
               </div>
-              <div id="preview-notes" class="pdf-notes"></div>
+              <div id="preview-notes" class="pdf-notes hidden"></div>
               <table class="pdf-table">
                 <thead>
                   <tr>
@@ -936,7 +1091,7 @@
     <div class="bottom-nav-inner">
       <button type="button" class="bottom-nav-btn active" data-tab="turni">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-        <span>Turni</span>
+        <span>Home</span>
       </button>
       <button type="button" class="bottom-nav-btn" data-tab="volontari">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
@@ -983,7 +1138,7 @@
             <button id="btn-toggle-new-zone" type="button" class="inline-add-link">+ Nuova zona</button>
             <div id="new-zone-row" class="inline-add-row hidden">
               <input id="vol-zone-new" type="text" class="input" placeholder="Nome nuova zona..." />
-              <button id="btn-add-zone" type="button" class="btn btn-secondary btn-sm" style="height:38px;">Salva</button>
+              <button id="btn-cancel-new-zone" type="button" class="btn btn-secondary btn-sm" style="height:38px; padding:0 10px;" title="Annulla nuova zona" aria-label="Annulla nuova zona">&times;</button>
             </div>
           </div>
           <div>
@@ -992,7 +1147,7 @@
             <button id="btn-toggle-new-group" type="button" class="inline-add-link">+ Nuovo gruppo</button>
             <div id="new-group-row" class="inline-add-row hidden">
               <input id="vol-group-new" type="text" class="input" placeholder="Nome nuovo gruppo..." />
-              <button id="btn-add-group" type="button" class="btn btn-secondary btn-sm" style="height:38px;">Salva</button>
+              <button id="btn-cancel-new-group" type="button" class="btn btn-secondary btn-sm" style="height:38px; padding:0 10px;" title="Annulla nuovo gruppo" aria-label="Annulla nuovo gruppo">&times;</button>
             </div>
           </div>
         </div>
@@ -1004,12 +1159,31 @@
             <button id="btn-toggle-new-family" type="button" class="inline-add-link">+ Nuovo nucleo familiare</button>
             <div id="new-family-row" class="inline-add-row hidden">
               <input id="vol-family-new" type="text" class="input" placeholder="Nome nuovo nucleo..." />
-              <button id="btn-add-family" type="button" class="btn btn-secondary btn-sm" style="height:38px;">Salva</button>
+              <button id="btn-cancel-new-family" type="button" class="btn btn-secondary btn-sm" style="height:38px; padding:0 10px;" title="Annulla nuovo nucleo familiare" aria-label="Annulla nuovo nucleo familiare">&times;</button>
             </div>
           </div>
-          <div style="display:flex; align-items:flex-end; padding-bottom:10px;">
+          <div style="display:flex; align-items:center; align-self:flex-start; margin-top:22px; min-height:44px;">
             <label class="check-label"><input id="vol-car" type="checkbox" checked /><span>Disponibilità auto</span></label>
           </div>
+        </div>
+
+        <div class="unavail-box">
+          <div>
+            <div class="field-label" style="margin-bottom:2px; color:#0f172a;">Periodi di indisponibilità</div>
+            <div style="font-size:12px; color:#64748b;">Il generatore automatico eviterà queste date.</div>
+          </div>
+          <div class="unavail-grid">
+            <div>
+              <label for="vol-unavail-start" class="field-label">Dal</label>
+              <input id="vol-unavail-start" type="date" class="input" />
+            </div>
+            <div>
+              <label for="vol-unavail-end" class="field-label">Al</label>
+              <input id="vol-unavail-end" type="date" class="input" />
+            </div>
+            <button id="btn-add-unavail" type="button" class="btn btn-primary btn-sm" style="height:38px;">+ Aggiungi</button>
+          </div>
+          <div id="vol-unavail-list" class="unavail-list"></div>
         </div>
 
         <div>
@@ -1030,16 +1204,28 @@
     <div class="modal-box">
       <div class="modal-head">
         <div>
+          <button id="btn-back-to-home-assign" type="button" class="btn btn-secondary btn-sm" style="margin-bottom:8px;">
+            &larr; Torna alla Home
+          </button>
           <h3 id="assign-modal-title" class="card-title">Assegna volontario</h3>
           <p id="assign-modal-subtitle" class="card-subtitle"></p>
         </div>
         <button id="btn-close-assign-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
       </div>
+      <div id="assign-conflict-banner" class="amber-alert-box hidden" role="status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span id="assign-conflict-text"></span>
+      </div>
       <div id="assign-candidates-list" class="candidate-list"></div>
       <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
         <button id="btn-unassign-slot" type="button" class="btn btn-danger-outline btn-sm">Rimuovi dal turno</button>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button id="btn-cancel-assign" type="button" class="btn btn-secondary btn-sm">Annulla</button>
+          <button id="btn-force-assign" type="button" class="btn btn-secondary btn-sm hidden" style="border-color:var(--amber-border); color:var(--amber); background:var(--amber-soft);">Assegna comunque</button>
           <button id="btn-confirm-assign" type="button" class="btn btn-primary btn-sm" disabled>Conferma sostituzione</button>
         </div>
       </div>
@@ -1062,7 +1248,9 @@
         </div>
         <button id="btn-close-clear-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
       </div>
-      <p id="clear-cycle-modal-desc" style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;"></p>
+      <p id="clear-cycle-modal-desc" style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;">
+        Tutti i turni assegnati nel ciclo attivo verranno rimossi.
+      </p>
       <div class="warn-alert-box">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
@@ -1078,13 +1266,82 @@
     </div>
   </div>
 
+  <!-- Delete All Volunteers Confirmation Modal -->
+  <div id="delete-all-volunteers-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-all-vols-title">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head" style="align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="warn-icon-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <h3 id="delete-all-vols-title" class="card-title">Eliminare tutti i volontari?</h3>
+        </div>
+        <button id="btn-close-delete-all-vols" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;">
+        Questa azione rimuoverà definitivamente tutti i volontari dalla lista. I turni già assegnati potrebbero risultare vuoti.
+      </p>
+      <div class="warn-alert-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Attenzione: l’operazione non è reversibile. Ti consigliamo di esportare prima un backup.</span>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-delete-all-vols" type="button" class="btn btn-secondary">Annulla</button>
+        <button id="btn-confirm-delete-all-vols" type="button" class="btn btn-danger">Elimina tutti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Demo Volunteers Confirmation Modal -->
+  <div id="demo-vols-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="demo-vols-modal-title">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head" style="align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="info-icon-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+          </div>
+          <h3 id="demo-vols-modal-title" class="card-title">Creare 30 profili demo?</h3>
+        </div>
+        <button id="btn-close-demo-vols-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;">
+        Verranno aggiunti 30 volontari di prova per testare il programma. Vuoi continuare?
+      </p>
+      <div class="amber-alert-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>Consiglio: se hai già inserito dati reali, effettua prima un backup JSON.</span>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-demo-vols" type="button" class="btn btn-secondary">Annulla</button>
+        <button id="btn-confirm-demo-vols" type="button" class="btn btn-primary">Conferma e crea</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Dedicated Print Area -->
   <div id="print-area" aria-hidden="true">
     <div class="pdf-header">
       <h1 class="pdf-title">Programma visite</h1>
       <p id="print-subtitle" class="pdf-subtitle"></p>
     </div>
-    <div id="print-notes" class="pdf-notes"></div>
+    <div id="print-notes" class="pdf-notes hidden"></div>
     <table class="pdf-table">
       <thead>
         <tr>
@@ -1113,15 +1370,10 @@
         { idx: 5, m1: 10, m2: 11, label: 'Novembre – Dicembre' }
       ];
 
-      var DEFAULT_ZONES = ['Centro', 'Nord', 'Sud', 'Est', 'Ovest'];
-      var DEFAULT_GROUPS = ['Gruppo 1', 'Gruppo 2', 'Gruppo 3', 'Gruppo 4'];
-      var DEFAULT_PDF_NOTES_HTML =
-        '"Davanti ai capelli bianchi ti devi alzare, e devi mostrare onore alla persona anziana; e devi aver timore del tuo Dio. Io sono Geova." (Lev. 19:32)<br>' +
-        'Sarebbe incoraggiante leggere con gli anziani la scrittura del giorno o qualche versetto della Bibbia.<br><br>' +
-        '<b>RESIDENCE SAN GIUSEPPE (Casa di riposo)</b><br>' +
-        'Orari: 09:30–12:00 e 16:30–18:00 (esclusi festivi)<br><br>' +
-        '<b>VILLA ANNA (Casa famiglia)</b><br>' +
-        'Orari: 10:00–12:00 e 16:00–18:00 (esclusi festivi)';
+      var DEFAULT_VOLUNTEERS = [];
+      var DEFAULT_ZONES = [];
+      var DEFAULT_GROUPS = [];
+      var DEFAULT_PDF_NOTES_HTML = '';
 
       var state = null;
       var activeView = 'active';
@@ -1129,7 +1381,11 @@
       var selectedPdfBimonthKey = null;
       var showEmptyActiveGrid = false;
       var assignContext = null;
+      var modalUnavailablePeriods = [];
       var sortState = { key: 'name', dir: 'asc' };
+      var pdfNotesUndoStack = [];
+      var pdfNotesRedoStack = [];
+      var pdfNotesLastSnapshot = '';
 
       function byId(id) {
         return document.getElementById(id);
@@ -1140,38 +1396,6 @@
         if (el) el.addEventListener(eventName, handler);
       }
 
-      function getInitialVolunteers() {
-        return [
-          { id: 'v1', name: 'Marco Rossi', gender: 'M', hasCar: true, zone: 'Centro', family: 'Fam. Rossi', group: 'Gruppo 1', notes: 'Preferisce la mattina' },
-          { id: 'v2', name: 'Lucia Rossi', gender: 'F', hasCar: false, zone: 'Centro', family: 'Fam. Rossi', group: 'Gruppo 1', notes: '' },
-          { id: 'v3', name: 'Paolo Verdi', gender: 'M', hasCar: true, zone: 'Nord', family: '', group: 'Gruppo 1', notes: '' },
-          { id: 'v4', name: 'Elena Conti', gender: 'F', hasCar: true, zone: 'Centro', family: '', group: 'Gruppo 1', notes: 'Disponibile anche pomeriggio' },
-          { id: 'v5', name: 'Giuseppe Russo', gender: 'M', hasCar: false, zone: 'Nord', family: '', group: 'Gruppo 1', notes: '' },
-          { id: 'v6', name: 'Sara Marino', gender: 'F', hasCar: false, zone: 'Sud', family: '', group: 'Gruppo 1', notes: '' },
-          { id: 'v7', name: 'Antonio Gallo', gender: 'M', hasCar: true, zone: 'Sud', family: '', group: 'Gruppo 2', notes: '' },
-          { id: 'v8', name: 'Marta Greco', gender: 'F', hasCar: true, zone: 'Sud', family: '', group: 'Gruppo 2', notes: '' },
-          { id: 'v9', name: 'Andrea Lombardi', gender: 'M', hasCar: true, zone: 'Centro', family: 'Fam. Lombardi', group: 'Gruppo 2', notes: '' },
-          { id: 'v10', name: 'Giulia Lombardi', gender: 'F', hasCar: false, zone: 'Centro', family: 'Fam. Lombardi', group: 'Gruppo 2', notes: '' },
-          { id: 'v11', name: 'Roberto Moretti', gender: 'M', hasCar: true, zone: 'Nord', family: '', group: 'Gruppo 2', notes: 'Evitare festivi' },
-          { id: 'v12', name: 'Silvia Barbieri', gender: 'F', hasCar: true, zone: 'Nord', family: '', group: 'Gruppo 2', notes: '' },
-          { id: 'v13', name: 'Stefano Fontana', gender: 'M', hasCar: false, zone: 'Sud', family: '', group: 'Gruppo 3', notes: '' },
-          { id: 'v14', name: 'Federica Santoro', gender: 'F', hasCar: false, zone: 'Sud', family: '', group: 'Gruppo 3', notes: '' },
-          { id: 'v15', name: 'Lorenzo Rinaldi', gender: 'M', hasCar: true, zone: 'Est', family: 'Fam. Rinaldi', group: 'Gruppo 3', notes: '' },
-          { id: 'v16', name: 'Francesca Rinaldi', gender: 'F', hasCar: false, zone: 'Est', family: 'Fam. Rinaldi', group: 'Gruppo 3', notes: '' },
-          { id: 'v17', name: 'Simone Caruso', gender: 'M', hasCar: true, zone: 'Ovest', family: '', group: 'Gruppo 3', notes: '' },
-          { id: 'v18', name: 'Alessia Ferrara', gender: 'F', hasCar: true, zone: 'Ovest', family: '', group: 'Gruppo 3', notes: '' },
-          { id: 'v19', name: 'Federico Galli', gender: 'M', hasCar: false, zone: 'Centro', family: '', group: 'Gruppo 4', notes: '' },
-          { id: 'v20', name: 'Valentina Costa', gender: 'F', hasCar: false, zone: 'Centro', family: '', group: 'Gruppo 4', notes: '' },
-          { id: 'v21', name: 'Michele Martini', gender: 'M', hasCar: true, zone: 'Nord', family: 'Fam. Martini', group: 'Gruppo 4', notes: '' },
-          { id: 'v22', name: 'Anna Martini', gender: 'F', hasCar: false, zone: 'Nord', family: 'Fam. Martini', group: 'Gruppo 4', notes: '' },
-          { id: 'v23', name: 'Claudio Leone', gender: 'M', hasCar: true, zone: 'Est', family: '', group: 'Gruppo 4', notes: '' },
-          { id: 'v24', name: 'Beatrice Longo', gender: 'F', hasCar: true, zone: 'Ovest', family: '', group: 'Gruppo 4', notes: '' },
-          { id: 'v25', name: 'Davide Serra', gender: 'M', hasCar: true, zone: 'Sud', family: '', group: 'Gruppo 4', notes: '' },
-          { id: 'v26', name: 'Chiara Pellegrini', gender: 'F', hasCar: false, zone: 'Ovest', family: '', group: 'Gruppo 4', notes: '' }
-        ];
-      }
-
-      /* Helpers */
       function escapeHtml(str) {
         return String(str == null ? '' : str)
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1191,6 +1415,55 @@
         }, 2800);
       }
 
+      function setHomeFeedback(msg) {
+        var banner = byId('home-feedback-banner');
+        var text = byId('home-feedback-text');
+        if (!banner || !text) return;
+        if (!msg) {
+          banner.classList.add('hidden');
+          text.textContent = '';
+        } else {
+          text.textContent = msg;
+          banner.classList.remove('hidden');
+        }
+      }
+
+      function getDemoVolunteers() {
+        return [
+          { id: 'demo_1',  name: 'Marco Rossi',         gender: 'M', hasCar: true,  zone: 'Centro', group: 'Rossi',   family: 'Famiglia Rossi',    notes: '', unavailablePeriods: [{ start: '2027-01-11', end: '2027-01-17' }] },
+          { id: 'demo_2',  name: 'Laura Rossi',         gender: 'F', hasCar: true,  zone: 'Centro', group: 'Rossi',   family: 'Famiglia Rossi',    notes: '', unavailablePeriods: [{ start: '2027-01-11', end: '2027-01-17' }] },
+          { id: 'demo_3',  name: 'Giuseppe Conti',      gender: 'M', hasCar: true,  zone: 'Nord',   group: 'Bianchi', family: 'Famiglia Conti',    notes: '', unavailablePeriods: [] },
+          { id: 'demo_4',  name: 'Elena Conti',         gender: 'F', hasCar: false, zone: 'Nord',   group: 'Bianchi', family: 'Famiglia Conti',    notes: '', unavailablePeriods: [] },
+          { id: 'demo_5',  name: 'Andrea Ferrari',      gender: 'M', hasCar: true,  zone: 'Sud',    group: 'Verdi',   family: 'Famiglia Ferrari',  notes: '', unavailablePeriods: [{ start: '2027-02-01', end: '2027-02-07' }] },
+          { id: 'demo_6',  name: 'Sara Ferrari',        gender: 'F', hasCar: true,  zone: 'Sud',    group: 'Verdi',   family: 'Famiglia Ferrari',  notes: '', unavailablePeriods: [] },
+          { id: 'demo_7',  name: 'Antonio Esposito',    gender: 'M', hasCar: false, zone: 'Est',    group: 'Blu',     family: 'Famiglia Esposito', notes: '', unavailablePeriods: [] },
+          { id: 'demo_8',  name: 'Chiara Esposito',     gender: 'F', hasCar: true,  zone: 'Est',    group: 'Blu',     family: 'Famiglia Esposito', notes: '', unavailablePeriods: [{ start: '2027-01-25', end: '2027-01-31' }] },
+          { id: 'demo_9',  name: 'Matteo Ricci',        gender: 'M', hasCar: true,  zone: 'Ovest',  group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_10', name: 'Francesca Marino',    gender: 'F', hasCar: true,  zone: 'Centro', group: 'Bianchi', family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_11', name: 'Lorenzo Greco',       gender: 'M', hasCar: false, zone: 'Nord',   group: 'Verdi',   family: '',                  notes: '', unavailablePeriods: [{ start: '2027-01-18', end: '2027-01-24' }] },
+          { id: 'demo_12', name: 'Giulia Bruno',        gender: 'F', hasCar: false, zone: 'Sud',    group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_13', name: 'Davide Gallo',        gender: 'M', hasCar: true,  zone: 'Est',    group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_14', name: 'Martina Costa',       gender: 'F', hasCar: true,  zone: 'Ovest',  group: 'Bianchi', family: '',                  notes: '', unavailablePeriods: [{ start: '2027-02-08', end: '2027-02-14' }] },
+          { id: 'demo_15', name: 'Stefano Fontana',     gender: 'M', hasCar: true,  zone: 'Centro', group: 'Verdi',   family: 'Famiglia Fontana',  notes: '', unavailablePeriods: [] },
+          { id: 'demo_16', name: 'Alessia Fontana',     gender: 'F', hasCar: false, zone: 'Centro', group: 'Verdi',   family: 'Famiglia Fontana',  notes: '', unavailablePeriods: [] },
+          { id: 'demo_17', name: 'Paolo Santoro',       gender: 'M', hasCar: false, zone: 'Nord',   group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_18', name: 'Valentina Moretti',   gender: 'F', hasCar: true,  zone: 'Sud',    group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_19', name: 'Luca Barbieri',       gender: 'M', hasCar: true,  zone: 'Est',    group: 'Bianchi', family: '',                  notes: '', unavailablePeriods: [{ start: '2027-02-15', end: '2027-02-21' }] },
+          { id: 'demo_20', name: 'Federica Lombardi',   gender: 'F', hasCar: false, zone: 'Ovest',  group: 'Verdi',   family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_21', name: 'Simone Rinaldi',      gender: 'M', hasCar: true,  zone: 'Centro', group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_22', name: 'Beatrice Colombo',    gender: 'F', hasCar: true,  zone: 'Nord',   group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_23', name: 'Roberto Mancini',     gender: 'M', hasCar: false, zone: 'Sud',    group: 'Bianchi', family: 'Famiglia Mancini',  notes: '', unavailablePeriods: [] },
+          { id: 'demo_24', name: 'Silvia Mancini',      gender: 'F', hasCar: true,  zone: 'Sud',    group: 'Bianchi', family: 'Famiglia Mancini',  notes: '', unavailablePeriods: [] },
+          { id: 'demo_25', name: 'Federico De Luca',    gender: 'M', hasCar: true,  zone: 'Est',    group: 'Verdi',   family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_26', name: 'Camilla Pellegrini',  gender: 'F', hasCar: false, zone: 'Ovest',  group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [{ start: '2027-01-04', end: '2027-01-10' }] },
+          { id: 'demo_27', name: 'Daniele Villa',       gender: 'M', hasCar: true,  zone: 'Centro', group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_28', name: 'Ilaria Serra',        gender: 'F', hasCar: true,  zone: 'Nord',   group: 'Bianchi', family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_29', name: 'Giacomo Longo',       gender: 'M', hasCar: false, zone: 'Sud',    group: 'Verdi',   family: '',                  notes: '', unavailablePeriods: [] },
+          { id: 'demo_30', name: 'Monica Caruso',       gender: 'F', hasCar: true,  zone: 'Est',    group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [{ start: '2027-02-22', end: '2027-02-28' }] }
+        ];
+      }
+
+      /* Date Utilities */
       function toISO(d) {
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
@@ -1277,38 +1550,11 @@
         return d.getFullYear() + '-' + Math.floor(d.getMonth() / 2);
       }
 
-      function cloneWeeks(weeks) {
-        if (!Array.isArray(weeks)) return [];
-        return weeks.map(function (w) {
-          return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: w.p1Id || null, p2Id: w.p2Id || null };
-        });
-      }
-
-      function saveCurrentCycleToMap() {
-        if (!state || !state.activeStartDate) return;
-        if (!state.savedCycles || typeof state.savedCycles !== 'object') state.savedCycles = {};
-        var key = getBimonthKeyFromISO(state.activeStartDate);
-        if (!key) return;
-        state.savedCycles[key] = {
-          startISO: state.activeStartDate,
-          endISO: state.activeEndDate,
-          weeks: cloneWeeks(state.activeWeeks)
-        };
-      }
-
       function getNextBimonthBounds(startISO) {
         var d = parseISO(startISO);
         if (isNaN(d.getTime())) return getRealWorldActiveBimonthBounds();
         var y = d.getFullYear(), idx = Math.floor(d.getMonth() / 2) + 1;
         if (idx > 5) { idx = 0; y += 1; }
-        return getBimonthBounds(y, idx);
-      }
-
-      function getPrevBimonthBounds(startISO) {
-        var d = parseISO(startISO);
-        if (isNaN(d.getTime())) return getRealWorldActiveBimonthBounds();
-        var y = d.getFullYear(), idx = Math.floor(d.getMonth() / 2) - 1;
-        if (idx < 0) { idx = 5; y -= 1; }
         return getBimonthBounds(y, idx);
       }
 
@@ -1324,9 +1570,16 @@
         return weeks;
       }
 
+      function cloneWeeks(weeks) {
+        if (!Array.isArray(weeks)) return [];
+        return weeks.map(function (w) {
+          return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: w.p1Id || null, p2Id: w.p2Id || null };
+        });
+      }
+
       /* Volunteer & Matching Logic */
       function getVolById(id) {
-        if (!id || !state) return null;
+        if (!id || !state || !Array.isArray(state.volunteers)) return null;
         for (var i = 0; i < state.volunteers.length; i++) {
           if (state.volunteers[i].id === id) return state.volunteers[i];
         }
@@ -1335,9 +1588,33 @@
 
       function isSameFamily(v1, v2) {
         if (!v1 || !v2) return false;
-        var f1 = (v1.family || '').trim().toLowerCase();
-        var f2 = (v2.family || '').trim().toLowerCase();
-        return f1 !== '' && f1 === f2;
+        var f1 = String(v1.family || '').trim().toLowerCase();
+        var f2 = String(v2.family || '').trim().toLowerCase();
+        return Boolean(f1 && f2 && f1 === f2);
+      }
+
+      function isVolunteerUnavailableForWeek(vol, week) {
+        if (!vol || !week || !Array.isArray(vol.unavailablePeriods) || vol.unavailablePeriods.length === 0) return false;
+        var ws = week.startISO, we = week.endISO;
+        if (!ws || !we) return false;
+        return vol.unavailablePeriods.some(function (p) {
+          if (!p || !p.start || !p.end) return false;
+          return p.start <= we && p.end >= ws;
+        });
+      }
+
+      function formatUnavailPeriodLabel(p) {
+        var sd = parseISO(p.start), ed = parseISO(p.end);
+        var sTxt = isNaN(sd.getTime()) ? p.start : (sd.getDate() + ' ' + MONTHS_SHORT[sd.getMonth()] + ' ' + sd.getFullYear());
+        var eTxt = isNaN(ed.getTime()) ? p.end : (ed.getDate() + ' ' + MONTHS_SHORT[ed.getMonth()] + ' ' + ed.getFullYear());
+        return sTxt + ' – ' + eTxt;
+      }
+
+      function formatGroupLabel(groupName) {
+        var g = String(groupName || '').trim();
+        if (!g) return '';
+        if (/^gruppo\b/i.test(g)) return g;
+        return 'Gruppo ' + g;
       }
 
       function isGenderCompatible(v1, v2) {
@@ -1358,6 +1635,13 @@
       function getPairViolations(weeks, idx, v1, v2, opts) {
         var res = [], o = opts || {};
         var pair = [v1, v2].filter(Boolean);
+        var week = Array.isArray(weeks) ? weeks[idx] : null;
+        if (week && pair.some(function (v) { return isVolunteerUnavailableForWeek(v, week); })) {
+          res.push('Indisponibile nel periodo');
+        }
+        if (v1 && v2 && isSameFamily(v1, v2) && !o.preferFamily) {
+          res.push('Stesso nucleo familiare');
+        }
         if (o.maxOncePerBimonth && pair.some(function (v) { return getOccInWeeks(v.id, weeks).length > 1; })) {
           res.push('Già assegnato nel bimestre');
         }
@@ -1378,6 +1662,13 @@
       function getCandidateViolations(weeks, idx, cand, otherVol, opts) {
         var res = [], o = opts || {};
         if (!cand) return res;
+        var week = Array.isArray(weeks) ? weeks[idx] : null;
+        if (week && isVolunteerUnavailableForWeek(cand, week)) {
+          res.push('Indisponibile nel periodo');
+        }
+        if (otherVol && isSameFamily(cand, otherVol)) {
+          res.push('Stesso nucleo familiare');
+        }
         var otherOcc = getOccInWeeks(cand.id, weeks).filter(function (wi) { return wi !== idx; });
         if (o.maxOncePerBimonth && otherOcc.length > 0) res.push('Già assegnato nel bimestre');
         if (o.sameGender && otherVol && !isGenderCompatible(otherVol, cand)) res.push('Genere diverso');
@@ -1387,10 +1678,10 @@
       }
 
       function generateRotation(weeksTemplate, volunteers, opts, priorWeeks) {
-        var weeks = weeksTemplate.map(function (w, i) {
+        var weeks = (weeksTemplate || []).map(function (w, i) {
           return { weekNum: i + 1, startISO: w.startISO, endISO: w.endISO, p1Id: null, p2Id: null };
         });
-        if (!volunteers || volunteers.length < 2) return weeks;
+        if (!Array.isArray(volunteers) || volunteers.length < 2) return weeks;
 
         var used = {}, total = {}, last = {};
         volunteers.forEach(function (v) { used[v.id] = 0; total[v.id] = 0; last[v.id] = -10; });
@@ -1403,6 +1694,7 @@
 
         for (var i = 0; i < weeks.length; i++) {
           var p1Pool = volunteers.filter(function (v) {
+            if (isVolunteerUnavailableForWeek(v, weeks[i])) return false;
             return opts.maxOncePerBimonth ? used[v.id] === 0 : true;
           }).sort(function (a, b) {
             var gA = (i - last[a.id]) >= 3 ? 0 : 1;
@@ -1417,6 +1709,7 @@
 
           var p2Pool = volunteers.filter(function (v) {
             if (v.id === p1.id) return false;
+            if (isVolunteerUnavailableForWeek(v, weeks[i])) return false;
             if (opts.maxOncePerBimonth && used[v.id] > 0) return false;
             return true;
           }).sort(function (a, b) {
@@ -1453,76 +1746,67 @@
         return weeks;
       }
 
-      /* State & Automatic First-Monday Synchronization */
+      /* State Management */
+      function syncGroupsFromVolunteers() {
+        var uniqueGroups = [];
+        var seen = {};
+        (state.volunteers || []).forEach(function (v) {
+          var g = String(v && v.group ? v.group : '').trim();
+          if (!g) return;
+          var key = g.toLowerCase();
+          if (!seen[key]) {
+            seen[key] = true;
+            uniqueGroups.push(g);
+          }
+        });
+        state.groups = uniqueGroups;
+      }
+
       function ensureLists() {
-        if (!Array.isArray(state.zones) || state.zones.length === 0) state.zones = DEFAULT_ZONES.slice();
-        if (!Array.isArray(state.groups) || state.groups.length === 0) state.groups = DEFAULT_GROUPS.slice();
+        if (!Array.isArray(state.zones)) state.zones = [];
         if (!Array.isArray(state.families)) state.families = [];
-        state.volunteers.forEach(function (v) {
+        (state.volunteers || []).forEach(function (v) {
           if (v.zone && state.zones.indexOf(v.zone) === -1) state.zones.push(v.zone);
-          if (v.group && state.groups.indexOf(v.group) === -1) state.groups.push(v.group);
           var fam = (v.family || '').trim();
           if (fam && state.families.indexOf(fam) === -1) state.families.push(fam);
         });
+        syncGroupsFromVolunteers();
+      }
+
+      function saveCurrentCycleToMap() {
+        if (!state || !state.activeStartDate) return;
+        if (!state.savedCycles || typeof state.savedCycles !== 'object') state.savedCycles = {};
+        var key = getBimonthKeyFromISO(state.activeStartDate);
+        if (!key) return;
+        state.savedCycles[key] = {
+          startISO: state.activeStartDate,
+          endISO: state.activeEndDate,
+          weeks: cloneWeeks(state.activeWeeks)
+        };
       }
 
       function createFreshState() {
         var cur = getRealWorldActiveBimonthBounds();
-        var prev = getPrevBimonthBounds(cur.startISO);
-        var vols = getInitialVolunteers();
         var opts = { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true };
-        var prevWeeks = generateRotation(buildWeeksBetween(prev.startISO, prev.endISO), vols, opts, []);
-        var activeWeeks = generateRotation(buildWeeksBetween(cur.startISO, cur.endISO), vols, opts, prevWeeks);
-        var families = [];
-        vols.forEach(function (v) {
-          var fam = (v.family || '').trim();
-          if (fam && families.indexOf(fam) === -1) families.push(fam);
-        });
         return {
-          volunteers: vols,
+          volunteers: DEFAULT_VOLUNTEERS.slice(),
           activeStartDate: cur.startISO,
           activeEndDate: cur.endISO,
-          activeWeeks: activeWeeks,
+          activeWeeks: buildWeeksBetween(cur.startISO, cur.endISO),
           savedCycles: {},
           pendingDraft: null,
           approvedNextCycle: null,
-          archivedCycles: [{ id: 'arch_prev_1', label: prev.label, startISO: prev.startISO, endISO: prev.endISO, weeks: prevWeeks }],
+          archivedCycles: [],
           substitutionsHistory: [],
           options: opts,
           zones: DEFAULT_ZONES.slice(),
           groups: DEFAULT_GROUPS.slice(),
-          families: families,
-          pdfNotesHtml: DEFAULT_PDF_NOTES_HTML
+          families: [],
+          pdfNotesHtml: DEFAULT_PDF_NOTES_HTML,
+          lastBackupAt: null,
+          changesSinceBackup: 0,
+          firstUseAt: new Date().toISOString()
         };
-      }
-
-      function autoSyncBimonthOnStartup() {
-        var realActive = getRealWorldActiveBimonthBounds();
-        if (!state.activeStartDate || state.activeStartDate >= realActive.startISO) return;
-
-        var alreadyArchived = state.archivedCycles.some(function (c) {
-          return c.startISO === state.activeStartDate && c.endISO === state.activeEndDate;
-        });
-        if (!alreadyArchived && Array.isArray(state.activeWeeks) && state.activeWeeks.length > 0) {
-          state.archivedCycles.push({
-            id: 'arch_' + Date.now(),
-            label: getBimonthLabelFromISO(state.activeStartDate),
-            startISO: state.activeStartDate,
-            endISO: state.activeEndDate,
-            weeks: state.activeWeeks
-          });
-        }
-
-        if (state.approvedNextCycle && state.approvedNextCycle.startISO === realActive.startISO) {
-          state.activeStartDate = state.approvedNextCycle.startISO;
-          state.activeEndDate = state.approvedNextCycle.endISO;
-          state.activeWeeks = state.approvedNextCycle.weeks;
-          state.approvedNextCycle = null;
-        } else {
-          state.activeStartDate = realActive.startISO;
-          state.activeEndDate = realActive.endISO;
-          state.activeWeeks = buildWeeksBetween(realActive.startISO, realActive.endISO);
-        }
       }
 
       function saveState() {
@@ -1542,21 +1826,124 @@
             return;
           }
           state = JSON.parse(raw);
-          if (!Array.isArray(state.volunteers) || state.volunteers.length === 0) state.volunteers = getInitialVolunteers();
+          if (!Array.isArray(state.volunteers)) state.volunteers = [];
           if (!state.options) state.options = { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true };
           if (!Array.isArray(state.activeWeeks)) state.activeWeeks = [];
           if (!state.savedCycles || typeof state.savedCycles !== 'object') state.savedCycles = {};
           if (!Array.isArray(state.archivedCycles)) state.archivedCycles = [];
           if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
           if (typeof state.pdfNotesHtml !== 'string') state.pdfNotesHtml = DEFAULT_PDF_NOTES_HTML;
+          if (typeof state.lastBackupAt === 'undefined') state.lastBackupAt = null;
+          if (typeof state.changesSinceBackup !== 'number') state.changesSinceBackup = 0;
+          if (!state.firstUseAt) state.firstUseAt = new Date().toISOString();
           ensureLists();
-          autoSyncBimonthOnStartup();
           saveCurrentCycleToMap();
           saveState();
         } catch (err) {
           console.error('Errore caricamento stato:', err);
           state = createFreshState();
         }
+      }
+
+      /* Backup Reminder */
+      function markBackupChange() {
+        if (!state) return;
+        state.changesSinceBackup = (Number(state.changesSinceBackup) || 0) + 1;
+        renderBackupReminder();
+      }
+
+      function getDaysSinceISO(iso) {
+        if (!iso) return 0;
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return 0;
+        return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+      }
+
+      function renderBackupReminder() {
+        var btn = byId('backup-reminder-btn');
+        var iconEl = byId('backup-reminder-icon');
+        var textEl = byId('backup-reminder-text');
+        if (!btn || !iconEl || !textEl || !state) return;
+
+        var iconOk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        var iconWarn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+
+        var refISO = state.lastBackupAt || state.firstUseAt;
+        var days = getDaysSinceISO(refISO);
+        var changes = Number(state.changesSinceBackup) || 0;
+
+        btn.classList.remove('is-ok', 'is-warn', 'is-expired');
+
+        if (days >= 45) {
+          btn.classList.add('is-expired');
+          iconEl.innerHTML = iconWarn;
+          textEl.textContent = 'Backup scaduto · ' + days + ' gg';
+        } else if (changes > 0 || (state.lastBackupAt && days >= 15)) {
+          btn.classList.add('is-warn');
+          iconEl.innerHTML = iconWarn;
+          textEl.textContent = changes > 0
+            ? ('Backup consigliato · ' + changes + (changes === 1 ? ' modifica' : ' modifiche'))
+            : ('Backup consigliato · ' + days + ' gg');
+        } else if (!state.lastBackupAt) {
+          btn.classList.add('is-warn');
+          iconEl.innerHTML = iconWarn;
+          textEl.textContent = 'Backup consigliato';
+        } else {
+          var bd = new Date(state.lastBackupAt);
+          var dateLbl = isNaN(bd.getTime()) ? '' : (bd.getDate() + ' ' + MONTHS_SHORT[bd.getMonth()]);
+          btn.classList.add('is-ok');
+          iconEl.innerHTML = iconOk;
+          textEl.textContent = dateLbl ? ('Backup ok · ' + dateLbl) : 'Backup ok';
+        }
+      }
+
+      function exportJsonBackup() {
+        state.lastBackupAt = new Date().toISOString();
+        state.changesSinceBackup = 0;
+        saveState();
+        renderBackupReminder();
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'programma_visite_backup_' + toISO(new Date()) + '.json';
+        a.click();
+        showToast('Backup JSON esportato.');
+      }
+
+      /* Modals Open/Close */
+      function openClearCycleModal() {
+        var modal = byId('clear-cycle-modal');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeClearCycleModal() {
+        var modal = byId('clear-cycle-modal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      function openDeleteAllVolsModal() {
+        var modal = byId('delete-all-volunteers-modal');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeDeleteAllVolsModal() {
+        var modal = byId('delete-all-volunteers-modal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      function openDemoVolsModal() {
+        var modal = byId('demo-vols-modal');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeDemoVolsModal() {
+        var modal = byId('demo-vols-modal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      function closeVolModal() {
+        var modal = byId('vol-modal');
+        if (modal) modal.classList.remove('open');
       }
 
       /* Navigation */
@@ -1578,13 +1965,7 @@
       }
 
       function hasApprovedNextCycle() {
-        return Boolean(
-          state &&
-          state.approvedNextCycle &&
-          typeof state.approvedNextCycle === 'object' &&
-          Array.isArray(state.approvedNextCycle.weeks) &&
-          state.approvedNextCycle.weeks.length > 0
-        );
+        return Boolean(state && state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks) && state.approvedNextCycle.weeks.length > 0);
       }
 
       function syncNextCycleButton() {
@@ -1603,16 +1984,16 @@
 
       /* Render Functions */
       function populateBimonthSelect() {
-        var sel = document.getElementById('bimonth-select');
+        var sel = byId('bimonth-select');
+        if (!sel) return;
         var realActive = getRealWorldActiveBimonthBounds();
         var html = '', matched = '';
         var y = realActive.year, idx = realActive.idx;
 
         for (var step = 0; step <= 4; step++) {
           var b = getBimonthBounds(y, idx);
-          var isCur = (step === 0);
           if (state.activeStartDate === b.startISO && state.activeEndDate === b.endISO) matched = b.key;
-          html += '<option value="' + b.key + '">' + escapeHtml(b.label) + (isCur ? ' (Corrente)' : '') + '</option>';
+          html += '<option value="' + b.key + '">' + escapeHtml(b.label) + (step === 0 ? ' (Corrente)' : '') + '</option>';
           idx++;
           if (idx > 5) { idx = 0; y++; }
         }
@@ -1701,12 +2082,13 @@
 
         var activeEmptyEl = byId('active-empty-state');
         var activeGridEl = byId('active-grid');
+        var backFromManualBtn = byId('btn-back-from-manual');
+        if (backFromManualBtn) {
+          backFromManualBtn.classList.toggle('hidden', !showEmptyActiveGrid);
+        }
         if (!hasAnyAssigned && !showEmptyActiveGrid) {
           if (activeEmptyEl) activeEmptyEl.classList.remove('hidden');
-          if (activeGridEl) {
-            activeGridEl.classList.add('hidden');
-            activeGridEl.innerHTML = '';
-          }
+          if (activeGridEl) { activeGridEl.classList.add('hidden'); activeGridEl.innerHTML = ''; }
         } else {
           if (activeEmptyEl) activeEmptyEl.classList.add('hidden');
           if (activeGridEl) {
@@ -1723,7 +2105,6 @@
         var bApp = byId('btn-view-approved');
 
         syncNextCycleButton();
-
         if (vAct) vAct.classList.add('hidden');
         if (vApp) vApp.classList.add('hidden');
         if (vDra) vDra.classList.add('hidden');
@@ -1751,10 +2132,7 @@
             if (appSub) appSub.textContent = 'Pianificazione approvata in attesa di attivazione';
             if (appActions) appActions.classList.add('hidden');
             if (appEmpty) appEmpty.classList.remove('hidden');
-            if (appGrid) {
-              appGrid.classList.add('hidden');
-              appGrid.innerHTML = '';
-            }
+            if (appGrid) { appGrid.classList.add('hidden'); appGrid.innerHTML = ''; }
           }
         } else if (activeView === 'draft' && state.pendingDraft) {
           if (vDra) vDra.classList.remove('hidden');
@@ -1775,14 +2153,18 @@
       function populateVolFormSelects(selectedZone, selectedGroup, selectedFamily) {
         var zSel = byId('vol-zone');
         if (zSel) {
-          zSel.innerHTML = state.zones.map(function (z) { return '<option value="' + escapeHtml(z) + '">' + escapeHtml(z) + '</option>'; }).join('');
-          zSel.value = selectedZone && state.zones.indexOf(selectedZone) !== -1 ? selectedZone : state.zones[0];
+          var zones = Array.isArray(state.zones) ? state.zones : [];
+          zSel.innerHTML = '<option value="">Nessuna zona</option>' +
+            zones.map(function (z) { return '<option value="' + escapeHtml(z) + '">' + escapeHtml(z) + '</option>'; }).join('');
+          zSel.value = selectedZone && zones.indexOf(selectedZone) !== -1 ? selectedZone : '';
         }
 
         var gSel = byId('vol-group');
         if (gSel) {
-          gSel.innerHTML = state.groups.map(function (g) { return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>'; }).join('');
-          gSel.value = selectedGroup && state.groups.indexOf(selectedGroup) !== -1 ? selectedGroup : state.groups[0];
+          var grps = Array.isArray(state.groups) ? state.groups : [];
+          gSel.innerHTML = '<option value="">Nessun gruppo</option>' +
+            grps.map(function (g) { return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>'; }).join('');
+          gSel.value = selectedGroup && grps.indexOf(selectedGroup) !== -1 ? selectedGroup : '';
         }
 
         var fSel = byId('vol-family');
@@ -1794,6 +2176,21 @@
         }
       }
 
+      function renderModalUnavailablePeriods() {
+        var list = byId('vol-unavail-list');
+        if (!list) return;
+        if (!modalUnavailablePeriods || modalUnavailablePeriods.length === 0) {
+          list.innerHTML = '';
+          return;
+        }
+        list.innerHTML = modalUnavailablePeriods.map(function (p, i) {
+          return '<span class="unavail-tag">' +
+            escapeHtml(formatUnavailPeriodLabel(p)) +
+            ' <button type="button" class="unavail-del btn-remove-unavail" data-idx="' + i + '" aria-label="Rimuovi periodo">&times;</button>' +
+          '</span>';
+        }).join('');
+      }
+
       function openVolModal(volunteer) {
         var nz = byId('new-zone-row'); if (nz) nz.classList.add('hidden');
         var ng = byId('new-group-row'); if (ng) ng.classList.add('hidden');
@@ -1801,6 +2198,8 @@
         var nzi = byId('vol-zone-new'); if (nzi) nzi.value = '';
         var ngi = byId('vol-group-new'); if (ngi) ngi.value = '';
         var nfi = byId('vol-family-new'); if (nfi) nfi.value = '';
+        var us = byId('vol-unavail-start'); if (us) us.value = '';
+        var ue = byId('vol-unavail-end'); if (ue) ue.value = '';
 
         var title = byId('vol-modal-title');
         var idInp = byId('vol-id');
@@ -1816,6 +2215,9 @@
           if (genSel) genSel.value = volunteer.gender || 'M';
           if (carChk) carChk.checked = Boolean(volunteer.hasCar);
           if (notesInp) notesInp.value = volunteer.notes || '';
+          modalUnavailablePeriods = Array.isArray(volunteer.unavailablePeriods)
+            ? volunteer.unavailablePeriods.map(function (p) { return { start: p.start, end: p.end }; })
+            : [];
           populateVolFormSelects(volunteer.zone, volunteer.group, volunteer.family || '');
         } else {
           if (title) title.textContent = 'Aggiungi volontario';
@@ -1824,34 +2226,13 @@
           if (genSel) genSel.value = 'M';
           if (carChk) carChk.checked = true;
           if (notesInp) notesInp.value = '';
+          modalUnavailablePeriods = [];
           populateVolFormSelects('', '', '');
         }
+        renderModalUnavailablePeriods();
         var modal = byId('vol-modal');
         if (modal) modal.classList.add('open');
         setTimeout(function () { if (nameInp) nameInp.focus(); }, 60);
-      }
-
-      function closeVolModal() {
-        var modal = byId('vol-modal');
-        if (modal) modal.classList.remove('open');
-      }
-
-      /* Clear Cycle Modal */
-      function openClearCycleModal() {
-        var desc = byId('clear-cycle-modal-desc');
-        if (desc) {
-          desc.textContent =
-            'Questa azione rimuoverà tutti i turni assegnati nel bimestre corrente (' +
-            getBimonthLabelFromISO(state.activeStartDate) +
-            "). Lo storico dei bimestri precedenti e l'eventuale ciclo successivo non verranno modificati.";
-        }
-        var modal = byId('clear-cycle-modal');
-        if (modal) modal.classList.add('open');
-      }
-
-      function closeClearCycleModal() {
-        var modal = byId('clear-cycle-modal');
-        if (modal) modal.classList.remove('open');
       }
 
       function renderVolontari() {
@@ -1877,14 +2258,14 @@
         var list = byId('staff-list');
         if (list) {
           if (filtered.length === 0) {
-            list.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8;">Nessun volontario trovato.</div>';
+            list.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8;">Nessun volontario inserito.</div>';
           } else {
             list.innerHTML = filtered.map(function (v) {
               var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
                 (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
                 (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
                 (v.family ? '<span class="badge badge-purple">' + escapeHtml(v.family) + '</span>' : '') +
-                (v.group ? '<span class="badge badge-green">' + escapeHtml(v.group) + '</span>' : '');
+                (v.group ? '<span class="badge badge-green">' + escapeHtml(formatGroupLabel(v.group)) + '</span>' : '');
               var noteHtml = v.notes ? '<div class="vol-note">' + escapeHtml(v.notes) + '</div>' : '';
               return '<div class="vol-card">' +
                 '<div><div class="vol-name">' + escapeHtml(v.name) + '</div><div class="badges-row">' + tags + '</div>' + noteHtml + '</div>' +
@@ -1898,25 +2279,29 @@
 
         var byGroupEl = byId('staff-by-group');
         if (byGroupEl) {
-          byGroupEl.innerHTML = state.groups.map(function (g) {
-            var mems = filtered.filter(function (v) { return v.group === g; });
-            var rows = mems.length === 0
-              ? '<div style="font-size:12.5px; color:#94a3b8; padding:6px 0;">Nessun volontario</div>'
-              : mems.map(function (v) {
-                  return '<div class="group-member-row">' +
-                    '<div><div style="font-size:13.5px; font-weight:600;">' + escapeHtml(v.name) + '</div>' +
-                    '<div class="badges-row" style="margin-top:3px;">' +
-                    (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
-                    (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
-                    (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
-                    '</div></div>' +
-                    '<button type="button" class="btn btn-secondary btn-sm btn-edit-vol" data-id="' + v.id + '">Modifica</button>' +
-                  '</div>';
-                }).join('');
-            return '<div class="group-card">' +
-              '<div class="group-card-head"><span class="badge badge-green">' + escapeHtml(g) + '</span><span style="font-size:12px; color:#64748b; font-weight:600;">' + mems.length + ' volontari</span></div>' +
-              rows + '</div>';
-          }).join('');
+          if (!state.groups || state.groups.length === 0) {
+            byGroupEl.innerHTML = '<div style="font-size:13px; color:#94a3b8;">Nessun gruppo creato. Verranno aggiunti automaticamente quando crei i volontari.</div>';
+          } else {
+            byGroupEl.innerHTML = state.groups.map(function (g) {
+              var mems = filtered.filter(function (v) { return v.group === g; });
+              var rows = mems.length === 0
+                ? '<div style="font-size:12.5px; color:#94a3b8; padding:6px 0;">Nessun volontario</div>'
+                : mems.map(function (v) {
+                    return '<div class="group-member-row">' +
+                      '<div><div style="font-size:13.5px; font-weight:600;">' + escapeHtml(v.name) + '</div>' +
+                      '<div class="badges-row" style="margin-top:3px;">' +
+                      (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+                      (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
+                      (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
+                      '</div></div>' +
+                      '<button type="button" class="btn btn-secondary btn-sm btn-edit-vol" data-id="' + v.id + '">Modifica</button>' +
+                    '</div>';
+                  }).join('');
+              return '<div class="group-card">' +
+                '<div class="group-card-head"><span class="badge badge-green">' + escapeHtml(formatGroupLabel(g)) + '</span><span style="font-size:12px; color:#64748b; font-weight:600;">' + mems.length + ' volontari</span></div>' +
+                rows + '</div>';
+            }).join('');
+          }
         }
       }
 
@@ -1972,9 +2357,21 @@
             subsContainer.innerHTML = '<div style="font-size:13px; color:#64748b; padding:8px 0;">Nessuna sostituzione registrata.</div>';
           } else {
             var subRows = subs.slice().reverse().map(function (s) {
-              return '<tr><td>' + formatISOtoIT(s.dateISO) + '</td><td>' + escapeHtml(s.weekLabel) + '</td><td>' + escapeHtml(s.removedName) + '</td><td><strong>' + escapeHtml(s.addedName) + '</strong></td></tr>';
+              var isApproved = s.cycleType === 'approved' || /^ciclo approvato/i.test(String(s.cycleLabel || ''));
+              var cycleText = s.cycleLabel || (isApproved ? 'Ciclo approvato' : 'Ciclo attivo');
+              var cycleBadgeClass = isApproved ? 'badge-green' : 'badge-blue';
+              var dateVal = s.date || s.dateISO || '';
+              var fromVal = s.fromName || s.removedName || '';
+              var toVal = s.toName || s.addedName || '';
+              return '<tr>' +
+                '<td>' + formatISOtoIT(dateVal) + '</td>' +
+                '<td><span class="badge ' + cycleBadgeClass + '">' + escapeHtml(cycleText) + '</span></td>' +
+                '<td>' + escapeHtml(s.weekLabel) + '</td>' +
+                '<td>' + escapeHtml(fromVal) + '</td>' +
+                '<td><strong>' + escapeHtml(toVal) + '</strong></td>' +
+              '</tr>';
             }).join('');
-            subsContainer.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Settimana</th><th>Uscente</th><th>Entrante</th></tr></thead><tbody>' + subRows + '</tbody></table></div>';
+            subsContainer.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Ciclo</th><th>Settimana</th><th>Uscente</th><th>Entrante</th></tr></thead><tbody>' + subRows + '</tbody></table></div>';
           }
         }
 
@@ -2036,6 +2433,7 @@
         }
       }
 
+      /* PDF Views */
       function populatePdfBimonthSelect() {
         var sel = byId('pdf-bimonth-select');
         if (!sel) return;
@@ -2067,42 +2465,21 @@
       function getPdfTargetWeeksAndBounds(key) {
         var activeKey = getBimonthKeyFromISO(state.activeStartDate);
         if (key && key === activeKey) {
-          return {
-            label: getBimonthLabelFromISO(state.activeStartDate),
-            startISO: state.activeStartDate,
-            endISO: state.activeEndDate,
-            weeks: state.activeWeeks || []
-          };
+          return { label: getBimonthLabelFromISO(state.activeStartDate), startISO: state.activeStartDate, endISO: state.activeEndDate, weeks: state.activeWeeks || [] };
         }
         var saved = key && state.savedCycles && state.savedCycles[key];
         if (saved && Array.isArray(saved.weeks) && saved.weeks.length > 0) {
-          return {
-            label: getBimonthLabelFromISO(saved.startISO || state.activeStartDate),
-            startISO: saved.startISO,
-            endISO: saved.endISO,
-            weeks: saved.weeks
-          };
+          return { label: getBimonthLabelFromISO(saved.startISO || state.activeStartDate), startISO: saved.startISO, endISO: saved.endISO, weeks: saved.weeks };
         }
         if (key && state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks) && state.approvedNextCycle.weeks.length > 0) {
-          var appKey = getBimonthKeyFromISO(state.approvedNextCycle.startISO);
-          if (appKey === key) {
-            return {
-              label: state.approvedNextCycle.label,
-              startISO: state.approvedNextCycle.startISO,
-              endISO: state.approvedNextCycle.endISO,
-              weeks: state.approvedNextCycle.weeks
-            };
+          if (getBimonthKeyFromISO(state.approvedNextCycle.startISO) === key) {
+            return { label: state.approvedNextCycle.label, startISO: state.approvedNextCycle.startISO, endISO: state.approvedNextCycle.endISO, weeks: state.approvedNextCycle.weeks };
           }
         }
         var parts = String(key || '').split('-');
         var y = Number(parts[0]), i = Number(parts[1]);
         var b = (!isNaN(y) && !isNaN(i)) ? getBimonthBounds(y, i) : getRealWorldActiveBimonthBounds();
-        return {
-          label: b.label,
-          startISO: b.startISO,
-          endISO: b.endISO,
-          weeks: buildWeeksBetween(b.startISO, b.endISO)
-        };
+        return { label: b.label, startISO: b.startISO, endISO: b.endISO, weeks: buildWeeksBetween(b.startISO, b.endISO) };
       }
 
       function renderPdfViews() {
@@ -2137,6 +2514,7 @@
 
       function renderAll() {
         syncNextCycleButton();
+        renderBackupReminder();
         renderTurni();
         renderVolontari();
         renderStatistiche();
@@ -2144,6 +2522,22 @@
       }
 
       /* Assign Modal */
+      function setAssignConflictBanner(msg, showForceBtn) {
+        var banner = byId('assign-conflict-banner');
+        var text = byId('assign-conflict-text');
+        var forceBtn = byId('btn-force-assign');
+        if (banner && text) {
+          if (!msg) {
+            banner.classList.add('hidden');
+            text.textContent = '';
+          } else {
+            text.textContent = msg;
+            banner.classList.remove('hidden');
+          }
+        }
+        if (forceBtn) forceBtn.classList.toggle('hidden', !showForceBtn);
+      }
+
       function openAssignModal(target, weekIdx, slotNum) {
         assignContext = { target: target, weekIdx: weekIdx, slotNum: slotNum, selectedCandidateId: null };
         var weeks = getTargetWeeks(target);
@@ -2153,6 +2547,7 @@
         var otherVol = getVolById(otherId);
         var confirmBtn = byId('btn-confirm-assign');
         if (confirmBtn) confirmBtn.disabled = true;
+        setAssignConflictBanner('', false);
 
         var titleEl = byId('assign-modal-title');
         var subEl = byId('assign-modal-subtitle');
@@ -2168,19 +2563,23 @@
 
         var listEl = byId('assign-candidates-list');
         if (listEl) {
-          listEl.innerHTML = cands.map(function (v) {
-            var reasons = getCandidateViolations(weeks, weekIdx, v, otherVol, state.options);
-            var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
-            var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
-              (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
-              (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
-              '<span class="badge ' + (shiftsInCycle === 0 ? 'badge-green' : 'badge-slate') + '">' + shiftsInCycle + (shiftsInCycle === 1 ? ' turno' : ' turni') + '</span>' +
-              reasons.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
-            return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + '" data-id="' + v.id + '">' +
-              '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(v.name) + '</div><div class="badges-row" style="margin-top:4px;">' + tags + '</div></div>' +
-              '<span class="candidate-status" style="font-size:12px; font-weight:700; color:#2563eb; white-space:nowrap;">Seleziona</span>' +
-            '</button>';
-          }).join('');
+          if (cands.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center; padding:18px; color:#64748b; font-size:13px;">Nessun volontario disponibile. Aggiungi volontari nella scheda Volontari.</div>';
+          } else {
+            listEl.innerHTML = cands.map(function (v) {
+              var reasons = getCandidateViolations(weeks, weekIdx, v, otherVol, state.options);
+              var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
+              var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+                (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
+                (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
+                '<span class="badge ' + (shiftsInCycle === 0 ? 'badge-green' : 'badge-slate') + '">' + shiftsInCycle + (shiftsInCycle === 1 ? ' turno' : ' turni') + '</span>' +
+                reasons.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
+              return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + '" data-id="' + v.id + '">' +
+                '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(v.name) + '</div><div class="badges-row" style="margin-top:4px;">' + tags + '</div></div>' +
+                '<span class="candidate-status" style="font-size:12px; font-weight:700; color:#2563eb; white-space:nowrap;">Seleziona</span>' +
+              '</button>';
+            }).join('');
+          }
         }
 
         var modal = byId('assign-modal');
@@ -2192,7 +2591,49 @@
         if (modal) modal.classList.remove('open');
         var confirmBtn = byId('btn-confirm-assign');
         if (confirmBtn) confirmBtn.disabled = true;
+        setAssignConflictBanner('', false);
         assignContext = null;
+      }
+
+      function commitAssignment() {
+        if (!assignContext || !assignContext.selectedCandidateId) return;
+        var target = assignContext.target || 'active';
+        var weeks = getTargetWeeks(target);
+        var w = weeks[assignContext.weekIdx];
+        if (!w) return;
+        var key = assignContext.slotNum === 1 ? 'p1Id' : 'p2Id';
+        var prevId = w[key], newId = assignContext.selectedCandidateId;
+        w[key] = newId;
+        if (prevId && prevId !== newId && (target === 'active' || target === 'approved')) {
+          var oldV = getVolById(prevId), newV = getVolById(newId);
+          var isApprovedTarget = target === 'approved';
+          var bimesterLabel = isApprovedTarget
+            ? ((state.approvedNextCycle && state.approvedNextCycle.label) || getBimonthLabelFromISO(w.startISO))
+            : getBimonthLabelFromISO(state.activeStartDate);
+          var todayISO = toISO(new Date());
+          var oldName = oldV ? oldV.name : 'Sconosciuto';
+          var newName = newV ? newV.name : 'Sconosciuto';
+          if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
+          state.substitutionsHistory.push({
+            id: 'sub_' + Date.now(),
+            date: todayISO,
+            dateISO: todayISO,
+            cycleType: target,
+            cycleLabel: (isApprovedTarget ? 'Ciclo approvato' : 'Ciclo attivo') + (bimesterLabel ? (' · ' + bimesterLabel) : ''),
+            weekLabel: 'Sett. ' + (assignContext.weekIdx + 1) + ' (' + formatShortDate(w.startISO) + '–' + formatShortDate(w.endISO) + ')',
+            fromName: oldName,
+            removedName: oldName,
+            toName: newName,
+            addedName: newName,
+            reason: 'Cambio manuale'
+          });
+        }
+        if (target === 'active') saveCurrentCycleToMap();
+        markBackupChange();
+        saveState();
+        closeAssignModal();
+        renderAll();
+        showToast('Turno aggiornato.');
       }
 
       /* Event Bindings */
@@ -2218,6 +2659,12 @@
 
         on('btn-view-active', 'click', function () { activeView = 'active'; renderTurni(); });
         on('btn-view-draft', 'click', function () {
+          if (state.volunteers.length < 2) {
+            setHomeFeedback('Aggiungi almeno 2 volontari nella scheda Volontari per creare una bozza automatica.');
+            showToast('Servono almeno 2 volontari.');
+            return;
+          }
+          setHomeFeedback('');
           if (!state.pendingDraft) {
             var nb = getNextBimonthBounds(state.activeStartDate);
             state.pendingDraft = {
@@ -2230,10 +2677,7 @@
           activeView = 'draft';
           renderTurni();
         });
-        on('btn-view-approved', 'click', function () {
-          activeView = 'approved';
-          renderTurni();
-        });
+        on('btn-view-approved', 'click', function () { activeView = 'approved'; renderTurni(); });
 
         on('bimonth-select', 'change', function (e) {
           var val = e.target.value;
@@ -2258,6 +2702,7 @@
             state.activeWeeks = buildWeeksBetween(b.startISO, b.endISO);
           }
           showEmptyActiveGrid = false;
+          setHomeFeedback('');
           activeView = 'active';
           if (pBim) pBim.classList.add('hidden');
           saveState();
@@ -2281,18 +2726,41 @@
         });
 
         on('btn-generate-active', 'click', function () {
-          state.activeWeeks = generateRotation(buildWeeksBetween(state.activeStartDate, state.activeEndDate), state.volunteers, state.options, []);
+          if (!Array.isArray(state.volunteers) || state.volunteers.length < 2) {
+            setHomeFeedback("Attenzione: impossibile generare automaticamente i turni. Aggiungi almeno 2 volontari nella scheda 'Volontari' o crea i 30 profili demo.");
+            showToast('Servono almeno 2 volontari per generare i turni.');
+            return;
+          }
+          var generated = generateRotation(buildWeeksBetween(state.activeStartDate, state.activeEndDate), state.volunteers, state.options, []);
+          var anyAssigned = generated.some(function (w) { return Boolean(w.p1Id || w.p2Id); });
+          if (!anyAssigned) {
+            setHomeFeedback('Nessun volontario idoneo trovato per le date selezionate. Controlla i periodi di indisponibilità nella scheda Volontari.');
+            showToast('Nessun turno assegnabile per queste date.');
+            return;
+          }
+          setHomeFeedback('');
+          state.activeWeeks = generated;
           showEmptyActiveGrid = false;
           saveCurrentCycleToMap();
-          saveState(); renderAll(); showToast('Turni del ciclo attivo compilati automaticamente.');
+          markBackupChange();
+          saveState();
+          renderAll();
+          showToast('Turni del ciclo attivo compilati automaticamente.');
         });
 
         on('btn-manual-assign-active', 'click', function () {
+          setHomeFeedback('');
           showEmptyActiveGrid = true;
           renderTurni();
         });
 
-        // Clear Cycle Confirmation Modal
+        on('btn-back-from-manual', 'click', function () {
+          showEmptyActiveGrid = false;
+          setHomeFeedback('');
+          renderTurni();
+        });
+
+        // Clear Cycle Modal
         on('btn-clear-active', 'click', openClearCycleModal);
         on('btn-close-clear-modal', 'click', closeClearCycleModal);
         on('btn-cancel-clear-active', 'click', closeClearCycleModal);
@@ -2305,6 +2773,7 @@
           });
           showEmptyActiveGrid = false;
           saveCurrentCycleToMap();
+          markBackupChange();
           saveState();
           closeClearCycleModal();
           renderAll();
@@ -2313,6 +2782,10 @@
 
         on('btn-regenerate-draft', 'click', function () {
           if (!state.pendingDraft) return;
+          if (state.volunteers.length < 2) {
+            showToast('Servono almeno 2 volontari.');
+            return;
+          }
           state.pendingDraft.weeks = generateRotation(buildWeeksBetween(state.pendingDraft.startISO, state.pendingDraft.endISO), state.volunteers, state.options, state.activeWeeks);
           saveState(); renderAll(); showToast('Bozza rigenerata.');
         });
@@ -2327,10 +2800,11 @@
             startISO: state.pendingDraft.startISO,
             endISO: state.pendingDraft.endISO,
             label: state.pendingDraft.label,
-            weeks: state.pendingDraft.weeks.map(function (w) { return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: w.p1Id, p2Id: w.p2Id }; })
+            weeks: cloneWeeks(state.pendingDraft.weeks)
           };
           state.pendingDraft = null;
           activeView = 'approved';
+          markBackupChange();
           saveState(); renderAll(); showToast('Bozza approvata in Visualizzazione ciclo successivo.');
         });
 
@@ -2363,7 +2837,28 @@
           });
         });
 
-        // Volunteer Modal Triggers
+        // Demo Volunteers Modal
+        on('btn-load-demo-vols', 'click', openDemoVolsModal);
+        on('btn-close-demo-vols-modal', 'click', closeDemoVolsModal);
+        on('btn-cancel-demo-vols', 'click', closeDemoVolsModal);
+        on('demo-vols-modal', 'click', function (e) {
+          if (e.target && e.target.id === 'demo-vols-modal') closeDemoVolsModal();
+        });
+        on('btn-confirm-demo-vols', 'click', function () {
+          state.volunteers = getDemoVolunteers();
+          state.zones = [];
+          state.groups = [];
+          state.families = [];
+          ensureLists();
+          setHomeFeedback('');
+          markBackupChange();
+          saveState();
+          closeDemoVolsModal();
+          renderAll();
+          showToast('30 profili demo creati.');
+        });
+
+        // Volunteer Modal
         on('btn-open-add-vol', 'click', function () { openVolModal(null); });
         on('btn-close-vol-modal', 'click', closeVolModal);
         on('btn-cancel-vol', 'click', closeVolModal);
@@ -2371,88 +2866,131 @@
           if (e.target && e.target.id === 'vol-modal') closeVolModal();
         });
 
+        // Delete All Volunteers Modal
+        on('btn-open-delete-all-vols', 'click', openDeleteAllVolsModal);
+        on('btn-close-delete-all-vols', 'click', closeDeleteAllVolsModal);
+        on('btn-cancel-delete-all-vols', 'click', closeDeleteAllVolsModal);
+        on('delete-all-volunteers-modal', 'click', function (e) {
+          if (e.target && e.target.id === 'delete-all-volunteers-modal') closeDeleteAllVolsModal();
+        });
+        on('btn-confirm-delete-all-vols', 'click', function () {
+          state.volunteers = [];
+          syncGroupsFromVolunteers();
+          markBackupChange();
+          saveState();
+          closeDeleteAllVolsModal();
+          renderAll();
+          showToast('Tutti i volontari sono stati eliminati.');
+        });
+
+        // Unavailable periods add
+        on('btn-add-unavail', 'click', function () {
+          var sInp = byId('vol-unavail-start');
+          var eInp = byId('vol-unavail-end');
+          var s = sInp ? sInp.value : '';
+          var e = eInp ? eInp.value : '';
+          if (!s || !e) { showToast('Inserisci sia la data Dal che Al.'); return; }
+          if (s > e) { showToast('La data di fine deve essere successiva a quella di inizio.'); return; }
+          modalUnavailablePeriods.push({ start: s, end: e });
+          if (sInp) sInp.value = '';
+          if (eInp) eInp.value = '';
+          renderModalUnavailablePeriods();
+        });
+
+        // Inline toggles with single-step save
         on('btn-toggle-new-zone', 'click', function () {
-          var row = byId('new-zone-row');
-          if (!row) return;
+          var row = byId('new-zone-row'); if (!row) return;
           row.classList.toggle('hidden');
           if (!row.classList.contains('hidden')) { var inp = byId('vol-zone-new'); if (inp) inp.focus(); }
         });
+        on('btn-cancel-new-zone', 'click', function () {
+          var row = byId('new-zone-row'), inp = byId('vol-zone-new');
+          if (inp) inp.value = ''; if (row) row.classList.add('hidden');
+        });
         on('btn-toggle-new-group', 'click', function () {
-          var row = byId('new-group-row');
-          if (!row) return;
+          var row = byId('new-group-row'); if (!row) return;
           row.classList.toggle('hidden');
           if (!row.classList.contains('hidden')) { var inp = byId('vol-group-new'); if (inp) inp.focus(); }
         });
+        on('btn-cancel-new-group', 'click', function () {
+          var row = byId('new-group-row'), inp = byId('vol-group-new');
+          if (inp) inp.value = ''; if (row) row.classList.add('hidden');
+        });
         on('btn-toggle-new-family', 'click', function () {
-          var row = byId('new-family-row');
-          if (!row) return;
+          var row = byId('new-family-row'); if (!row) return;
           row.classList.toggle('hidden');
           if (!row.classList.contains('hidden')) { var inp = byId('vol-family-new'); if (inp) inp.focus(); }
         });
-
-        on('btn-add-zone', 'click', function () {
-          var inp = byId('vol-zone-new');
-          if (!inp) return;
-          var val = inp.value.trim();
-          if (!val) return;
-          if (state.zones.indexOf(val) === -1) state.zones.push(val);
-          inp.value = '';
-          var row = byId('new-zone-row'); if (row) row.classList.add('hidden');
-          saveState();
-          populateVolFormSelects(val, byId('vol-group').value, byId('vol-family').value);
-          showToast('Zona "' + val + '" aggiunta.');
-        });
-
-        on('btn-add-group', 'click', function () {
-          var inp = byId('vol-group-new');
-          if (!inp) return;
-          var val = inp.value.trim();
-          if (!val) return;
-          if (state.groups.indexOf(val) === -1) state.groups.push(val);
-          inp.value = '';
-          var row = byId('new-group-row'); if (row) row.classList.add('hidden');
-          saveState();
-          populateVolFormSelects(byId('vol-zone').value, val, byId('vol-family').value);
-          showToast('Gruppo "' + val + '" aggiunto.');
-        });
-
-        on('btn-add-family', 'click', function () {
-          var inp = byId('vol-family-new');
-          if (!inp) return;
-          var val = inp.value.trim();
-          if (!val) return;
-          if (!Array.isArray(state.families)) state.families = [];
-          if (state.families.indexOf(val) === -1) state.families.push(val);
-          inp.value = '';
-          var row = byId('new-family-row'); if (row) row.classList.add('hidden');
-          saveState();
-          populateVolFormSelects(byId('vol-zone').value, byId('vol-group').value, val);
-          showToast('Nucleo "' + val + '" aggiunto.');
+        on('btn-cancel-new-family', 'click', function () {
+          var row = byId('new-family-row'), inp = byId('vol-family-new');
+          if (inp) inp.value = ''; if (row) row.classList.add('hidden');
         });
 
         on('volunteer-form', 'submit', function (e) {
           e.preventDefault();
           var id = byId('vol-id').value;
+
+          var zoneVal = byId('vol-zone').value;
+          var nzRow = byId('new-zone-row'), nzInp = byId('vol-zone-new');
+          if (nzRow && !nzRow.classList.contains('hidden') && nzInp) {
+            var typedZone = nzInp.value.trim();
+            if (typedZone) {
+              var existingZone = state.zones.filter(function (z) { return z.toLowerCase() === typedZone.toLowerCase(); })[0];
+              if (existingZone) zoneVal = existingZone;
+              else { state.zones.push(typedZone); zoneVal = typedZone; }
+            }
+            nzInp.value = ''; nzRow.classList.add('hidden');
+          }
+
+          var groupVal = byId('vol-group').value;
+          var ngRow = byId('new-group-row'), ngInp = byId('vol-group-new');
+          if (ngRow && !ngRow.classList.contains('hidden') && ngInp) {
+            var typedGroup = ngInp.value.trim();
+            if (typedGroup) {
+              var existingGroup = state.groups.filter(function (g) { return g.toLowerCase() === typedGroup.toLowerCase(); })[0];
+              if (existingGroup) groupVal = existingGroup;
+              else { state.groups.push(typedGroup); groupVal = typedGroup; }
+            }
+            ngInp.value = ''; ngRow.classList.add('hidden');
+          }
+
+          var familyVal = byId('vol-family').value.trim();
+          var nfRow = byId('new-family-row'), nfInp = byId('vol-family-new');
+          if (nfRow && !nfRow.classList.contains('hidden') && nfInp) {
+            var typedFamily = nfInp.value.trim();
+            if (typedFamily) {
+              if (!Array.isArray(state.families)) state.families = [];
+              var existingFamily = state.families.filter(function (f) { return f.toLowerCase() === typedFamily.toLowerCase(); })[0];
+              if (existingFamily) familyVal = existingFamily;
+              else { state.families.push(typedFamily); familyVal = typedFamily; }
+            }
+            nfInp.value = ''; nfRow.classList.add('hidden');
+          }
+
           var obj = {
             id: id || ('v_' + Date.now()),
             name: byId('vol-name').value.trim(),
             gender: byId('vol-gender').value,
             hasCar: byId('vol-car').checked,
-            zone: byId('vol-zone').value,
-            family: byId('vol-family').value.trim(),
-            group: byId('vol-group').value,
-            notes: byId('vol-notes').value.trim()
+            zone: zoneVal,
+            family: familyVal,
+            group: groupVal,
+            notes: byId('vol-notes').value.trim(),
+            unavailablePeriods: modalUnavailablePeriods.map(function (p) { return { start: p.start, end: p.end }; })
           };
           if (!obj.name) return;
           if (id) state.volunteers = state.volunteers.map(function (v) { return v.id === id ? obj : v; });
           else state.volunteers.push(obj);
+          syncGroupsFromVolunteers();
+          setHomeFeedback('');
+          markBackupChange();
           saveState();
           closeVolModal();
           renderAll();
           showToast(id ? 'Volontario aggiornato.' : 'Volontario aggiunto.');
         });
 
-        // Archive Toggle Visualizza / Chiudi
+        // Archive
         on('btn-view-archive', 'click', function () {
           var sel = byId('archive-select');
           if (!sel || !sel.value) return;
@@ -2492,11 +3030,19 @@
           if (delBtn) {
             var vid = delBtn.getAttribute('data-id');
             state.volunteers = state.volunteers.filter(function (v) { return v.id !== vid; });
+            syncGroupsFromVolunteers();
             [state.activeWeeks, state.pendingDraft && state.pendingDraft.weeks, state.approvedNextCycle && state.approvedNextCycle.weeks].forEach(function (arr) {
               if (!arr) return;
               arr.forEach(function (w) { if (w.p1Id === vid) w.p1Id = null; if (w.p2Id === vid) w.p2Id = null; });
             });
+            markBackupChange();
             saveState(); renderAll(); showToast('Volontario eliminato.');
+            return;
+          }
+          var remUnavail = e.target.closest('.btn-remove-unavail');
+          if (remUnavail) {
+            var rIdx = Number(remUnavail.getAttribute('data-idx'));
+            if (!isNaN(rIdx)) { modalUnavailablePeriods.splice(rIdx, 1); renderModalUnavailablePeriods(); }
             return;
           }
           var pick = e.target.closest('.btn-pick-candidate');
@@ -2507,45 +3053,36 @@
               var isSel = el.getAttribute('data-id') === pickedId;
               el.classList.toggle('selected', isSel);
               var st = el.querySelector('.candidate-status');
-              if (st) {
-                st.innerHTML = isSel ? '<span class="badge badge-blue">✓ Selezionato</span>' : 'Seleziona';
-              }
+              if (st) st.innerHTML = isSel ? '<span class="badge badge-blue">✓ Selezionato</span>' : 'Seleziona';
             });
+
+            var weeks = getTargetWeeks(assignContext.target);
+            var w = weeks[assignContext.weekIdx];
+            var otherId = assignContext.slotNum === 1 ? w.p2Id : w.p1Id;
+            var otherVol = getVolById(otherId);
+            var candVol = getVolById(pickedId);
+            var reasons = getCandidateViolations(weeks, assignContext.weekIdx, candVol, otherVol, state.options);
             var confirmBtn = byId('btn-confirm-assign');
-            if (confirmBtn) confirmBtn.disabled = false;
+
+            if (reasons.length > 0) {
+              setAssignConflictBanner('Attenzione: ' + (candVol ? candVol.name : 'Il volontario') + ' presenta conflitti (' + reasons.join(', ') + '). Puoi scegliere un altro volontario oppure usare "Assegna comunque".', true);
+              if (confirmBtn) confirmBtn.disabled = true;
+            } else {
+              setAssignConflictBanner('', false);
+              if (confirmBtn) confirmBtn.disabled = false;
+            }
           }
         });
 
-        on('btn-confirm-assign', 'click', function () {
-          if (!assignContext || !assignContext.selectedCandidateId) return;
-          var weeks = getTargetWeeks(assignContext.target);
-          var w = weeks[assignContext.weekIdx];
-          if (!w) return;
-          var key = assignContext.slotNum === 1 ? 'p1Id' : 'p2Id';
-          var prevId = w[key];
-          var newId = assignContext.selectedCandidateId;
-          w[key] = newId;
-
-          if (prevId && prevId !== newId && assignContext.target === 'active') {
-            var oldV = getVolById(prevId), newV = getVolById(newId);
-            state.substitutionsHistory.push({
-              id: 'sub_' + Date.now(),
-              dateISO: toISO(new Date()),
-              weekLabel: 'Sett. ' + (assignContext.weekIdx + 1) + ' (' + formatShortDate(w.startISO) + '–' + formatShortDate(w.endISO) + ')',
-              removedName: oldV ? oldV.name : 'Sconosciuto',
-              addedName: newV ? newV.name : 'Sconosciuto',
-              reason: 'Cambio manuale'
-            });
-          }
-          if (assignContext.target === 'active') saveCurrentCycleToMap();
-          saveState(); closeAssignModal(); renderAll(); showToast('Turno aggiornato.');
+        on('btn-confirm-assign', 'click', commitAssignment);
+        on('btn-force-assign', 'click', commitAssignment);
+        on('btn-back-to-home-assign', 'click', function () {
+          closeAssignModal();
+          switchTab('turni');
         });
-
         on('btn-close-assign-modal', 'click', closeAssignModal);
         on('btn-cancel-assign', 'click', closeAssignModal);
-        on('assign-modal', 'click', function (e) {
-          if (e.target && e.target.id === 'assign-modal') closeAssignModal();
-        });
+        on('assign-modal', 'click', function (e) { if (e.target && e.target.id === 'assign-modal') closeAssignModal(); });
         on('btn-unassign-slot', 'click', function () {
           if (!assignContext) return;
           var w = getTargetWeeks(assignContext.target)[assignContext.weekIdx];
@@ -2569,14 +3106,8 @@
         });
 
         // Backup JSON
-        on('btn-export-json', 'click', function () {
-          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'programma_visite_backup_' + toISO(new Date()) + '.json';
-          a.click();
-          showToast('Backup JSON esportato.');
-        });
+        on('backup-reminder-btn', 'click', exportJsonBackup);
+        on('btn-export-json', 'click', exportJsonBackup);
         on('input-import-json', 'change', function (e) {
           var file = e.target.files && e.target.files[0];
           if (!file) return;
@@ -2586,7 +3117,10 @@
               var imported = JSON.parse(String(reader.result));
               if (imported && Array.isArray(imported.volunteers)) {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
-                loadState(); renderAll(); showToast('Backup JSON importato correttamente.');
+                loadState();
+                initNotesHistory();
+                renderAll();
+                showToast('Backup JSON importato correttamente.');
               } else { showToast('File JSON non valido.'); }
             } catch (err) { showToast('Errore nella lettura del backup JSON.'); }
           };
@@ -2595,34 +3129,115 @@
 
         // Rich Text Editor & PDF
         var editor = byId('pdf-notes-editor');
-        function syncEditor() {
+        var btnUndo = byId('ed-undo');
+        var btnRedo = byId('ed-redo');
+
+        function updateUndoRedoButtons() {
+          if (btnUndo) btnUndo.disabled = pdfNotesUndoStack.length === 0;
+          if (btnRedo) btnRedo.disabled = pdfNotesRedoStack.length === 0;
+        }
+
+        function initNotesHistory() {
+          pdfNotesUndoStack = [];
+          pdfNotesRedoStack = [];
+          pdfNotesLastSnapshot = String((state && state.pdfNotesHtml) || '');
+          updateUndoRedoButtons();
+        }
+
+        function pushNotesSnapshot(html) {
+          var next = String(html || '');
+          if (next === pdfNotesLastSnapshot) return;
+          pdfNotesUndoStack.push(pdfNotesLastSnapshot);
+          if (pdfNotesUndoStack.length > 50) pdfNotesUndoStack.shift();
+          pdfNotesRedoStack = [];
+          pdfNotesLastSnapshot = next;
+          updateUndoRedoButtons();
+        }
+
+        function syncEditor(skipHistory) {
           if (!editor) return;
-          state.pdfNotesHtml = editor.innerHTML;
+          var currentHtml = editor.innerHTML;
+          if (!skipHistory) pushNotesSnapshot(currentHtml);
+          state.pdfNotesHtml = currentHtml;
           saveState();
           renderPdfViews();
         }
-        if (editor) editor.addEventListener('input', syncEditor);
+
+        initNotesHistory();
+
+        if (btnUndo) {
+          btnUndo.addEventListener('click', function () {
+            if (!editor || pdfNotesUndoStack.length === 0) return;
+            var prevHtml = pdfNotesUndoStack.pop();
+            pdfNotesRedoStack.push(editor.innerHTML);
+            pdfNotesLastSnapshot = prevHtml;
+            editor.innerHTML = prevHtml;
+            state.pdfNotesHtml = prevHtml;
+            saveState();
+            renderPdfViews();
+            updateUndoRedoButtons();
+            editor.focus();
+          });
+        }
+
+        if (btnRedo) {
+          btnRedo.addEventListener('click', function () {
+            if (!editor || pdfNotesRedoStack.length === 0) return;
+            var nextHtml = pdfNotesRedoStack.pop();
+            pdfNotesUndoStack.push(editor.innerHTML);
+            pdfNotesLastSnapshot = nextHtml;
+            editor.innerHTML = nextHtml;
+            state.pdfNotesHtml = nextHtml;
+            saveState();
+            renderPdfViews();
+            updateUndoRedoButtons();
+            editor.focus();
+          });
+        }
+
+        if (editor) {
+          editor.addEventListener('input', function () { syncEditor(false); });
+          editor.addEventListener('paste', function () {
+            setTimeout(function () { syncEditor(false); }, 0);
+          });
+        }
         document.querySelectorAll('.ed-btn[data-cmd]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             if (editor) editor.focus();
             document.execCommand(btn.getAttribute('data-cmd'), false, null);
-            syncEditor();
+            syncEditor(false);
           });
         });
         on('ed-font', 'change', function (e) {
           if (editor) editor.focus();
           document.execCommand('fontName', false, e.target.value);
-          syncEditor();
+          syncEditor(false);
+        });
+        on('ed-font-size', 'change', function (e) {
+          if (!editor) return;
+          var sizePt = e.target.value;
+          editor.focus();
+          var sel = window.getSelection();
+          if (sel && sel.rangeCount > 0 && !sel.isCollapsed && editor.contains(sel.anchorNode)) {
+            document.execCommand('fontSize', false, '7');
+            editor.querySelectorAll('font[size="7"]').forEach(function (fontEl) {
+              var span = document.createElement('span');
+              span.style.fontSize = sizePt;
+              span.innerHTML = fontEl.innerHTML;
+              fontEl.parentNode.replaceChild(span, fontEl);
+            });
+          } else {
+            editor.style.fontSize = sizePt;
+            var pNotes = byId('preview-notes'), prNotes = byId('print-notes');
+            if (pNotes) pNotes.style.fontSize = sizePt;
+            if (prNotes) prNotes.style.fontSize = sizePt;
+          }
+          syncEditor(false);
         });
         on('ed-color', 'input', function (e) {
           if (editor) editor.focus();
           document.execCommand('foreColor', false, e.target.value);
-          syncEditor();
-        });
-        on('btn-restore-notes', 'click', function () {
-          state.pdfNotesHtml = DEFAULT_PDF_NOTES_HTML;
-          if (editor) editor.innerHTML = DEFAULT_PDF_NOTES_HTML;
-          saveState(); renderPdfViews(); showToast('Nota predefinita ripristinata.');
+          syncEditor(false);
         });
         on('pdf-bimonth-select', 'change', function (e) {
           selectedPdfBimonthKey = e.target.value;
@@ -2631,6 +3246,16 @@
         on('btn-print-pdf', 'click', function () {
           renderPdfViews();
           window.print();
+        });
+
+        // Escape key closes open modals cleanly
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape') return;
+          closeAssignModal();
+          closeVolModal();
+          closeClearCycleModal();
+          closeDeleteAllVolsModal();
+          closeDemoVolsModal();
         });
       }
 
