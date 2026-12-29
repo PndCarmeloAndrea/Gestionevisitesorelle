@@ -966,7 +966,7 @@
               <p id="volunteers-count-label" class="card-subtitle">0 di 0 volontari</p>
             </div>
             <div class="btn-row">
-              <button id="btn-load-demo-vols" type="button" class="btn btn-secondary btn-sm">Crea 30 profili test</button>
+              <button id="btn-open-demo-modal" type="button" class="btn btn-secondary btn-sm">Crea 30 profili test</button>
               <button id="btn-open-delete-all-vols" type="button" class="btn btn-danger-outline btn-sm">Elimina tutti</button>
               <button id="btn-open-add-vol" type="button" class="btn btn-primary btn-sm">+ Aggiungi volontario</button>
             </div>
@@ -1222,7 +1222,7 @@
             <input id="vol-name" type="text" class="input" placeholder="Es. Mario Rossi" required />
           </div>
           <div>
-            <label for="vol-gender" class="field-label">Sesso</label>
+            <label for="vol-gender" class="field-label">Genere</label>
             <select id="vol-gender" class="select">
               <option value="M">Uomo</option>
               <option value="F">Donna</option>
@@ -1263,7 +1263,7 @@
           </div>
           <div style="display:flex; flex-direction:column; gap:8px; align-self:flex-start; margin-top:22px;">
             <label class="check-label"><input id="vol-car" type="checkbox" checked /><span>Disponibilità auto</span></label>
-            <label class="check-label"><input id="vol-suspended" type="checkbox" /><span>Sospeso / Non attivo — escluso dai sorteggi ma conserva lo storico</span></label>
+            <label class="check-label"><input id="vol-suspended" type="checkbox" /><span>Sospeso / Non attivo</span></label>
           </div>
         </div>
 
@@ -1319,6 +1319,10 @@
           <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
         <span id="assign-conflict-text"></span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input id="candidate-search" type="search" class="input" style="height:40px; flex:1 1 auto;" placeholder="Cerca nome, zona, gruppo o stato (auto, sospeso, bloccato)..." aria-label="Cerca tra i nominativi proposti" />
+        <button id="btn-clear-candidate-search" type="button" class="btn btn-secondary btn-sm hidden" style="height:40px; padding:0 12px;" title="Svuota ricerca" aria-label="Svuota ricerca">&times;</button>
       </div>
       <div id="assign-candidates-list" class="candidate-list"></div>
       <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
@@ -1400,25 +1404,25 @@
     </div>
   </div>
 
-  <!-- Create Demo Volunteers Confirmation Modal -->
-  <div id="demo-vols-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="demo-vols-modal-title">
+  <!-- Demo Profiles Confirmation Modal -->
+  <div id="demo-profiles-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="demo-profiles-title">
     <div class="modal-box" style="max-width:460px;">
       <div class="modal-head" style="align-items:center;">
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="info-icon-circle" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="8.5" cy="7" r="4"></circle>
-              <line x1="20" y1="8" x2="20" y2="14"></line>
-              <line x1="23" y1="11" x2="17" y2="11"></line>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="19" y1="8" x2="19" y2="14"></line>
+              <line x1="22" y1="11" x2="16" y2="11"></line>
             </svg>
           </div>
-          <h3 id="demo-vols-modal-title" class="card-title">Creare 30 profili test?</h3>
+          <h3 id="demo-profiles-title" class="card-title">Creare 30 profili test?</h3>
         </div>
-        <button id="btn-close-demo-vols-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+        <button id="btn-close-demo-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
       </div>
       <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;">
-        Verranno aggiunti 30 volontari di test per provare il programma. Vuoi continuare?
+        Verranno aggiunti 30 volontari demo con zone, gruppi di servizio, nuclei familiari e disponibilità auto casuali per testare rapidamente la generazione automatica dei turni.
       </p>
       <div class="amber-alert-box">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
@@ -1426,11 +1430,11 @@
           <line x1="12" y1="16" x2="12" y2="12"></line>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
-        <span>Consiglio: se hai già inserito dati reali, effettua prima un backup cifrato.</span>
+        <span>I profili esistenti non verranno cancellati. Potrai rimuovere tutti i volontari in qualsiasi momento con <strong>Elimina tutti</strong>.</span>
       </div>
       <div class="modal-footer">
-        <button id="btn-cancel-demo-vols" type="button" class="btn btn-secondary">Annulla</button>
-        <button id="btn-confirm-demo-vols" type="button" class="btn btn-primary">Conferma e crea</button>
+        <button id="btn-cancel-demo-profiles" type="button" class="btn btn-secondary">Annulla</button>
+        <button id="btn-confirm-demo-profiles" type="button" class="btn btn-primary">Crea 30 profili test</button>
       </div>
     </div>
   </div>
@@ -1553,10 +1557,6 @@
         { idx: 5, m1: 10, m2: 11, label: 'Novembre – Dicembre' }
       ];
 
-      /* Default completamente vuoto per il primo utilizzo */
-      var DEFAULT_VOLUNTEERS = [];
-      var DEFAULT_ZONES = [];
-      var DEFAULT_GROUPS = [];
       var DEFAULT_PDF_NOTES_HTML = '';
 
       var PDF_THEME_PRESETS = {
@@ -1595,6 +1595,20 @@
           .replace(/"/g, '&quot;');
       }
 
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-section').forEach(function (sec) {
+          sec.classList.toggle('active', sec.id === 'tab-' + tabId);
+        });
+        document.querySelectorAll('.bottom-nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+        });
+        if (tabId === 'pdf') renderPdfViews();
+        if (tabId === 'statistiche') renderStatistiche();
+        if (tabId === 'volontari') renderVolontari();
+        if (tabId === 'turni') renderTurni();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       function showToast(msg) {
         var box = byId('toast-box');
         if (!box) return;
@@ -1620,6 +1634,23 @@
           text.textContent = msg;
           banner.classList.remove('hidden');
         }
+      }
+
+      function setAssignConflictBanner(msg, showForce, isHardBlock) {
+        var banner = byId('assign-conflict-banner');
+        var text = byId('assign-conflict-text');
+        var forceBtn = byId('btn-force-assign');
+        if (banner && text) {
+          if (!msg) {
+            banner.classList.add('hidden');
+            text.textContent = '';
+            banner.className = 'amber-alert-box hidden';
+          } else {
+            text.textContent = msg;
+            banner.className = isHardBlock ? 'warn-alert-box' : 'amber-alert-box';
+          }
+        }
+        if (forceBtn) forceBtn.classList.toggle('hidden', !showForce);
       }
 
       /* PDF Theme Helpers */
@@ -1784,42 +1815,6 @@
         renderBackupReminder();
         triggerJsonDownload(payloadObj, filename);
         showToast(toastMsg);
-      }
-
-      /* Demo Volunteers (solo su richiesta esplicita) */
-      function getDemoVolunteers() {
-        return [
-          { id: 'demo_1',  name: 'Marco Rossi',         gender: 'M', hasCar: true,  zone: 'Centro', group: 'Rossi',   family: 'Famiglia Rossi',    notes: '', unavailablePeriods: [{ start: '2027-01-11', end: '2027-01-17' }] },
-          { id: 'demo_2',  name: 'Laura Rossi',         gender: 'F', hasCar: true,  zone: 'Centro', group: 'Rossi',   family: 'Famiglia Rossi',    notes: '', unavailablePeriods: [{ start: '2027-01-11', end: '2027-01-17' }] },
-          { id: 'demo_3',  name: 'Giuseppe Conti',      gender: 'M', hasCar: true,  zone: 'Nord',   group: 'Bianchi', family: 'Famiglia Conti',    notes: '', unavailablePeriods: [] },
-          { id: 'demo_4',  name: 'Elena Conti',         gender: 'F', hasCar: false, zone: 'Nord',   group: 'Bianchi', family: 'Famiglia Conti',    notes: '', unavailablePeriods: [] },
-          { id: 'demo_5',  name: 'Andrea Ferrari',      gender: 'M', hasCar: true,  zone: 'Sud',    group: 'Verdi',   family: 'Famiglia Ferrari',  notes: '', unavailablePeriods: [{ start: '2027-02-01', end: '2027-02-07' }] },
-          { id: 'demo_6',  name: 'Sara Ferrari',        gender: 'F', hasCar: true,  zone: 'Sud',    group: 'Verdi',   family: 'Famiglia Ferrari',  notes: '', unavailablePeriods: [] },
-          { id: 'demo_7',  name: 'Antonio Esposito',    gender: 'M', hasCar: false, zone: 'Est',    group: 'Blu',     family: 'Famiglia Esposito', notes: '', unavailablePeriods: [] },
-          { id: 'demo_8',  name: 'Chiara Esposito',     gender: 'F', hasCar: true,  zone: 'Est',    group: 'Blu',     family: 'Famiglia Esposito', notes: '', unavailablePeriods: [{ start: '2027-01-25', end: '2027-01-31' }] },
-          { id: 'demo_9',  name: 'Matteo Ricci',        gender: 'M', hasCar: true,  zone: 'Ovest',  group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_10', name: 'Francesca Marino',    gender: 'F', hasCar: true,  zone: 'Centro', group: 'Bianchi', family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_11', name: 'Lorenzo Greco',       gender: 'M', hasCar: false, zone: 'Nord',   group: 'Verdi',   family: '',                  notes: '', unavailablePeriods: [{ start: '2027-01-18', end: '2027-01-24' }] },
-          { id: 'demo_12', name: 'Giulia Bruno',        gender: 'F', hasCar: false, zone: 'Sud',    group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_13', name: 'Davide Gallo',        gender: 'M', hasCar: true,  zone: 'Est',    group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_14', name: 'Martina Costa',       gender: 'F', hasCar: true,  zone: 'Ovest',  group: 'Bianchi', family: '',                  notes: '', unavailablePeriods: [{ start: '2027-02-08', end: '2027-02-14' }] },
-          { id: 'demo_15', name: 'Stefano Fontana',     gender: 'M', hasCar: true,  zone: 'Centro', group: 'Verdi',   family: 'Famiglia Fontana',  notes: '', unavailablePeriods: [] },
-          { id: 'demo_16', name: 'Alessia Fontana',     gender: 'F', hasCar: false, zone: 'Centro', group: 'Verdi',   family: 'Famiglia Fontana',  notes: '', unavailablePeriods: [] },
-          { id: 'demo_17', name: 'Paolo Santoro',       gender: 'M', hasCar: false, zone: 'Nord',   group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_18', name: 'Valentina Moretti',   gender: 'F', hasCar: true,  zone: 'Sud',    group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_19', name: 'Luca Barbieri',       gender: 'M', hasCar: true,  zone: 'Est',    group: 'Bianchi', family: '',                  notes: '', unavailablePeriods: [{ start: '2027-02-15', end: '2027-02-21' }] },
-          { id: 'demo_20', name: 'Federica Lombardi',   gender: 'F', hasCar: false, zone: 'Ovest',  group: 'Verdi',   family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_21', name: 'Simone Rinaldi',      gender: 'M', hasCar: true,  zone: 'Centro', group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_22', name: 'Beatrice Colombo',    gender: 'F', hasCar: true,  zone: 'Nord',   group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_23', name: 'Roberto Mancini',     gender: 'M', hasCar: false, zone: 'Sud',    group: 'Bianchi', family: 'Famiglia Mancini',  notes: '', unavailablePeriods: [] },
-          { id: 'demo_24', name: 'Silvia Mancini',      gender: 'F', hasCar: true,  zone: 'Sud',    group: 'Bianchi', family: 'Famiglia Mancini',  notes: '', unavailablePeriods: [] },
-          { id: 'demo_25', name: 'Federico De Luca',    gender: 'M', hasCar: true,  zone: 'Est',    group: 'Verdi',   family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_26', name: 'Camilla Pellegrini',  gender: 'F', hasCar: false, zone: 'Ovest',  group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [{ start: '2027-01-04', end: '2027-01-10' }] },
-          { id: 'demo_27', name: 'Daniele Villa',       gender: 'M', hasCar: true,  zone: 'Centro', group: 'Rossi',   family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_28', name: 'Ilaria Serra',        gender: 'F', hasCar: true,  zone: 'Nord',   group: 'Bianchi', family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_29', name: 'Giacomo Longo',       gender: 'M', hasCar: false, zone: 'Sud',    group: 'Verdi',   family: '',                  notes: '', unavailablePeriods: [] },
-          { id: 'demo_30', name: 'Monica Caruso',       gender: 'F', hasCar: true,  zone: 'Est',    group: 'Blu',     family: '',                  notes: '', unavailablePeriods: [{ start: '2027-02-22', end: '2027-02-28' }] }
-        ];
       }
 
       /* Date Utilities */
@@ -2485,20 +2480,64 @@
       function closeClearCycleModal() { var m = byId('clear-cycle-modal'); if (m) m.classList.remove('open'); }
       function openDeleteAllVolsModal() { var m = byId('delete-all-volunteers-modal'); if (m) m.classList.add('open'); }
       function closeDeleteAllVolsModal() { var m = byId('delete-all-volunteers-modal'); if (m) m.classList.remove('open'); }
-      function openDemoVolsModal() { var m = byId('demo-vols-modal'); if (m) m.classList.add('open'); }
-      function closeDemoVolsModal() { var m = byId('demo-vols-modal'); if (m) m.classList.remove('open'); }
+      function openDemoProfilesModal() { var m = byId('demo-profiles-modal'); if (m) m.classList.add('open'); }
+      function closeDemoProfilesModal() { var m = byId('demo-profiles-modal'); if (m) m.classList.remove('open'); }
       function closeVolModal() { var m = byId('vol-modal'); if (m) m.classList.remove('open'); }
 
-      /* Navigation */
-      function switchTab(tabName) {
-        document.querySelectorAll('.tab-section').forEach(function (sec) {
-          sec.classList.toggle('active', sec.id === 'tab-' + tabName);
+      function generate30DemoProfiles() {
+        var demoData = [
+          { name: 'Alessandro Conti', gender: 'M', hasCar: true,  zone: 'Nord',   group: 'A', family: '' },
+          { name: 'Beatrice Colombo', gender: 'F', hasCar: true,  zone: 'Nord',   group: 'A', family: '' },
+          { name: 'Carlo Ferri',      gender: 'M', hasCar: false, zone: 'Centro', group: 'B', family: 'Ferri' },
+          { name: 'Chiara Ferri',     gender: 'F', hasCar: true,  zone: 'Centro', group: 'B', family: 'Ferri' },
+          { name: 'Daniele Villa',    gender: 'M', hasCar: true,  zone: 'Centro', group: 'A', family: '' },
+          { name: 'Davide Gallo',     gender: 'M', hasCar: true,  zone: 'Est',    group: 'C', family: '' },
+          { name: 'Elena Conti',      gender: 'F', hasCar: false, zone: 'Nord',   group: 'A', family: '' },
+          { name: 'Emanuele Rizzo',   gender: 'M', hasCar: true,  zone: 'Sud',    group: 'B', family: '' },
+          { name: 'Federica Moretti', gender: 'F', hasCar: true,  zone: 'Ovest',  group: 'C', family: '' },
+          { name: 'Filippo Greco',    gender: 'M', hasCar: false, zone: 'Est',    group: 'C', family: '' },
+          { name: 'Francesca Marchetti', gender: 'F', hasCar: true, zone: 'Sud',  group: 'B', family: 'Marchetti' },
+          { name: 'Gabriele Marchetti',  gender: 'M', hasCar: false, zone: 'Sud', group: 'B', family: 'Marchetti' },
+          { name: 'Giulia Bianchi',   gender: 'F', hasCar: true,  zone: 'Centro', group: 'A', family: '' },
+          { name: 'Giorgio Lombardi', gender: 'M', hasCar: true,  zone: 'Ovest',  group: 'C', family: '' },
+          { name: 'Ilaria Fontana',   gender: 'F', hasCar: false, zone: 'Nord',   group: 'A', family: '' },
+          { name: 'Jacopo Santoro',   gender: 'M', hasCar: true,  zone: 'Est',    group: 'B', family: '' },
+          { name: 'Laura De Luca',    gender: 'F', hasCar: true,  zone: 'Sud',    group: 'C', family: '' },
+          { name: 'Lorenzo Esposito', gender: 'M', hasCar: false, zone: 'Centro', group: 'A', family: '' },
+          { name: 'Luca Verdi',       gender: 'M', hasCar: true,  zone: 'Nord',   group: 'B', family: '' },
+          { name: 'Marco Rossi',      gender: 'M', hasCar: true,  zone: 'Est',    group: 'A', family: 'Rossi' },
+          { name: 'Marta Rossi',      gender: 'F', hasCar: false, zone: 'Est',    group: 'A', family: 'Rossi' },
+          { name: 'Matteo Bruno',     gender: 'M', hasCar: true,  zone: 'Ovest',  group: 'B', family: '' },
+          { name: 'Monica Caruso',    gender: 'F', hasCar: true,  zone: 'Nord',   group: 'C', family: '' },
+          { name: 'Nicola Serra',     gender: 'M', hasCar: false, zone: 'Sud',    group: 'A', family: '' },
+          { name: 'Paolo Neri',       gender: 'M', hasCar: true,  zone: 'Centro', group: 'C', family: '' },
+          { name: 'Roberta Mancini',  gender: 'F', hasCar: true,  zone: 'Ovest',  group: 'B', family: '' },
+          { name: 'Sara Romano',      gender: 'F', hasCar: false, zone: 'Est',    group: 'C', family: '' },
+          { name: 'Simone Costa',     gender: 'M', hasCar: true,  zone: 'Sud',    group: 'A', family: '' },
+          { name: 'Stefano Barbieri', gender: 'M', hasCar: true,  zone: 'Ovest',  group: 'A', family: '' },
+          { name: 'Valentina Ricci',  gender: 'F', hasCar: true,  zone: 'Centro', group: 'B', family: '' }
+        ];
+        var baseTs = Date.now();
+        demoData.forEach(function (d, idx) {
+          state.volunteers.push({
+            id: 'demo_' + baseTs + '_' + idx,
+            name: d.name,
+            gender: d.gender,
+            hasCar: d.hasCar,
+            suspended: false,
+            zone: d.zone,
+            group: d.group,
+            family: d.family,
+            notes: '',
+            unavailablePeriods: []
+          });
         });
-        document.querySelectorAll('.bottom-nav-btn').forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
-        });
-        if (tabName === 'pdf') renderPdfViews();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        ensureLists();
+        setHomeFeedback('');
+        markBackupChange();
+        saveState();
+        renderAll();
+        showToast('Creati 30 profili test.');
       }
 
       function getTargetWeeks(target) {
@@ -2782,8 +2821,7 @@
             list.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8;">Nessun volontario inserito.</div>';
           } else {
             list.innerHTML = filtered.map(function (v) {
-              var tags = (v.suspended ? '<span class="badge badge-amber">Sospeso</span>' : '') +
-                (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+              var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
                 (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
                 (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
                 (v.family ? '<span class="badge badge-purple">' + escapeHtml(v.family) + '</span>' : '') +
@@ -3053,7 +3091,6 @@
       }
 
       function renderAll() {
-        syncNextCycleButton();
         renderBackupReminder();
         renderTurni();
         renderVolontari();
@@ -3062,32 +3099,73 @@
       }
 
       /* Assign Modal */
-      function setAssignConflictBanner(msg, showForceBtn, isHardBlock) {
-        var banner = byId('assign-conflict-banner');
-        var text = byId('assign-conflict-text');
-        var forceBtn = byId('btn-force-assign');
-        if (banner && text) {
-          if (!msg) {
-            banner.classList.add('hidden');
-            banner.classList.remove('warn-alert-box');
-            banner.classList.add('amber-alert-box');
-            text.textContent = '';
+      function renderAssignCandidatesList() {
+        if (!assignContext) return;
+        var listEl = byId('assign-candidates-list');
+        if (!listEl) return;
+        var weeks = getTargetWeeks(assignContext.target);
+        var w = weeks[assignContext.weekIdx];
+        if (!w) return;
+        var otherId = assignContext.slotNum === 1 ? w.p2Id : w.p1Id;
+        var otherVol = getVolById(otherId);
+        var searchEl = byId('candidate-search');
+        var clearBtn = byId('btn-clear-candidate-search');
+        var q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
+        if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+
+        var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).filter(function (v) {
+          if (!q) return true;
+          var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w));
+          var hay = [
+            v.name || '',
+            v.zone || '',
+            v.group || '',
+            v.hasCar ? 'auto' : '',
+            v.suspended ? 'sospeso' : '',
+            isBlocked ? 'bloccato' : ''
+          ].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        }).sort(function (a, b) {
+          var bA = (a.suspended || isVolunteerUnavailableForWeek(a, w)) ? 1 : 0;
+          var bB = (b.suspended || isVolunteerUnavailableForWeek(b, w)) ? 1 : 0;
+          if (bA !== bB) return bA - bB;
+          var vA = getCandidateViolations(weeks, assignContext.weekIdx, a, otherVol, state.options, assignContext.target).length;
+          var vB = getCandidateViolations(weeks, assignContext.weekIdx, b, otherVol, state.options, assignContext.target).length;
+          if (vA !== vB) return vA - vB;
+          return a.name.localeCompare(b.name, 'it');
+        });
+
+        if (cands.length === 0) {
+          if (q) {
+            listEl.innerHTML = '<div style="text-align:center; padding:18px; color:#64748b; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:8px;">' +
+              '<span>Nessun nominativo trovato per "<strong>' + escapeHtml(q) + '</strong>".</span>' +
+              '<button type="button" id="btn-reset-candidate-search" class="btn btn-secondary btn-sm">Reset ricerca</button>' +
+            '</div>';
           } else {
-            text.textContent = msg;
-            banner.classList.remove('hidden');
-            if (isHardBlock) {
-              banner.classList.remove('amber-alert-box');
-              banner.classList.add('warn-alert-box');
-            } else {
-              banner.classList.remove('warn-alert-box');
-              banner.classList.add('amber-alert-box');
-            }
+            listEl.innerHTML = '<div style="text-align:center; padding:18px; color:#64748b; font-size:13px;">Nessun volontario disponibile. Aggiungi volontari nella scheda Volontari.</div>';
           }
+          return;
         }
-        if (forceBtn) {
-          forceBtn.classList.toggle('hidden', Boolean(isHardBlock) || !showForceBtn);
-          forceBtn.disabled = Boolean(isHardBlock);
-        }
+
+        listEl.innerHTML = cands.map(function (v) {
+          var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w));
+          var isSel = assignContext.selectedCandidateId === v.id;
+          var reasons = getCandidateViolations(weeks, assignContext.weekIdx, v, otherVol, state.options, assignContext.target);
+          var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
+          var tags = (v.suspended ? '<span class="badge badge-amber">Sospeso</span>' : '') +
+            (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+            (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
+            (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
+            '<span class="badge ' + (shiftsInCycle === 0 ? 'badge-green' : 'badge-slate') + '">' + shiftsInCycle + (shiftsInCycle === 1 ? ' turno' : ' turni') + '</span>' +
+            reasons.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
+          var statusHtml = isBlocked
+            ? 'Bloccato'
+            : (isSel ? '<span class="badge badge-blue">✓ Selezionato</span>' : 'Seleziona');
+          return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + (isBlocked ? ' is-blocked' : '') + (isSel ? ' selected' : '') + '" data-id="' + v.id + '">' +
+            '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(v.name) + '</div><div class="badges-row" style="margin-top:4px;">' + tags + '</div></div>' +
+            '<span class="candidate-status" style="color:' + (isBlocked ? '#dc2626' : '#2563eb') + ';">' + statusHtml + '</span>' +
+          '</button>';
+        }).join('');
       }
 
       function openAssignModal(target, weekIdx, slotNum) {
@@ -3101,42 +3179,16 @@
         if (confirmBtn) confirmBtn.disabled = true;
         setAssignConflictBanner('', false, false);
 
+        var searchEl = byId('candidate-search');
+        if (searchEl) searchEl.value = '';
+        var clearBtn = byId('btn-clear-candidate-search');
+        if (clearBtn) clearBtn.classList.add('hidden');
+
         var titleEl = byId('assign-modal-title'), subEl = byId('assign-modal-subtitle');
         if (titleEl) titleEl.textContent = 'Sett. ' + (weekIdx + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')';
         if (subEl) subEl.textContent = otherVol ? ('In coppia con: ' + otherVol.name) : 'Scegli un volontario';
 
-        var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).sort(function (a, b) {
-          var bA = (a.suspended || isVolunteerUnavailableForWeek(a, w)) ? 1 : 0;
-          var bB = (b.suspended || isVolunteerUnavailableForWeek(b, w)) ? 1 : 0;
-          if (bA !== bB) return bA - bB;
-          var vA = getCandidateViolations(weeks, weekIdx, a, otherVol, state.options, target).length;
-          var vB = getCandidateViolations(weeks, weekIdx, b, otherVol, state.options, target).length;
-          if (vA !== vB) return vA - vB;
-          return a.name.localeCompare(b.name, 'it');
-        });
-
-        var listEl = byId('assign-candidates-list');
-        if (listEl) {
-          if (cands.length === 0) {
-            listEl.innerHTML = '<div style="text-align:center; padding:18px; color:#64748b; font-size:13px;">Nessun volontario disponibile. Aggiungi volontari nella scheda Volontari.</div>';
-          } else {
-            listEl.innerHTML = cands.map(function (v) {
-              var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w));
-              var reasons = getCandidateViolations(weeks, weekIdx, v, otherVol, state.options, target);
-              var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
-              var tags = (v.suspended ? '<span class="badge badge-amber">Sospeso</span>' : '') +
-                (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
-                (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
-                (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
-                '<span class="badge ' + (shiftsInCycle === 0 ? 'badge-green' : 'badge-slate') + '">' + shiftsInCycle + (shiftsInCycle === 1 ? ' turno' : ' turni') + '</span>' +
-                reasons.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
-              return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + (isBlocked ? ' is-blocked' : '') + '" data-id="' + v.id + '">' +
-                '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(v.name) + '</div><div class="badges-row" style="margin-top:4px;">' + tags + '</div></div>' +
-                '<span class="candidate-status" style="color:' + (isBlocked ? '#dc2626' : '#2563eb') + ';">' + (isBlocked ? 'Bloccato' : 'Seleziona') + '</span>' +
-              '</button>';
-            }).join('');
-          }
-        }
+        renderAssignCandidatesList();
 
         var modal = byId('assign-modal');
         if (modal) modal.classList.add('open');
@@ -3157,6 +3209,11 @@
         var weeks = getTargetWeeks(target);
         var w = weeks[assignContext.weekIdx];
         if (!w) return;
+        var key = assignContext.slotNum === 1 ? 'p1Id' : 'p2Id';
+        var prevId = w[key] || null;
+        var nextId = assignContext.selectedCandidateId;
+        var nextVol = getVolById(nextId);
+
         // Guardia di sicurezza: blocco rigido per sospensione o indisponibilità
         if (nextVol && nextVol.suspended) {
           setAssignConflictBanner('Assegnazione bloccata: ' + nextVol.name + ' risulta sospeso / non attivo.', false, true);
@@ -3286,7 +3343,7 @@
 
         on('btn-generate-active', 'click', function () {
           if (!Array.isArray(state.volunteers) || state.volunteers.length < 2) {
-            setHomeFeedback("Attenzione: impossibile generare automaticamente i turni. Aggiungi almeno 2 volontari nella scheda 'Volontari' o crea i 30 profili test.");
+            setHomeFeedback("Attenzione: impossibile generare automaticamente i turni. Aggiungi almeno 2 volontari nella scheda 'Volontari'.");
             showToast('Servono almeno 2 volontari per generare i turni.');
             return;
           }
@@ -3377,28 +3434,23 @@
           on(pair[0], 'change', function (e) { state.options[pair[1]] = e.target.checked; saveState(); renderTurni(); });
         });
 
-        // Demo Volunteers Modal
-        on('btn-load-demo-vols', 'click', openDemoVolsModal);
-        on('btn-close-demo-vols-modal', 'click', closeDemoVolsModal);
-        on('btn-cancel-demo-vols', 'click', closeDemoVolsModal);
-        on('demo-vols-modal', 'click', function (e) { if (e.target && e.target.id === 'demo-vols-modal') closeDemoVolsModal(); });
-        on('btn-confirm-demo-vols', 'click', function () {
-          state.volunteers = getDemoVolunteers();
-          state.zones = []; state.groups = []; state.families = [];
-          ensureLists();
-          setHomeFeedback('');
-          markBackupChange();
-          saveState();
-          closeDemoVolsModal();
-          renderAll();
-          showToast('30 profili test creati.');
-        });
-
         // Volunteer Modal
         on('btn-open-add-vol', 'click', function () { openVolModal(null); });
         on('btn-close-vol-modal', 'click', closeVolModal);
         on('btn-cancel-vol', 'click', closeVolModal);
         on('vol-modal', 'click', function (e) { if (e.target && e.target.id === 'vol-modal') closeVolModal(); });
+
+        // Add Unavailable Period inside Volunteer Modal
+        on('btn-add-unavail', 'click', function () {
+          var sEl = byId('vol-unavail-start'), eEl = byId('vol-unavail-end');
+          var s = sEl ? sEl.value : '', e = eEl ? eEl.value : '';
+          if (!s || !e) { showToast('Seleziona entrambe le date Dal e Al.'); return; }
+          if (s > e) { showToast('La data di inizio non può essere successiva alla fine.'); return; }
+          modalUnavailablePeriods.push({ start: s, end: e });
+          if (sEl) sEl.value = '';
+          if (eEl) eEl.value = '';
+          renderModalUnavailablePeriods();
+        });
 
         // Delete All Volunteers Modal
         on('btn-open-delete-all-vols', 'click', openDeleteAllVolsModal);
@@ -3416,16 +3468,14 @@
           showToast('Tutti i volontari sono stati eliminati.');
         });
 
-        // Unavailable periods add
-        on('btn-add-unavail', 'click', function () {
-          var sInp = byId('vol-unavail-start'), eInp = byId('vol-unavail-end');
-          var s = sInp ? sInp.value : '', e = eInp ? eInp.value : '';
-          if (!s || !e) { showToast('Inserisci sia la data Dal che Al.'); return; }
-          if (s > e) { showToast('La data di fine deve essere successiva a quella di inizio.'); return; }
-          modalUnavailablePeriods.push({ start: s, end: e });
-          if (sInp) sInp.value = '';
-          if (eInp) eInp.value = '';
-          renderModalUnavailablePeriods();
+        // Demo Profiles Modal
+        on('btn-open-demo-modal', 'click', openDemoProfilesModal);
+        on('btn-close-demo-modal', 'click', closeDemoProfilesModal);
+        on('btn-cancel-demo-profiles', 'click', closeDemoProfilesModal);
+        on('demo-profiles-modal', 'click', function (e) { if (e.target && e.target.id === 'demo-profiles-modal') closeDemoProfilesModal(); });
+        on('btn-confirm-demo-profiles', 'click', function () {
+          closeDemoProfilesModal();
+          generate30DemoProfiles();
         });
 
         // Inline add toggles
@@ -3563,6 +3613,13 @@
             if (!isNaN(rIdx)) { modalUnavailablePeriods.splice(rIdx, 1); renderModalUnavailablePeriods(); }
             return;
           }
+          var resetSearchBtn = e.target.closest('#btn-reset-candidate-search');
+          if (resetSearchBtn) {
+            var sEl = byId('candidate-search');
+            if (sEl) { sEl.value = ''; sEl.focus(); }
+            renderAssignCandidatesList();
+            return;
+          }
           var pick = e.target.closest('.btn-pick-candidate');
           if (pick && assignContext) {
             var pickedId = pick.getAttribute('data-id');
@@ -3610,6 +3667,12 @@
 
         on('btn-confirm-assign', 'click', commitAssignment);
         on('btn-force-assign', 'click', commitAssignment);
+        on('candidate-search', 'input', renderAssignCandidatesList);
+        on('btn-clear-candidate-search', 'click', function () {
+          var sEl = byId('candidate-search');
+          if (sEl) { sEl.value = ''; sEl.focus(); }
+          renderAssignCandidatesList();
+        });
         on('btn-back-to-home-assign', 'click', function () { closeAssignModal(); switchTab('turni'); });
         on('btn-close-assign-modal', 'click', closeAssignModal);
         on('btn-cancel-assign', 'click', closeAssignModal);
@@ -3821,7 +3884,7 @@
           closeVolModal();
           closeClearCycleModal();
           closeDeleteAllVolsModal();
-          closeDemoVolsModal();
+          closeDemoProfilesModal();
           closeEncryptBackupModal();
           closeDecryptBackupModal();
         });
