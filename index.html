@@ -509,7 +509,22 @@
     .ed-sep { width: 1px; height: 22px; background: var(--border-strong); margin: 0 2px; flex-shrink: 0; }
     .ed-color { width: 36px; padding: 2px; }
 
-    .editor-content { min-height: 140px; border: 1px solid var(--border-strong); border-radius: 10px; background: #ffffff; padding: 14px; font-size: 12pt; line-height: 1.5; color: #1e293b; outline: none; white-space: pre-wrap; word-break: break-word; }
+    /* Explicit user-select: text so Copy/Paste/Select All work reliably on iPad/Safari */
+    .editor-content {
+      min-height: 140px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 14px;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #1e293b;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
     .editor-content:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
 
     .a4-preview-wrap { background: #e2e8f0; border-radius: 12px; padding: 16px; overflow-x: auto; }
@@ -545,7 +560,7 @@
     .pdf-col-names { width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pdf-footer { margin-top: auto; padding-top: 16px; text-align: center; font-style: italic; font-size: 9.5pt; color: #64748b; }
 
-    /* PDF Theme Toolbar */
+    /* PDF Theme Toolbar & Grid-Only Popover */
     .pdf-theme-bar {
       display: flex;
       flex-wrap: wrap;
@@ -586,25 +601,75 @@
     .pdf-color-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 9px 4px 5px;
+      gap: 7px;
+      padding: 6px 11px 6px 7px;
       border-radius: 9px;
       border: 1px solid var(--border-strong);
       background: #ffffff;
+      font-family: inherit;
       font-size: 12.5px;
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .pdf-color-chip input[type="color"] {
-      width: 24px;
-      height: 24px;
+    .pdf-color-chip:hover { background: #f8fafc; border-color: #94a3b8; }
+    .pdf-color-chip[aria-expanded="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16); }
+    .pdf-color-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      flex-shrink: 0;
+    }
+    .pdf-color-popover-wrap { position: relative; display: inline-flex; }
+    .pdf-color-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 180;
+      width: 244px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (max-width: 639px) {
+      .pdf-color-popover { right: auto; left: 0; width: 232px; }
+    }
+    .pdf-color-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .pdf-palette-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--border);
+    }
+    .pdf-palette-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
       border: none;
-      border-radius: 6px;
       padding: 0;
-      background: transparent;
+      margin: 0;
       cursor: pointer;
+      position: relative;
+      transition: transform 0.08s ease;
     }
+    .pdf-palette-cell:hover { transform: scale(1.18); z-index: 2; box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 2.5px var(--primary); }
+    .pdf-palette-cell.is-selected { z-index: 2; box-shadow: inset 0 0 0 2px #ffffff, inset 0 0 0 3.5px #0f172a; }
 
     /* Fixed Bottom Navigation */
     .bottom-nav {
@@ -1149,17 +1214,31 @@
             </div>
             <div class="pdf-theme-group">
               <span class="pdf-theme-group-label">Personalizza:</span>
-              <label class="pdf-color-chip" title="Colore primario (intestazione tabella e bordo note)">
-                <input id="pdf-color-primary" type="color" value="#e2e8f0" aria-label="Colore primario PDF" />
-                <span>Primario</span>
-              </label>
-              <label class="pdf-color-chip" title="Colore sfondo riquadro note e righe alternate">
-                <input id="pdf-color-bg" type="color" value="#f1f5f9" aria-label="Colore sfondo PDF" />
-                <span>Sfondo</span>
-              </label>
+              <div class="pdf-color-popover-wrap">
+                <button id="btn-pdf-color-primary" type="button" class="pdf-color-chip" aria-haspopup="true" aria-expanded="false" aria-controls="pdf-color-popover" title="Scegli colore primario (intestazione tabella e bordo note)">
+                  <span id="swatch-pdf-primary" class="pdf-color-swatch" style="background:#e2e8f0;"></span>
+                  <span>Primario</span>
+                </button>
+              </div>
+              <div class="pdf-color-popover-wrap">
+                <button id="btn-pdf-color-bg" type="button" class="pdf-color-chip" aria-haspopup="true" aria-expanded="false" aria-controls="pdf-color-popover" title="Scegli colore sfondo (riquadro note e righe alternate)">
+                  <span id="swatch-pdf-bg" class="pdf-color-swatch" style="background:#f1f5f9;"></span>
+                  <span>Sfondo</span>
+                </button>
+              </div>
               <button id="btn-reset-pdf-theme" type="button" class="btn btn-secondary btn-sm" title="Ripristina palette originale">Ripristina</button>
             </div>
           </div>
+
+          <!-- Mini Popover Palette Colori PDF (Solo Griglia 70 colori) -->
+          <div id="pdf-color-popover" class="pdf-color-popover hidden" role="dialog" aria-label="Seleziona colore PDF">
+            <div class="pdf-color-popover-head">
+              <span id="pdf-popover-title">Colore primario</span>
+              <button id="btn-close-pdf-popover" type="button" class="modal-close" style="font-size:18px; line-height:1;" aria-label="Chiudi palette">&times;</button>
+            </div>
+            <div id="pdf-palette-grid" class="pdf-palette-grid" role="listbox" aria-label="Griglia colori"></div>
+          </div>
+
           <div class="a4-preview-wrap">
             <div id="a4-sheet-preview" class="a4-sheet">
               <div class="pdf-header">
@@ -1281,7 +1360,7 @@
               <label for="vol-unavail-end" class="field-label">Al</label>
               <input id="vol-unavail-end" type="date" class="input" />
             </div>
-            <button id="btn-add-unavail" type="button" class="btn btn-primary btn-sm" style="height:38px;">+ Aggiungi</button>
+            <button id="btn-add-unavail" type="button" class="btn btn-primary btn-sm" style="height:38px;">+ Aggiungi indisponibilità</button>
           </div>
           <div id="vol-unavail-list" class="unavail-list"></div>
         </div>
@@ -1544,6 +1623,7 @@
     (function () {
       'use strict';
 
+      /* Constants */
       var STORAGE_KEY = 'programma_visite_v6';
       var BACKUP_ENC_FORMAT = 'programma_visite_enc_v1';
       var BACKUP_PBKDF2_ITERATIONS = 250000;
@@ -1556,30 +1636,46 @@
         { idx: 4, m1: 8, m2: 9, label: 'Settembre – Ottobre' },
         { idx: 5, m1: 10, m2: 11, label: 'Novembre – Dicembre' }
       ];
-
       var DEFAULT_PDF_NOTES_HTML = '';
-
       var PDF_THEME_PRESETS = {
         original:   { preset: 'original',   primary: '#e2e8f0', bg: '#f1f5f9', accent: '#64748b', zebra: '#f8fafc', border: '#cbd5e1' },
         emerald:    { preset: 'emerald',    primary: '#065f46', bg: '#ecfdf5', accent: '#059669', zebra: '#f0fdf4', border: '#a7f3d0' },
         ocean:      { preset: 'ocean',      primary: '#1e3a8a', bg: '#eff6ff', accent: '#0d9488', zebra: '#f0f9ff', border: '#bfdbfe' },
         terracotta: { preset: 'terracotta', primary: '#9a3412', bg: '#fff7ed', accent: '#c2410c', zebra: '#fffbeb', border: '#fed7aa' }
       };
+      var PDF_PALETTE_COLORS = [
+        /* Grayscale */
+        '#ffffff', '#f1f5f9', '#e2e8f0', '#cbd5e1', '#94a3b8', '#64748b', '#475569', '#334155', '#1e293b', '#0f172a',
+        /* Pastels */
+        '#fee2e2', '#ffedd5', '#fef9c3', '#ecfccb', '#dcfce7', '#ccfbf1', '#e0f2fe', '#dbeafe', '#e0e7ff', '#f3e8ff',
+        /* Light */
+        '#fca5a5', '#fdba74', '#fde047', '#bef264', '#86efac', '#5eead4', '#7dd3fc', '#93c5fd', '#a5b4fc', '#d8b4fe',
+        /* Medium */
+        '#f87171', '#fb923c', '#facc15', '#a3e635', '#4ade80', '#2dd4bf', '#38bdf8', '#60a5fa', '#818cf8', '#c084fc',
+        /* Bright */
+        '#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e', '#14b8a6', '#0ea5e9', '#3b82f6', '#6366f1', '#a855f7',
+        /* Deep */
+        '#dc2626', '#ea580c', '#ca8a04', '#65a30d', '#16a34a', '#0d9488', '#0284c7', '#2563eb', '#4f46e5', '#9333ea',
+        /* Dark */
+        '#991b1b', '#9a3412', '#854d0e', '#3f6212', '#166534', '#115e59', '#075985', '#1e40af', '#3730a3', '#6b21a8'
+      ];
 
+      /* Runtime State */
       var state = null;
       var activeView = 'active';
-      var selectedArchiveId = null;
-      var selectedPdfBimonthKey = null;
       var showEmptyActiveGrid = false;
       var assignContext = null;
-      var modalUnavailablePeriods = [];
+      var selectedArchiveId = null;
+      var selectedPdfBimonthKey = '';
       var sortState = { key: 'name', dir: 'asc' };
+      var modalUnavailablePeriods = [];
+      var pendingEncryptedPayload = null;
       var pdfNotesUndoStack = [];
       var pdfNotesRedoStack = [];
       var pdfNotesLastSnapshot = '';
-      var pendingEncryptedPayload = null;
+      var activePdfColorTarget = null;
 
-      /* Safe DOM Helpers */
+      /* DOM Helpers */
       function byId(id) { return document.getElementById(id); }
 
       function on(id, eventName, handler) {
@@ -1653,7 +1749,7 @@
         if (forceBtn) forceBtn.classList.toggle('hidden', !showForce);
       }
 
-      /* PDF Theme Helpers */
+      /* PDF Theme Helpers & Grid-Only Color Popover */
       function getContrastTextColor(hex) {
         var clean = String(hex || '').replace('#', '');
         if (clean.length !== 6) return '#0f172a';
@@ -1694,10 +1790,63 @@
         document.querySelectorAll('.pdf-theme-pill').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-pdf-preset') === theme.preset);
         });
-        var pInp = byId('pdf-color-primary');
-        var bInp = byId('pdf-color-bg');
-        if (pInp && document.activeElement !== pInp) pInp.value = theme.primary;
-        if (bInp && document.activeElement !== bInp) bInp.value = theme.bg;
+        var swP = byId('swatch-pdf-primary');
+        var swB = byId('swatch-pdf-bg');
+        if (swP) swP.style.backgroundColor = theme.primary;
+        if (swB) swB.style.backgroundColor = theme.bg;
+      }
+
+      function applyPdfCustomColor(target, hexColor) {
+        var clean = String(hexColor || '').trim();
+        if (!/^#[0-9a-fA-F]{6}$/.test(clean)) return false;
+        var current = normalizePdfTheme(state.pdfTheme);
+        if (target === 'primary') {
+          state.pdfTheme = { preset: 'custom', primary: clean, bg: current.bg, accent: clean, zebra: current.zebra, border: current.border };
+        } else {
+          state.pdfTheme = { preset: 'custom', primary: current.primary, bg: clean, accent: current.accent, zebra: clean, border: current.border };
+        }
+        saveState();
+        applyPdfTheme();
+        return true;
+      }
+
+      function openPdfColorPopover(target) {
+        var pop = byId('pdf-color-popover');
+        var grid = byId('pdf-palette-grid');
+        var title = byId('pdf-popover-title');
+        var btnP = byId('btn-pdf-color-primary');
+        var btnB = byId('btn-pdf-color-bg');
+        if (!pop || !grid) return;
+
+        if (activePdfColorTarget === target && !pop.classList.contains('hidden')) {
+          closePdfColorPopover();
+          return;
+        }
+        activePdfColorTarget = target;
+        var anchor = target === 'primary' ? btnP : btnB;
+        if (btnP) btnP.setAttribute('aria-expanded', target === 'primary' ? 'true' : 'false');
+        if (btnB) btnB.setAttribute('aria-expanded', target === 'bg' ? 'true' : 'false');
+        if (anchor && anchor.parentNode) anchor.parentNode.appendChild(pop);
+
+        var currentTheme = normalizePdfTheme(state && state.pdfTheme);
+        var currentHex = (target === 'primary' ? currentTheme.primary : currentTheme.bg).toLowerCase();
+        if (title) title.textContent = target === 'primary' ? 'Colore primario' : 'Colore sfondo';
+
+        grid.innerHTML = PDF_PALETTE_COLORS.map(function (c) {
+          var isSel = c.toLowerCase() === currentHex;
+          return '<button type="button" class="pdf-palette-cell' + (isSel ? ' is-selected' : '') + '" data-color="' + c + '" style="background:' + c + ';" title="' + c.toUpperCase() + '" aria-label="Colore ' + c.toUpperCase() + '"></button>';
+        }).join('');
+        pop.classList.remove('hidden');
+      }
+
+      function closePdfColorPopover() {
+        var pop = byId('pdf-color-popover');
+        if (pop) pop.classList.add('hidden');
+        var btnP = byId('btn-pdf-color-primary');
+        var btnB = byId('btn-pdf-color-bg');
+        if (btnP) btnP.setAttribute('aria-expanded', 'false');
+        if (btnB) btnB.setAttribute('aria-expanded', 'false');
+        activePdfColorTarget = null;
       }
 
       /* Web Crypto API Helpers (PBKDF2 SHA-256 + AES-GCM) */
@@ -1934,7 +2083,7 @@
         });
       }
 
-      /* Snapshot nominativi per lo storico archiviato */
+      /* Archive Snapshot Helpers */
       function snapshotArchiveCycleNames(cycle) {
         if (!cycle || typeof cycle !== 'object') return cycle;
         if (!cycle.namesById || typeof cycle.namesById !== 'object') cycle.namesById = {};
@@ -2055,7 +2204,7 @@
         if (!volId || !Array.isArray(weeks) || !weeks[idx]) return conflicts;
         var curWeek = weeks[idx];
 
-        // Stacco simmetrico di 3 settimane prima e 3 settimane dopo nel ciclo corrente
+        // Symmetric 3-week spacing rule within current cycle
         for (var wi = 0; wi < weeks.length; wi++) {
           if (wi === idx) continue;
           if (weeks[wi].p1Id === volId || weeks[wi].p2Id === volId) {
@@ -2065,7 +2214,7 @@
           }
         }
 
-        // Controllo confini sui cicli adiacenti
+        // Cross-cycle boundary spacing check
         var adj = getAdjacentWeeksForCycle(target);
         (adj.prior || []).forEach(function (pw, pIdx) {
           if (pw && (pw.p1Id === volId || pw.p2Id === volId) && getWeeksDiffFromDate(curWeek.startISO, pw.startISO) < 3) {
@@ -3098,7 +3247,7 @@
         renderPdfViews();
       }
 
-      /* Assign Modal */
+      /* Assign / Substitution Modal */
       function renderAssignCandidatesList() {
         if (!assignContext) return;
         var listEl = byId('assign-candidates-list');
@@ -3214,7 +3363,7 @@
         var nextId = assignContext.selectedCandidateId;
         var nextVol = getVolById(nextId);
 
-        // Guardia di sicurezza: blocco rigido per sospensione o indisponibilità
+        // Hard blocks: cannot force suspended or unavailable volunteers
         if (nextVol && nextVol.suspended) {
           setAssignConflictBanner('Assegnazione bloccata: ' + nextVol.name + ' risulta sospeso / non attivo.', false, true);
           showToast('Assegnazione bloccata: volontario sospeso.');
@@ -3858,28 +4007,39 @@
             var presetKey = btn.getAttribute('data-pdf-preset');
             var preset = PDF_THEME_PRESETS[presetKey] || PDF_THEME_PRESETS.original;
             state.pdfTheme = Object.assign({}, preset);
+            closePdfColorPopover();
             saveState(); applyPdfTheme();
           });
         });
-        on('pdf-color-primary', 'input', function (e) {
-          var current = normalizePdfTheme(state.pdfTheme);
-          state.pdfTheme = { preset: 'custom', primary: e.target.value, bg: current.bg, accent: e.target.value, zebra: current.zebra, border: current.border };
-          saveState(); applyPdfTheme();
+        on('btn-pdf-color-primary', 'click', function (e) { e.stopPropagation(); openPdfColorPopover('primary'); });
+        on('btn-pdf-color-bg', 'click', function (e) { e.stopPropagation(); openPdfColorPopover('bg'); });
+        on('btn-close-pdf-popover', 'click', closePdfColorPopover);
+        on('pdf-color-popover', 'click', function (e) { e.stopPropagation(); });
+        on('pdf-palette-grid', 'click', function (e) {
+          var cell = e.target.closest('.pdf-palette-cell');
+          if (!cell || !activePdfColorTarget) return;
+          var color = cell.getAttribute('data-color');
+          if (applyPdfCustomColor(activePdfColorTarget, color)) closePdfColorPopover();
         });
-        on('pdf-color-bg', 'input', function (e) {
-          var current = normalizePdfTheme(state.pdfTheme);
-          state.pdfTheme = { preset: 'custom', primary: current.primary, bg: e.target.value, accent: current.accent, zebra: e.target.value, border: current.border };
-          saveState(); applyPdfTheme();
+        document.addEventListener('click', function (e) {
+          if (!activePdfColorTarget) return;
+          var pop = byId('pdf-color-popover');
+          var btnP = byId('btn-pdf-color-primary');
+          var btnB = byId('btn-pdf-color-bg');
+          if ((pop && pop.contains(e.target)) || (btnP && btnP.contains(e.target)) || (btnB && btnB.contains(e.target))) return;
+          closePdfColorPopover();
         });
         on('btn-reset-pdf-theme', 'click', function () {
           state.pdfTheme = Object.assign({}, PDF_THEME_PRESETS.original);
+          closePdfColorPopover();
           saveState(); applyPdfTheme(); showToast('Colori PDF ripristinati.');
         });
         on('btn-print-pdf', 'click', function () { renderPdfViews(); window.print(); });
 
-        // Escape key closes all modals
+        // Escape key closes all modals and PDF color popover
         document.addEventListener('keydown', function (e) {
           if (e.key !== 'Escape') return;
+          closePdfColorPopover();
           closeAssignModal();
           closeVolModal();
           closeClearCycleModal();
