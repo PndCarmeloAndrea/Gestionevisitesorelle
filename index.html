@@ -472,6 +472,7 @@
 
     .vol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
     .vol-card { border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .vol-card.is-suspended { opacity: 0.72; background: #f8fafc; }
     .vol-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
     .vol-note { font-size: 12px; color: #475569; font-style: italic; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; margin-top: 4px; }
     .vol-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
@@ -975,6 +976,8 @@
             <input id="staff-search" type="search" class="input" placeholder="Cerca per nome, zona, gruppo, nucleo o note..." />
             <select id="staff-filter" class="select" aria-label="Filtra volontari">
               <option value="all">Tutti i volontari</option>
+              <option value="active">Solo attivi</option>
+              <option value="suspended">Solo sospesi</option>
               <option value="car">Con auto</option>
               <option value="no-car">Senza auto</option>
               <option value="M">Solo uomini</option>
@@ -1258,8 +1261,9 @@
               <button id="btn-cancel-new-family" type="button" class="btn btn-secondary btn-sm" style="height:38px; padding:0 10px;" title="Annulla nuovo nucleo familiare" aria-label="Annulla nuovo nucleo familiare">&times;</button>
             </div>
           </div>
-          <div style="display:flex; align-items:center; align-self:flex-start; margin-top:22px; min-height:44px;">
+          <div style="display:flex; flex-direction:column; gap:8px; align-self:flex-start; margin-top:22px;">
             <label class="check-label"><input id="vol-car" type="checkbox" checked /><span>Disponibilità auto</span></label>
+            <label class="check-label"><input id="vol-suspended" type="checkbox" /><span>Sospeso / Non attivo — escluso dai sorteggi ma conserva lo storico</span></label>
           </div>
         </div>
 
@@ -1918,7 +1922,7 @@
         if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end) return [];
         var weeks = [], cur = new Date(start.getFullYear(), start.getMonth(), start.getDate()), num = 1;
         while (cur <= end && num <= 52) {
-          weeks.push({ weekNum: num, startISO: toISO(cur), endISO: toISO(addDays(cur, 6)), p1Id: null, p2Id: null });
+          weeks.push({ weekNum: num, startISO: toISO(cur), endISO: toISO(addDays(cur, 6)), p1Id: null, p2Id: null, p1Name: null, p2Name: null });
           cur = addDays(cur, 7);
           num++;
         }
@@ -1928,8 +1932,49 @@
       function cloneWeeks(weeks) {
         if (!Array.isArray(weeks)) return [];
         return weeks.map(function (w) {
-          return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: w.p1Id || null, p2Id: w.p2Id || null };
+          var copy = { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: w.p1Id || null, p2Id: w.p2Id || null };
+          if (w.p1Name) copy.p1Name = w.p1Name;
+          if (w.p2Name) copy.p2Name = w.p2Name;
+          return copy;
         });
+      }
+
+      /* Snapshot nominativi per lo storico archiviato */
+      function snapshotArchiveCycleNames(cycle) {
+        if (!cycle || typeof cycle !== 'object') return cycle;
+        if (!cycle.namesById || typeof cycle.namesById !== 'object') cycle.namesById = {};
+        if (!Array.isArray(cycle.weeks)) return cycle;
+        cycle.weeks.forEach(function (w) {
+          if (!w) return;
+          if (w.p1Id) {
+            var v1 = getVolById(w.p1Id);
+            if (v1 && v1.name) {
+              cycle.namesById[w.p1Id] = v1.name;
+              w.p1Name = v1.name;
+            } else if (cycle.namesById[w.p1Id] && !w.p1Name) {
+              w.p1Name = cycle.namesById[w.p1Id];
+            } else if (w.p1Name && !cycle.namesById[w.p1Id]) {
+              cycle.namesById[w.p1Id] = w.p1Name;
+            }
+          }
+          if (w.p2Id) {
+            var v2 = getVolById(w.p2Id);
+            if (v2 && v2.name) {
+              cycle.namesById[w.p2Id] = v2.name;
+              w.p2Name = v2.name;
+            } else if (cycle.namesById[w.p2Id] && !w.p2Name) {
+              w.p2Name = cycle.namesById[w.p2Id];
+            } else if (w.p2Name && !cycle.namesById[w.p2Id]) {
+              cycle.namesById[w.p2Id] = w.p2Name;
+            }
+          }
+        });
+        return cycle;
+      }
+
+      function snapshotAllArchivedCyclesNames() {
+        if (!state || !Array.isArray(state.archivedCycles)) return;
+        state.archivedCycles.forEach(function (c) { snapshotArchiveCycleNames(c); });
       }
 
       /* Volunteer & Matching Logic */
@@ -2045,6 +2090,9 @@
         var res = [], o = opts || {};
         var pair = [v1, v2].filter(Boolean);
         var week = Array.isArray(weeks) ? weeks[idx] : null;
+        if (pair.some(function (v) { return Boolean(v && v.suspended); })) {
+          res.push('Volontario sospeso');
+        }
         if (week && pair.some(function (v) { return isVolunteerUnavailableForWeek(v, week); })) {
           res.push('Indisponibile nel periodo');
         }
@@ -2071,6 +2119,9 @@
         var o = opts || {};
         var res = [];
         var week = Array.isArray(weeks) ? weeks[idx] : null;
+        if (candidate.suspended) {
+          res.push('Volontario sospeso');
+        }
         if (week && isVolunteerUnavailableForWeek(candidate, week)) {
           res.push('Indisponibile nel periodo');
         }
@@ -2146,6 +2197,7 @@
 
         for (var i = 0; i < weeks.length; i++) {
           var p1Pool = volunteers.filter(function (v) {
+            if (v.suspended) return false;
             if (isVolunteerUnavailableForWeek(v, weeks[i])) return false;
             return opts.maxOncePerBimonth ? used[v.id] === 0 : true;
           }).sort(function (a, b) {
@@ -2162,6 +2214,7 @@
 
           var p2Pool = volunteers.filter(function (v) {
             if (v.id === p1.id) return false;
+            if (v.suspended) return false;
             if (isVolunteerUnavailableForWeek(v, weeks[i])) return false;
             if (opts.maxOncePerBimonth && used[v.id] > 0) return false;
             return true;
@@ -2237,7 +2290,7 @@
       function createFreshState() {
         var cur = getRealWorldActiveBimonthBounds();
         return {
-          volunteers: DEFAULT_VOLUNTEERS.slice(),
+          volunteers: [],
           activeStartDate: cur.startISO,
           activeEndDate: cur.endISO,
           activeWeeks: buildWeeksBetween(cur.startISO, cur.endISO),
@@ -2247,8 +2300,8 @@
           archivedCycles: [],
           substitutionsHistory: [],
           options: { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true },
-          zones: DEFAULT_ZONES.slice(),
-          groups: DEFAULT_GROUPS.slice(),
+          zones: [],
+          groups: [],
           families: [],
           pdfNotesHtml: DEFAULT_PDF_NOTES_HTML,
           pdfTheme: Object.assign({}, PDF_THEME_PRESETS.original),
@@ -2276,6 +2329,10 @@
           }
           state = JSON.parse(raw);
           if (!Array.isArray(state.volunteers)) state.volunteers = [];
+          state.volunteers = state.volunteers.map(function (v) {
+            if (v && typeof v.suspended !== 'boolean') v.suspended = false;
+            return v;
+          });
           if (!state.options) state.options = { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true };
           if (!Array.isArray(state.activeWeeks)) state.activeWeeks = [];
           if (!state.savedCycles || typeof state.savedCycles !== 'object') state.savedCycles = {};
@@ -2286,6 +2343,7 @@
           if (typeof state.lastBackupAt === 'undefined') state.lastBackupAt = null;
           if (typeof state.changesSinceBackup !== 'number') state.changesSinceBackup = 0;
           if (!state.firstUseAt) state.firstUseAt = new Date().toISOString();
+          snapshotAllArchivedCyclesNames();
           ensureLists();
           saveCurrentCycleToMap();
           saveState();
@@ -2666,7 +2724,7 @@
         var ue = byId('vol-unavail-end'); if (ue) ue.value = '';
 
         var title = byId('vol-modal-title'), idInp = byId('vol-id'), nameInp = byId('vol-name');
-        var genSel = byId('vol-gender'), carChk = byId('vol-car'), notesInp = byId('vol-notes');
+        var genSel = byId('vol-gender'), carChk = byId('vol-car'), suspChk = byId('vol-suspended'), notesInp = byId('vol-notes');
 
         if (volunteer) {
           if (title) title.textContent = 'Modifica volontario';
@@ -2674,6 +2732,7 @@
           if (nameInp) nameInp.value = volunteer.name;
           if (genSel) genSel.value = volunteer.gender || 'M';
           if (carChk) carChk.checked = Boolean(volunteer.hasCar);
+          if (suspChk) suspChk.checked = Boolean(volunteer.suspended);
           if (notesInp) notesInp.value = volunteer.notes || '';
           modalUnavailablePeriods = Array.isArray(volunteer.unavailablePeriods)
             ? volunteer.unavailablePeriods.map(function (p) { return { start: p.start, end: p.end }; })
@@ -2685,6 +2744,7 @@
           if (nameInp) nameInp.value = '';
           if (genSel) genSel.value = 'M';
           if (carChk) carChk.checked = true;
+          if (suspChk) suspChk.checked = false;
           if (notesInp) notesInp.value = '';
           modalUnavailablePeriods = [];
           populateVolFormSelects('', '', '');
@@ -2700,6 +2760,8 @@
         var q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
         var f = filterEl ? (filterEl.value || 'all') : 'all';
         var filtered = state.volunteers.filter(function (v) {
+          if (f === 'active' && v.suspended) return false;
+          if (f === 'suspended' && !v.suspended) return false;
           if (f === 'car' && !v.hasCar) return false;
           if (f === 'no-car' && v.hasCar) return false;
           if (f === 'M' && v.gender !== 'M') return false;
@@ -2720,14 +2782,15 @@
             list.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:#94a3b8;">Nessun volontario inserito.</div>';
           } else {
             list.innerHTML = filtered.map(function (v) {
-              var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+              var tags = (v.suspended ? '<span class="badge badge-amber">Sospeso</span>' : '') +
+                (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
                 (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
                 (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
                 (v.family ? '<span class="badge badge-purple">' + escapeHtml(v.family) + '</span>' : '') +
                 (v.group ? '<span class="badge badge-green">' + escapeHtml(formatGroupLabel(v.group)) + '</span>' : '');
               var noteHtml = v.notes ? '<div class="vol-note">' + escapeHtml(v.notes) + '</div>' : '';
-              return '<div class="vol-card">' +
-                '<div><div class="vol-name">' + escapeHtml(v.name) + '</div><div class="badges-row">' + tags + '</div>' + noteHtml + '</div>' +
+              return '<div class="vol-card' + (v.suspended ? ' is-suspended' : '') + '">' +
+                '<div><div class="vol-name">' + escapeHtml(v.name) + (v.suspended ? ' <span class="badge badge-amber" style="margin-left:4px;">Sospeso</span>' : '') + '</div><div class="badges-row">' + tags + '</div>' + noteHtml + '</div>' +
                 '<div class="vol-actions">' +
                   '<button type="button" class="btn btn-secondary btn-sm btn-edit-vol" data-id="' + v.id + '">Modifica</button>' +
                   '<button type="button" class="btn btn-danger-outline btn-sm btn-del-vol" data-id="' + v.id + '">Elimina</button>' +
@@ -2747,7 +2810,7 @@
                 ? '<div style="font-size:12.5px; color:#94a3b8; padding:6px 0;">Nessun volontario</div>'
                 : mems.map(function (v) {
                     return '<div class="group-member-row">' +
-                      '<div><div style="font-size:13.5px; font-weight:600;">' + escapeHtml(v.name) + '</div>' +
+                      '<div><div style="font-size:13.5px; font-weight:600;">' + escapeHtml(v.name) + (v.suspended ? ' <span class="badge badge-amber" style="margin-left:4px;">Sospeso</span>' : '') + '</div>' +
                       '<div class="badges-row" style="margin-top:3px;">' +
                       (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
                       (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
@@ -2781,7 +2844,7 @@
               if (!lastISO || w.startISO > lastISO) lastISO = w.startISO;
             }
           });
-          return { name: v.name, totalTurns: total, substitutionsCount: subsMap[v.id] || 0, lastISO: lastISO };
+          return { name: v.name, suspended: Boolean(v.suspended), totalTurns: total, substitutionsCount: subsMap[v.id] || 0, lastISO: lastISO };
         }).filter(function (r) {
           return !q || r.name.toLowerCase().indexOf(q) !== -1;
         });
@@ -2803,7 +2866,7 @@
             tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:18px; color:#94a3b8;">Nessun dato statistico disponibile.</td></tr>';
           } else {
             tbody.innerHTML = statsRows.map(function (r) {
-              return '<tr><td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+              return '<tr><td><strong>' + escapeHtml(r.name) + '</strong>' + (r.suspended ? ' <span class="badge badge-amber" style="margin-left:6px;">Sospeso</span>' : '') + '</td>' +
                 '<td style="text-align:right; font-weight:700;">' + r.totalTurns + '</td>' +
                 '<td style="text-align:right; font-weight:700; color:#475569;">' + r.substitutionsCount + '</td>' +
                 '<td>' + (r.lastISO ? formatISOtoIT(r.lastISO) : 'Mai') + '</td></tr>';
@@ -2840,17 +2903,36 @@
               btnV.className = 'btn btn-slate';
               var ws = openCyc.weeks || [];
               var complete = 0, withCar = 0, uniq = {};
+              var namesMap = (openCyc.namesById && typeof openCyc.namesById === 'object') ? openCyc.namesById : {};
+              function resolveArchiveSlot(id, fallbackName) {
+                var activeVol = getVolById(id);
+                if (activeVol && activeVol.name) {
+                  return { key: id || activeVol.name, html: escapeHtml(activeVol.name), hasCar: Boolean(activeVol.hasCar), present: true };
+                }
+                var snapName = (id && namesMap[id]) ? namesMap[id] : (fallbackName || '');
+                if (snapName) {
+                  return {
+                    key: id || ('snap_' + snapName.toLowerCase()),
+                    html: escapeHtml(snapName) + ' <span style="color:#64748b; font-style:italic;">(rimosso)</span>',
+                    hasCar: false,
+                    present: true
+                  };
+                }
+                return { key: '', html: '', hasCar: false, present: false };
+              }
               ws.forEach(function (w) {
-                var v1 = getVolById(w.p1Id), v2 = getVolById(w.p2Id);
-                if (v1 && v2) complete++;
-                if ((v1 && v1.hasCar) || (v2 && v2.hasCar)) withCar++;
-                if (v1) uniq[v1.id] = true;
-                if (v2) uniq[v2.id] = true;
+                var r1 = resolveArchiveSlot(w.p1Id, w.p1Name);
+                var r2 = resolveArchiveSlot(w.p2Id, w.p2Name);
+                if (r1.present && r2.present) complete++;
+                if (r1.hasCar || r2.hasCar) withCar++;
+                if (r1.key) uniq[r1.key] = true;
+                if (r2.key) uniq[r2.key] = true;
               });
               var rows = ws.map(function (w, i) {
-                var v1 = getVolById(w.p1Id), v2 = getVolById(w.p2Id);
-                var names = [v1 ? v1.name : '', v2 ? v2.name : ''].filter(Boolean).join(' e ');
-                return '<tr><td><strong>Sett. ' + (i + 1) + '</strong></td><td>' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + '</td><td>' + (names ? escapeHtml(names) : '—') + '</td></tr>';
+                var r1 = resolveArchiveSlot(w.p1Id, w.p1Name);
+                var r2 = resolveArchiveSlot(w.p2Id, w.p2Name);
+                var namesHtml = [r1.html, r2.html].filter(Boolean).join(' e ');
+                return '<tr><td><strong>Sett. ' + (i + 1) + '</strong></td><td>' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + '</td><td>' + (namesHtml || '—') + '</td></tr>';
               }).join('');
               viewer.innerHTML = '<div class="archive-panel">' +
                 '<div class="metrics-row">' +
@@ -3024,9 +3106,9 @@
         if (subEl) subEl.textContent = otherVol ? ('In coppia con: ' + otherVol.name) : 'Scegli un volontario';
 
         var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).sort(function (a, b) {
-          var uA = isVolunteerUnavailableForWeek(a, w) ? 1 : 0;
-          var uB = isVolunteerUnavailableForWeek(b, w) ? 1 : 0;
-          if (uA !== uB) return uA - uB;
+          var bA = (a.suspended || isVolunteerUnavailableForWeek(a, w)) ? 1 : 0;
+          var bB = (b.suspended || isVolunteerUnavailableForWeek(b, w)) ? 1 : 0;
+          if (bA !== bB) return bA - bB;
           var vA = getCandidateViolations(weeks, weekIdx, a, otherVol, state.options, target).length;
           var vB = getCandidateViolations(weeks, weekIdx, b, otherVol, state.options, target).length;
           if (vA !== vB) return vA - vB;
@@ -3039,17 +3121,18 @@
             listEl.innerHTML = '<div style="text-align:center; padding:18px; color:#64748b; font-size:13px;">Nessun volontario disponibile. Aggiungi volontari nella scheda Volontari.</div>';
           } else {
             listEl.innerHTML = cands.map(function (v) {
-              var isUnavail = isVolunteerUnavailableForWeek(v, w);
+              var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w));
               var reasons = getCandidateViolations(weeks, weekIdx, v, otherVol, state.options, target);
               var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
-              var tags = (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
+              var tags = (v.suspended ? '<span class="badge badge-amber">Sospeso</span>' : '') +
+                (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
                 (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
                 (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
                 '<span class="badge ' + (shiftsInCycle === 0 ? 'badge-green' : 'badge-slate') + '">' + shiftsInCycle + (shiftsInCycle === 1 ? ' turno' : ' turni') + '</span>' +
                 reasons.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
-              return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + (isUnavail ? ' is-blocked' : '') + '" data-id="' + v.id + '">' +
+              return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + (isBlocked ? ' is-blocked' : '') + '" data-id="' + v.id + '">' +
                 '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(v.name) + '</div><div class="badges-row" style="margin-top:4px;">' + tags + '</div></div>' +
-                '<span class="candidate-status" style="color:' + (isUnavail ? '#dc2626' : '#2563eb') + ';">' + (isUnavail ? 'Bloccato' : 'Seleziona') + '</span>' +
+                '<span class="candidate-status" style="color:' + (isBlocked ? '#dc2626' : '#2563eb') + ';">' + (isBlocked ? 'Bloccato' : 'Seleziona') + '</span>' +
               '</button>';
             }).join('');
           }
@@ -3074,12 +3157,12 @@
         var weeks = getTargetWeeks(target);
         var w = weeks[assignContext.weekIdx];
         if (!w) return;
-        var key = assignContext.slotNum === 1 ? 'p1Id' : 'p2Id';
-        var prevId = w[key] || null;
-        var nextId = assignContext.selectedCandidateId;
-        var nextVol = getVolById(nextId);
-
-        // Guardia di sicurezza: blocco rigido per indisponibilità
+        // Guardia di sicurezza: blocco rigido per sospensione o indisponibilità
+        if (nextVol && nextVol.suspended) {
+          setAssignConflictBanner('Assegnazione bloccata: ' + nextVol.name + ' risulta sospeso / non attivo.', false, true);
+          showToast('Assegnazione bloccata: volontario sospeso.');
+          return;
+        }
         if (nextVol && isVolunteerUnavailableForWeek(nextVol, w)) {
           setAssignConflictBanner('Assegnazione bloccata: ' + nextVol.name + ' risulta indisponibile nel periodo selezionato.', false, true);
           showToast('Assegnazione bloccata: volontario indisponibile.');
@@ -3264,9 +3347,21 @@
         });
         on('btn-promote-approved', 'click', function () {
           if (!state.approvedNextCycle) return;
+          var archivedWeeks = cloneWeeks(state.activeWeeks);
+          var namesById = {};
+          archivedWeeks.forEach(function (w) {
+            if (w.p1Id) {
+              var v1 = getVolById(w.p1Id);
+              if (v1 && v1.name) { namesById[w.p1Id] = v1.name; w.p1Name = v1.name; }
+            }
+            if (w.p2Id) {
+              var v2 = getVolById(w.p2Id);
+              if (v2 && v2.name) { namesById[w.p2Id] = v2.name; w.p2Name = v2.name; }
+            }
+          });
           state.archivedCycles.push({
             id: 'arch_' + Date.now(), label: getBimonthLabelFromISO(state.activeStartDate),
-            startISO: state.activeStartDate, endISO: state.activeEndDate, weeks: state.activeWeeks
+            startISO: state.activeStartDate, endISO: state.activeEndDate, weeks: archivedWeeks, namesById: namesById
           });
           state.activeStartDate = state.approvedNextCycle.startISO;
           state.activeEndDate = state.approvedNextCycle.endISO;
@@ -3311,6 +3406,7 @@
         on('btn-cancel-delete-all-vols', 'click', closeDeleteAllVolsModal);
         on('delete-all-volunteers-modal', 'click', function (e) { if (e.target && e.target.id === 'delete-all-volunteers-modal') closeDeleteAllVolsModal(); });
         on('btn-confirm-delete-all-vols', 'click', function () {
+          snapshotAllArchivedCyclesNames();
           state.volunteers = [];
           syncGroupsFromVolunteers();
           markBackupChange();
@@ -3398,6 +3494,7 @@
             name: byId('vol-name').value.trim(),
             gender: byId('vol-gender').value,
             hasCar: byId('vol-car').checked,
+            suspended: Boolean(byId('vol-suspended') && byId('vol-suspended').checked),
             zone: zoneVal,
             family: familyVal,
             group: groupVal,
@@ -3449,6 +3546,7 @@
           var delBtn = e.target.closest('.btn-del-vol');
           if (delBtn) {
             var vid = delBtn.getAttribute('data-id');
+            snapshotAllArchivedCyclesNames();
             state.volunteers = state.volunteers.filter(function (v) { return v.id !== vid; });
             syncGroupsFromVolunteers();
             [state.activeWeeks, state.pendingDraft && state.pendingDraft.weeks, state.approvedNextCycle && state.approvedNextCycle.weeks].forEach(function (arr) {
@@ -3489,11 +3587,15 @@
             var otherId = assignContext.slotNum === 1 ? w.p2Id : w.p1Id;
             var otherVol = getVolById(otherId);
             var candVol = getVolById(pickedId);
+            var isSusp = Boolean(candVol && candVol.suspended);
             var isUnavail = Boolean(candVol && isVolunteerUnavailableForWeek(candVol, w));
             var reasons = getCandidateViolations(weeks, assignContext.weekIdx, candVol, otherVol, state.options, assignContext.target);
             var confirmBtn = byId('btn-confirm-assign');
 
-            if (isUnavail) {
+            if (isSusp) {
+              setAssignConflictBanner('Assegnazione bloccata: ' + (candVol ? candVol.name : 'Il volontario') + ' è sospeso / non attivo. Riattivalo dalla scheda Volontari per poterlo assegnare.', false, true);
+              if (confirmBtn) confirmBtn.disabled = true;
+            } else if (isUnavail) {
               setAssignConflictBanner('Assegnazione bloccata: ' + (candVol ? candVol.name : 'Il volontario') + ' ha un periodo di indisponibilità registrato in questa settimana. Scegli un altro volontario.', false, true);
               if (confirmBtn) confirmBtn.disabled = true;
             } else if (reasons.length > 0) {
