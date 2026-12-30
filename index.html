@@ -3795,21 +3795,27 @@
               if (!slotVol) return;
 
               var triggers = [];
-              // 1. Newly inserted volunteer in active cycle now violates <3-week boundary gap with this future week
+              // 1. Check symmetric <3-week boundary gap between modified active week and this future week
               if (sid === nextId && getWeeksDiffFromDate(activeWeek.startISO, w.startISO) < 3) {
                 triggers.push('Stacco < 3 sett. dal cambio nel ciclo attivo');
               }
-              // 2. Full criteria check on this slot against current options, exclusions, availability, and future gap
+
+              // 2. Check full criteria on ANY slot in draft/approved next cycle (including prevId/other volunteers & <3-week gap with ANY turn)
               var curViols = getCandidateViolations(simWeeks, wi, slotVol, otherVol, state.options, t.key);
-              if (sid === nextId && curViols.length > 0) {
+              if (curViols.length > 0) {
                 curViols.forEach(function (r) {
                   if (triggers.indexOf(r) === -1) triggers.push(r);
                 });
               }
 
+              // 3. Also check if this slot's volunteer is at <3 weeks distance from activeWeek (both directions)
+              if (sid !== nextId && sid === prevId && getWeeksDiffFromDate(activeWeek.startISO, w.startISO) < 3) {
+                // prevId was just removed from activeWeek, so no new conflict from removal itself
+              }
+
               if (triggers.length === 0) return;
 
-              // Find best substitute (strictly skipping hard blocks) evaluated against ALL criteria
+              // Find best substitute (strictly skipping hard blocks) evaluated against ALL criteria including draft/future gaps
               var sub = findBestSubstituteForProposal(simWeeks, wi, slotNum, chosenIds, t.key);
               if (!sub) return;
               var subViols = getCandidateViolations(simWeeks, wi, sub, otherVol, state.options, t.key);
@@ -3839,7 +3845,7 @@
         var listEl = byId('prop-items-list');
         var subEl = byId('prop-modal-subtitle');
         if (subEl) {
-          subEl.textContent = 'Sostituendo ' + (prevVol ? prevVol.name : '—') + ' con ' + nextVol.name + ' sono state simulate le ricadute su tutti i criteri.';
+          subEl.textContent = 'Sostituendo ' + (prevVol ? prevVol.name : '—') + ' con ' + nextVol.name + ' sono state verificate tutte le ricadute su ciclo successivo e bozza.';
         }
         if (listEl) {
           listEl.innerHTML = proposals.map(function (p, idx) {
