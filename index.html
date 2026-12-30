@@ -1550,6 +1550,9 @@
         </div>
         <button id="btn-close-prop-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
       </div>
+      <div id="prop-none-selected-banner" class="amber-alert-box hidden" role="status">
+        <span>Nessuna proposta futura selezionata. Premendo il pulsante applicherai <strong>solo il cambio sul ciclo attivo</strong>.</span>
+      </div>
       <div id="prop-items-list" class="stack" style="gap:10px; max-height:50vh; overflow-y:auto;"></div>
       <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
         <button id="btn-ignore-prop" type="button" class="btn btn-secondary btn-sm">Annulla</button>
@@ -2383,6 +2386,29 @@
         return conflicts;
       }
 
+      function getThreeWeekBoundaryNotices(weeks, idx, v1, v2, target, activeWeeksOverride) {
+        var notices = [];
+        if (!Array.isArray(weeks) || !weeks[idx]) return notices;
+        var curWeek = weeks[idx];
+        var adj = getAdjacentWeeksForCycle(target, activeWeeksOverride);
+        var pair = [v1, v2].filter(Boolean);
+        pair.forEach(function (v) {
+          (adj.prior || []).forEach(function (pw, pIdx) {
+            if (pw && (pw.p1Id === v.id || pw.p2Id === v.id) && getWeeksDiffFromDate(curWeek.startISO, pw.startISO) === 3) {
+              var lbl = 'Bordo 3 sett. (' + v.name + ' · Ciclo prec. Sett. ' + (pIdx + 1) + ')';
+              if (notices.indexOf(lbl) === -1) notices.push(lbl);
+            }
+          });
+          (adj.next || []).forEach(function (nw, nIdx) {
+            if (nw && (nw.p1Id === v.id || nw.p2Id === v.id) && getWeeksDiffFromDate(curWeek.startISO, nw.startISO) === 3) {
+              var lbl = 'Bordo 3 sett. (' + v.name + ' · Ciclo succ. Sett. ' + (nIdx + 1) + ')';
+              if (notices.indexOf(lbl) === -1) notices.push(lbl);
+            }
+          });
+        });
+        return notices;
+      }
+
       function getPairViolations(weeks, idx, v1, v2, opts, target) {
         var res = [], o = opts || {};
         var pair = [v1, v2].filter(Boolean);
@@ -3021,8 +3047,12 @@
         var violations = getPairViolations(weeksArr, idx, v1, v2, state.options, target);
 
         var statusBadge = isComplete ? '<span class="badge badge-green">Completa</span>' : '<span class="badge badge-amber">Incompleta</span>';
-        var violHtml = violations.length > 0
-          ? '<div class="badges-row">' + violations.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('') + '</div>'
+        var borderNotices = getThreeWeekBoundaryNotices(weeksArr, idx, v1, v2, target);
+        var violHtml = (violations.length > 0 || borderNotices.length > 0)
+          ? '<div class="badges-row">' +
+              violations.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('') +
+              borderNotices.map(function (n) { return '<span class="badge badge-amber">ℹ ' + escapeHtml(n) + '</span>'; }).join('') +
+            '</div>'
           : '';
 
         function renderSlot(v, slotNum) {
@@ -3764,7 +3794,7 @@
         showToast('Turno aggiornato.');
       }
 
-      function findBestSubstituteForProposal(weeks, wIdx, slotNum, excludeIds, targetKey, activeWeeksOverride) {
+      function findBestSubstituteForProposal(weeks, wIdx, slotNum, excludeIds, targetKey, activeWeeksOverride, preferredPrevId) {
         var w = weeks[wIdx];
         if (!w) return null;
         var exSet = Array.isArray(excludeIds) ? excludeIds : [excludeIds];
@@ -3778,12 +3808,18 @@
           return true;
         });
         if (cands.length === 0) return null;
+        var prevHasZeroInActive = preferredPrevId && Array.isArray(activeWeeksOverride) && getOccInWeeks(preferredPrevId, activeWeeksOverride).length === 0;
         cands.sort(function (a, b) {
           var vA = getCandidateViolations(weeks, wIdx, a, otherVol, state.options, targetKey || 'approved', activeWeeksOverride).length;
           var vB = getCandidateViolations(weeks, wIdx, b, otherVol, state.options, targetKey || 'approved', activeWeeksOverride).length;
           if (vA !== vB) return vA - vB;
           var uA = getOccInWeeks(a.id, weeks).length;
           var uB = getOccInWeeks(b.id, weeks).length;
+          if (prevHasZeroInActive) {
+            var pA = (a.id === preferredPrevId && uA === 0) ? 1 : 0;
+            var pB = (b.id === preferredPrevId && uB === 0) ? 1 : 0;
+            if (pA !== pB) return pB - pA;
+          }
           if (uA !== uB) return uA - uB;
           return a.name.localeCompare(b.name, 'it');
         });
@@ -3808,51 +3844,74 @@
         targets.forEach(function (t) {
           var simWeeks = cloneWeeks(t.weeks);
           var chosenIds = [nextId];
+          var proposalBySlot = {};
+          var MAX_PASSES = 5;
+          var pass = 0;
+          var changed = true;
 
-          simWeeks.forEach(function (w, wi) {
-            [1, 2].forEach(function (slotNum) {
-              var sid = slotNum === 1 ? w.p1Id : w.p2Id;
-              if (!sid) return;
-              var slotVol = getVolById(sid);
-              var otherId = slotNum === 1 ? w.p2Id : w.p1Id;
-              var otherVol = getVolById(otherId);
-              if (!slotVol) return;
+          while (changed && pass < MAX_PASSES) {
+            changed = false;
+            pass++;
 
-              var triggers = [];
-              if (sid === nextId && getWeeksDiffFromDate(activeWeek.startISO, w.startISO) < 3) {
-                triggers.push('Stacco < 3 sett. dal cambio nel ciclo attivo');
-              }
+            simWeeks.forEach(function (w, wi) {
+              [1, 2].forEach(function (slotNum) {
+                var sid = slotNum === 1 ? w.p1Id : w.p2Id;
+                if (!sid) return;
+                var slotVol = getVolById(sid);
+                var otherId = slotNum === 1 ? w.p2Id : w.p1Id;
+                var otherVol = getVolById(otherId);
+                if (!slotVol) return;
 
-              var curViols = getCandidateViolations(simWeeks, wi, slotVol, otherVol, state.options, t.key, activeSource);
-              if (curViols.length > 0) {
-                curViols.forEach(function (r) {
-                  if (triggers.indexOf(r) === -1) triggers.push(r);
-                });
-              }
+                var triggers = [];
+                if (sid === nextId && getWeeksDiffFromDate(activeWeek.startISO, w.startISO) < 3) {
+                  triggers.push('Stacco < 3 sett. dal cambio nel ciclo attivo');
+                }
+                var curViols = getCandidateViolations(simWeeks, wi, slotVol, otherVol, state.options, t.key, activeSource);
+                if (curViols.length > 0) {
+                  curViols.forEach(function (r) {
+                    if (triggers.indexOf(r) === -1) triggers.push(r);
+                  });
+                }
 
-              if (triggers.length === 0) return;
+                if (triggers.length === 0) return;
 
-              var sub = findBestSubstituteForProposal(simWeeks, wi, slotNum, chosenIds, t.key, activeSource);
-              if (!sub) return;
-              var subViols = getCandidateViolations(simWeeks, wi, sub, otherVol, state.options, t.key, activeSource);
-              simWeeks[wi][slotNum === 1 ? 'p1Id' : 'p2Id'] = sub.id;
-              chosenIds.push(sub.id);
+                var sub = findBestSubstituteForProposal(simWeeks, wi, slotNum, chosenIds, t.key, activeSource, prevId);
+                if (!sub) return;
+                var subViols = getCandidateViolations(simWeeks, wi, sub, otherVol, state.options, t.key, activeSource);
+                simWeeks[wi][slotNum === 1 ? 'p1Id' : 'p2Id'] = sub.id;
+                chosenIds.push(sub.id);
 
-              proposals.push({
-                targetKey: t.key,
-                targetLabel: t.label,
-                weekIdx: wi,
-                weekLabel: 'Sett. ' + (wi + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')',
-                slotNum: slotNum,
-                fromId: sid,
-                fromName: slotVol.name,
-                toId: sub.id,
-                toName: sub.name,
-                reason: triggers.join(' · '),
-                violations: subViols
+                var slotKey = wi + '_' + slotNum;
+                var existing = proposalBySlot[slotKey];
+                var origId = existing ? existing.fromId : sid;
+                var origName = existing ? existing.fromName : slotVol.name;
+                var isRebalance = (prevId && sub.id === prevId && getOccInWeeks(prevId, activeSource).length === 0);
+                var reasonTxt = triggers.join(' · ') + (isRebalance ? ' · Riequilibrio uscente' : '');
+                if (pass > 1) reasonTxt += ' · Giro ' + pass;
+
+                var propObj = {
+                  targetKey: t.key,
+                  targetLabel: t.label,
+                  weekIdx: wi,
+                  weekLabel: 'Sett. ' + (wi + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')',
+                  slotNum: slotNum,
+                  fromId: origId,
+                  fromName: origName,
+                  toId: sub.id,
+                  toName: sub.name,
+                  reason: reasonTxt,
+                  violations: subViols
+                };
+                if (existing) {
+                  Object.assign(existing, propObj);
+                } else {
+                  proposalBySlot[slotKey] = propObj;
+                  proposals.push(propObj);
+                }
+                changed = true;
               });
             });
-          });
+          }
         });
 
         return proposals;
@@ -3886,6 +3945,21 @@
         }
         var modal = byId('propagation-modal');
         if (modal) modal.classList.add('open');
+        updatePropagationApplyButton();
+      }
+
+      function updatePropagationApplyButton() {
+        var btn = byId('btn-apply-prop');
+        var banner = byId('prop-none-selected-banner');
+        if (!btn) return;
+        var checkedCount = document.querySelectorAll('.chk-prop-item:checked').length;
+        if (checkedCount === 0 && pendingActiveChange) {
+          btn.textContent = 'Applica solo cambio ciclo attivo';
+          if (banner) banner.classList.remove('hidden');
+        } else {
+          btn.textContent = 'Applica cambi selezionati';
+          if (banner) banner.classList.add('hidden');
+        }
       }
 
       function closePropagationModal() {
@@ -4116,6 +4190,11 @@
         });
 
         // Propagation Proposal Modal
+        document.body.addEventListener('change', function (e) {
+          if (e.target && e.target.classList && e.target.classList.contains('chk-prop-item')) {
+            updatePropagationApplyButton();
+          }
+        });
         on('btn-close-prop-modal', 'click', closePropagationModal);
         on('btn-ignore-prop', 'click', closePropagationModal);
         on('propagation-modal', 'click', function (e) { if (e.target && e.target.id === 'propagation-modal') closePropagationModal(); });
@@ -4619,6 +4698,15 @@
           saveState(); applyPdfTheme(); showToast('Colori PDF ripristinati.');
         });
         on('btn-print-pdf', 'click', function () { renderPdfViews(); window.print(); });
+
+        // Guard against accidental page reload while a pending active change proposal is open
+        window.addEventListener('beforeunload', function (e) {
+          if (pendingActiveChange) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+          }
+        });
 
         // Escape key closes all modals and PDF color popover
         document.addEventListener('keydown', function (e) {
