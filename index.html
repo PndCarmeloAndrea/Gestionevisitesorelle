@@ -2210,6 +2210,13 @@
         return getBimonthBounds(y, idx);
       }
 
+      function getNextDraftBounds() {
+        if (hasApprovedNextCycle() && state.approvedNextCycle.startISO) {
+          return getNextBimonthBounds(state.approvedNextCycle.startISO);
+        }
+        return getNextBimonthBounds(state.activeStartDate);
+      }
+
       function buildWeeksBetween(startISO, endISO) {
         var start = parseISO(startISO), end = parseISO(endISO);
         if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end) return [];
@@ -2335,8 +2342,14 @@
       function getAdjacentWeeksForCycle(target, activeWeeksOverride) {
         var prior = [], next = [];
         if (!state) return { prior: prior, next: next };
-        if (target === 'approved' || target === 'draft') {
+        if (target === 'approved') {
           prior = Array.isArray(activeWeeksOverride) ? activeWeeksOverride : (Array.isArray(state.activeWeeks) ? state.activeWeeks : []);
+        } else if (target === 'draft') {
+          if (hasApprovedNextCycle() && state.pendingDraft && state.approvedNextCycle.startISO !== state.pendingDraft.startISO) {
+            prior = state.approvedNextCycle.weeks;
+          } else {
+            prior = Array.isArray(activeWeeksOverride) ? activeWeeksOverride : (Array.isArray(state.activeWeeks) ? state.activeWeeks : []);
+          }
         } else {
           if (Array.isArray(state.archivedCycles) && state.archivedCycles.length > 0) {
             var lastArch = state.archivedCycles[state.archivedCycles.length - 1];
@@ -3159,7 +3172,10 @@
           if (bDra) bDra.classList.add('is-current');
           var dw = state.pendingDraft.weeks || [];
           var draftSub = byId('draft-subtitle'), draftGrid = byId('draft-grid');
-          if (draftSub) draftSub.textContent = dw.length > 0 ? (state.pendingDraft.label + ' — ' + formatShortDate(dw[0].startISO) + ' – ' + formatShortDate(dw[dw.length - 1].endISO) + ' (' + dw.length + ' sett.)') : state.pendingDraft.label;
+          var sameAsApproved = hasApprovedNextCycle() && state.approvedNextCycle.startISO === state.pendingDraft.startISO;
+          if (draftSub) draftSub.textContent = dw.length > 0
+            ? (state.pendingDraft.label + ' — ' + formatShortDate(dw[0].startISO) + ' – ' + formatShortDate(dw[dw.length - 1].endISO) + ' (' + dw.length + ' sett.)' + (sameAsApproved ? ' · Stesso periodo del ciclo approvato' : ''))
+            : state.pendingDraft.label;
           if (draftGrid) draftGrid.innerHTML = dw.map(function (w, i) { return renderWeekCard(w, i, 'draft'); }).join('');
         } else {
           activeView = 'active';
@@ -3999,10 +4015,11 @@
           }
           setHomeFeedback('');
           if (!state.pendingDraft) {
-            var nb = getNextBimonthBounds(state.activeStartDate);
+            var nb = getNextDraftBounds();
+            var priorForDraft = hasApprovedNextCycle() ? state.approvedNextCycle.weeks : state.activeWeeks;
             state.pendingDraft = {
               startISO: nb.startISO, endISO: nb.endISO, label: nb.label,
-              weeks: generateRotation(buildWeeksBetween(nb.startISO, nb.endISO), state.volunteers, state.options, state.activeWeeks, [], 'draft')
+              weeks: generateRotation(buildWeeksBetween(nb.startISO, nb.endISO), state.volunteers, state.options, priorForDraft, [], 'draft')
             };
             saveState();
             showToast('Bozza ' + nb.label + ' creata.');
@@ -4102,7 +4119,8 @@
         on('btn-regenerate-draft', 'click', function () {
           if (!state.pendingDraft) return;
           if (state.volunteers.length < 2) { showToast('Servono almeno 2 volontari.'); return; }
-          state.pendingDraft.weeks = generateRotation(buildWeeksBetween(state.pendingDraft.startISO, state.pendingDraft.endISO), state.volunteers, state.options, state.activeWeeks, [], 'draft');
+          var priorForRegen = (hasApprovedNextCycle() && state.approvedNextCycle.startISO !== state.pendingDraft.startISO) ? state.approvedNextCycle.weeks : state.activeWeeks;
+          state.pendingDraft.weeks = generateRotation(buildWeeksBetween(state.pendingDraft.startISO, state.pendingDraft.endISO), state.volunteers, state.options, priorForRegen, [], 'draft');
           saveState(); renderAll(); showToast('Bozza rigenerata.');
         });
         on('btn-discard-draft', 'click', function () { state.pendingDraft = null; activeView = 'active'; saveState(); renderAll(); showToast('Bozza scartata.'); });
