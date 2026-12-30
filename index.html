@@ -764,6 +764,111 @@
     }
     .unavail-del:hover { color: #991b1b; }
 
+    /* Exclusion Box (Non abbinare con) */
+    .exclude-box {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-sizing: border-box;
+    }
+    .exclude-checklist {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .exclude-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .exclude-item:hover { background: #f1f5f9; }
+    .exclude-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .exclude-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--red-dark);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .exclude-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .exclude-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+    .exclude-del {
+      border: none;
+      background: transparent;
+      color: #dc2626;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .exclude-del:hover { color: #991b1b; }
+
+    /* Propagation Proposal Modal */
+    .prop-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .prop-item.has-warn {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+    }
+    .prop-item-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .prop-item-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
     /* Toast */
     #toast-box { position: fixed; top: 16px; right: 16px; z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
     .toast-item { background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); opacity: 0; transform: translateY(-6px); transition: opacity 0.2s ease, transform 0.2s ease; }
@@ -1365,6 +1470,16 @@
           <div id="vol-unavail-list" class="unavail-list"></div>
         </div>
 
+        <div class="exclude-box">
+          <div>
+            <div class="field-label" style="margin-bottom:2px; color:#0f172a;">Non abbinare con (bloccante e simmetrico)</div>
+            <div style="font-size:12px; color:#64748b;">Se selezioni un volontario, il divieto vale in entrambi i sensi sia nella generazione automatica sia nell'assegnazione manuale.</div>
+          </div>
+          <input id="vol-exclude-search" type="search" class="input" style="height:36px; font-size:13px;" placeholder="Cerca volontario da escludere..." aria-label="Cerca volontario da escludere" />
+          <div id="vol-exclude-tags" class="exclude-tags"></div>
+          <div id="vol-exclude-list" class="exclude-checklist"></div>
+        </div>
+
         <div>
           <label for="vol-notes" class="field-label">Note (facoltative)</label>
           <textarea id="vol-notes" rows="2" class="textarea" placeholder="Inserisci eventuali note o disponibilità particolari..."></textarea>
@@ -1411,6 +1526,34 @@
           <button id="btn-force-assign" type="button" class="btn btn-secondary btn-sm hidden" style="border-color:var(--amber-border); color:var(--amber); background:var(--amber-soft);">Assegna comunque</button>
           <button id="btn-confirm-assign" type="button" class="btn btn-primary btn-sm" disabled>Conferma sostituzione</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Propagation Proposal Modal (Active -> Approved Next / Draft) -->
+  <div id="propagation-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="prop-modal-title">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-head" style="align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="info-icon-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 id="prop-modal-title" class="card-title">Proposta aggiornamento ciclo successivo</h3>
+            <p id="prop-modal-subtitle" class="card-subtitle">È stato rilevato un impatto sul ciclo successivo o sulla bozza.</p>
+          </div>
+        </div>
+        <button id="btn-close-prop-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <div id="prop-items-list" class="stack" style="gap:10px; max-height:50vh; overflow-y:auto;"></div>
+      <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
+        <button id="btn-ignore-prop" type="button" class="btn btn-secondary btn-sm">Ignora</button>
+        <button id="btn-apply-prop" type="button" class="btn btn-primary btn-sm">Applica cambi selezionati</button>
       </div>
     </div>
   </div>
@@ -1669,6 +1812,8 @@
       var selectedPdfBimonthKey = '';
       var sortState = { key: 'name', dir: 'asc' };
       var modalUnavailablePeriods = [];
+      var modalExcludedIds = [];
+      var pendingPropagations = [];
       var pendingEncryptedPayload = null;
       var pdfNotesUndoStack = [];
       var pdfNotesRedoStack = [];
@@ -2167,6 +2312,13 @@
         return v1.gender === v2.gender;
       }
 
+      function areVolunteersExcluded(v1, v2) {
+        if (!v1 || !v2) return false;
+        var e1 = Array.isArray(v1.excludedIds) ? v1.excludedIds : [];
+        var e2 = Array.isArray(v2.excludedIds) ? v2.excludedIds : [];
+        return e1.indexOf(v2.id) !== -1 || e2.indexOf(v1.id) !== -1;
+      }
+
       function getOccInWeeks(volId, weeks) {
         var out = [];
         if (!volId || !Array.isArray(weeks)) return out;
@@ -2240,6 +2392,9 @@
         if (week && pair.some(function (v) { return isVolunteerUnavailableForWeek(v, week); })) {
           res.push('Indisponibile nel periodo');
         }
+        if (v1 && v2 && areVolunteersExcluded(v1, v2)) {
+          res.push('Esclusione reciproca (non abbinabili)');
+        }
         if (v1 && v2 && isSameFamily(v1, v2) && !o.preferFamily) {
           res.push('Stesso nucleo familiare');
         }
@@ -2268,6 +2423,9 @@
         }
         if (week && isVolunteerUnavailableForWeek(candidate, week)) {
           res.push('Indisponibile nel periodo');
+        }
+        if (otherVol && areVolunteersExcluded(candidate, otherVol)) {
+          res.push('Esclusione reciproca con ' + otherVol.name);
         }
         if (otherVol && isSameFamily(candidate, otherVol) && !o.preferFamily) {
           res.push('Stesso nucleo familiare');
@@ -2307,96 +2465,201 @@
         return map;
       }
 
-      function generateRotation(weeksTemplate, volunteers, opts, priorWeeks) {
-        var weeks = (weeksTemplate || []).map(function (w, i) {
+      function buildRotationHistoryMaps(excludeTarget) {
+        var sameWeekCounts = {};
+        var pairCounts = {};
+        function recordWeek(w, idx) {
+          if (!w) return;
+          var ids = [w.p1Id, w.p2Id].filter(Boolean);
+          ids.forEach(function (id) {
+            if (!sameWeekCounts[id]) sameWeekCounts[id] = {};
+            sameWeekCounts[id][idx] = (sameWeekCounts[id][idx] || 0) + 1;
+          });
+          if (w.p1Id && w.p2Id) {
+            var k = w.p1Id < w.p2Id ? (w.p1Id + '|' + w.p2Id) : (w.p2Id + '|' + w.p1Id);
+            pairCounts[k] = (pairCounts[k] || 0) + 1;
+          }
+        }
+        if (state) {
+          (state.archivedCycles || []).forEach(function (c) {
+            (c.weeks || []).forEach(recordWeek);
+          });
+          if (excludeTarget !== 'active') {
+            (state.activeWeeks || []).forEach(recordWeek);
+          }
+          if (excludeTarget !== 'approved' && state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks)) {
+            state.approvedNextCycle.weeks.forEach(recordWeek);
+          }
+        }
+        return { sameWeekCounts: sameWeekCounts, pairCounts: pairCounts };
+      }
+
+      function generateRotation(weeksTemplate, volunteers, opts, priorWeeks, nextWeeks, excludeTarget) {
+        var baseWeeks = (weeksTemplate || []).map(function (w, i) {
           return { weekNum: i + 1, startISO: w.startISO, endISO: w.endISO, p1Id: null, p2Id: null };
         });
-        if (!Array.isArray(volunteers) || volunteers.length < 2) return weeks;
+        if (!Array.isArray(volunteers) || volunteers.length < 2 || baseWeeks.length === 0) return baseWeeks;
 
+        var o = opts || {};
         var subsMap = getVolunteerSubstitutionsMap();
-        var used = {}, total = {}, subsCount = {}, last = {};
-        volunteers.forEach(function (v) {
-          used[v.id] = 0;
-          total[v.id] = 0;
-          subsCount[v.id] = subsMap[v.id] || 0;
-          last[v.id] = -10;
-        });
+        var history = buildRotationHistoryMaps(excludeTarget || '');
+        var sameWeekCounts = history.sameWeekCounts;
+        var pairCounts = history.pairCounts;
 
-        (priorWeeks || []).forEach(function (w, idx) {
-          [w.p1Id, w.p2Id].forEach(function (id) {
-            if (id && total[id] !== undefined) { total[id]++; last[id] = idx - priorWeeks.length; }
-          });
-        });
-
-        function hasSymmetricGapOk(volId, idx) {
-          for (var wi = 0; wi < weeks.length; wi++) {
+        function hasBoundaryGapOk(volId, curWeek, weeksArr, idx) {
+          for (var wi = 0; wi < weeksArr.length; wi++) {
             if (wi === idx) continue;
-            if ((weeks[wi].p1Id === volId || weeks[wi].p2Id === volId) && Math.abs(wi - idx) < 3) {
+            if ((weeksArr[wi].p1Id === volId || weeksArr[wi].p2Id === volId) && Math.abs(wi - idx) < 3) {
               return false;
             }
           }
-          if (idx - last[volId] < 3) return false;
+          var pwList = Array.isArray(priorWeeks) ? priorWeeks : [];
+          for (var pi = 0; pi < pwList.length; pi++) {
+            var pw = pwList[pi];
+            if (pw && (pw.p1Id === volId || pw.p2Id === volId) && getWeeksDiffFromDate(curWeek.startISO, pw.startISO) < 3) {
+              return false;
+            }
+          }
+          var nwList = Array.isArray(nextWeeks) ? nextWeeks : [];
+          for (var ni = 0; ni < nwList.length; ni++) {
+            var nw = nwList[ni];
+            if (nw && (nw.p1Id === volId || nw.p2Id === volId) && getWeeksDiffFromDate(curWeek.startISO, nw.startISO) < 3) {
+              return false;
+            }
+          }
           return true;
         }
 
-        for (var i = 0; i < weeks.length; i++) {
-          var p1Pool = volunteers.filter(function (v) {
-            if (v.suspended) return false;
-            if (isVolunteerUnavailableForWeek(v, weeks[i])) return false;
-            return opts.maxOncePerBimonth ? used[v.id] === 0 : true;
-          }).sort(function (a, b) {
-            var gA = hasSymmetricGapOk(a.id, i) ? 0 : 1;
-            var gB = hasSymmetricGapOk(b.id, i) ? 0 : 1;
-            if (gA !== gB) return gA - gB;
-            if (total[a.id] !== total[b.id]) return total[a.id] - total[b.id];
-            if (subsCount[a.id] !== subsCount[b.id]) return subsCount[a.id] - subsCount[b.id];
-            return Math.random() - 0.5;
-          });
-
-          var p1 = p1Pool[0] || null;
-          if (!p1) continue;
-
-          var p2Pool = volunteers.filter(function (v) {
-            if (v.id === p1.id) return false;
-            if (v.suspended) return false;
-            if (isVolunteerUnavailableForWeek(v, weeks[i])) return false;
-            if (opts.maxOncePerBimonth && used[v.id] > 0) return false;
-            return true;
-          }).sort(function (a, b) {
-            var sA = 0, sB = 0;
-            if (hasSymmetricGapOk(a.id, i)) sA += 100;
-            if (hasSymmetricGapOk(b.id, i)) sB += 100;
-            if (opts.sameGender) {
-              if (isGenderCompatible(p1, a)) sA += 80;
-              if (isGenderCompatible(p1, b)) sB += 80;
+        function scoreAttempt(weeksArr) {
+          var score = 0;
+          for (var i = 0; i < weeksArr.length; i++) {
+            var w = weeksArr[i];
+            var v1 = getVolById(w.p1Id), v2 = getVolById(w.p2Id);
+            if (v1) score += 200;
+            if (v2) score += 200;
+            if (v1 && v2) {
+              if (areVolunteersExcluded(v1, v2)) score -= 100000;
+              if (o.sameGender && !isGenderCompatible(v1, v2)) score -= 300;
+              if (o.requireCar && !v1.hasCar && !v2.hasCar) score -= 250;
+              if (o.preferFamily && isSameFamily(v1, v2)) score += 25;
+              if (o.preferZone && v1.zone && v1.zone === v2.zone) score += 15;
+              var pk = v1.id < v2.id ? (v1.id + '|' + v2.id) : (v2.id + '|' + v1.id);
+              score -= (pairCounts[pk] || 0) * 65;
             }
-            if (opts.requireCar && !p1.hasCar) {
-              if (a.hasCar) sA += 60;
-              if (b.hasCar) sB += 60;
-            }
-            if (opts.preferFamily) {
-              if (isSameFamily(p1, a)) sA += 25;
-              if (isSameFamily(p1, b)) sB += 25;
-            }
-            if (opts.preferZone && p1.zone) {
-              if (a.zone === p1.zone) sA += 15;
-              if (b.zone === p1.zone) sB += 15;
-            }
-            sA -= total[a.id] * 8 + subsCount[a.id] * 3;
-            sB -= total[b.id] * 8 + subsCount[b.id] * 3;
-            return sB - sA;
-          });
-
-          var p2 = p2Pool[0] || null;
-          weeks[i].p1Id = p1.id;
-          weeks[i].p2Id = p2 ? p2.id : null;
-          used[p1.id]++; total[p1.id]++; last[p1.id] = i;
-          if (p2) { used[p2.id]++; total[p2.id]++; last[p2.id] = i; }
+            [v1, v2].forEach(function (v) {
+              if (!v) return;
+              if (!hasBoundaryGapOk(v.id, w, weeksArr, i)) score -= 450;
+              var swc = (sameWeekCounts[v.id] && sameWeekCounts[v.id][i]) ? sameWeekCounts[v.id][i] : 0;
+              score -= swc * 140;
+            });
+          }
+          return score;
         }
-        return weeks;
+
+        var bestWeeks = null;
+        var bestScore = -Infinity;
+        var ATTEMPTS = 18;
+
+        for (var attempt = 0; attempt < ATTEMPTS; attempt++) {
+          var weeks = baseWeeks.map(function (w) {
+            return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: null, p2Id: null };
+          });
+          var used = {}, total = {}, subsCount = {};
+          volunteers.forEach(function (v) {
+            used[v.id] = 0;
+            total[v.id] = 0;
+            subsCount[v.id] = subsMap[v.id] || 0;
+          });
+          (priorWeeks || []).forEach(function (pw) {
+            if (!pw) return;
+            [pw.p1Id, pw.p2Id].forEach(function (id) { if (id && total[id] !== undefined) total[id]++; });
+          });
+
+          var weekOrder = weeks.map(function (_, idx) { return idx; });
+          for (var s = weekOrder.length - 1; s > 0; s--) {
+            var r = Math.floor(Math.random() * (s + 1));
+            var tmp = weekOrder[s]; weekOrder[s] = weekOrder[r]; weekOrder[r] = tmp;
+          }
+
+          for (var oi = 0; oi < weekOrder.length; oi++) {
+            var i = weekOrder[oi];
+            var curWeek = weeks[i];
+
+            var p1Pool = volunteers.filter(function (v) {
+              return !v.suspended && !isVolunteerUnavailableForWeek(v, curWeek);
+            });
+            if (p1Pool.length === 0) continue;
+
+            p1Pool.sort(function (a, b) {
+              var sA = Math.random() * 28;
+              var sB = Math.random() * 28;
+              if (o.maxOncePerBimonth && used[a.id] === 0) sA += 400;
+              if (o.maxOncePerBimonth && used[b.id] === 0) sB += 400;
+              if (hasBoundaryGapOk(a.id, curWeek, weeks, i)) sA += 350;
+              if (hasBoundaryGapOk(b.id, curWeek, weeks, i)) sB += 350;
+              var swA = (sameWeekCounts[a.id] && sameWeekCounts[a.id][i]) ? sameWeekCounts[a.id][i] : 0;
+              var swB = (sameWeekCounts[b.id] && sameWeekCounts[b.id][i]) ? sameWeekCounts[b.id][i] : 0;
+              sA -= swA * 120 + total[a.id] * 14 + subsCount[a.id] * 4;
+              sB -= swB * 120 + total[b.id] * 14 + subsCount[b.id] * 4;
+              return sB - sA;
+            });
+
+            var p1 = p1Pool[0];
+            if (!p1) continue;
+
+            var p2Pool = volunteers.filter(function (v) {
+              return v.id !== p1.id && !v.suspended && !isVolunteerUnavailableForWeek(v, curWeek) && !areVolunteersExcluded(p1, v);
+            });
+
+            p2Pool.sort(function (a, b) {
+              var sA = Math.random() * 24;
+              var sB = Math.random() * 24;
+              if (o.maxOncePerBimonth && used[a.id] === 0) sA += 400;
+              if (o.maxOncePerBimonth && used[b.id] === 0) sB += 400;
+              if (hasBoundaryGapOk(a.id, curWeek, weeks, i)) sA += 320;
+              if (hasBoundaryGapOk(b.id, curWeek, weeks, i)) sB += 320;
+              if (o.sameGender) {
+                if (isGenderCompatible(p1, a)) sA += 220;
+                if (isGenderCompatible(p1, b)) sB += 220;
+              }
+              if (o.requireCar && !p1.hasCar) {
+                if (a.hasCar) sA += 190;
+                if (b.hasCar) sB += 190;
+              }
+              if (o.preferFamily) {
+                if (isSameFamily(p1, a)) sA += 25;
+                if (isSameFamily(p1, b)) sB += 25;
+              }
+              if (o.preferZone && p1.zone) {
+                if (a.zone === p1.zone) sA += 15;
+                if (b.zone === p1.zone) sB += 15;
+              }
+              var swA = (sameWeekCounts[a.id] && sameWeekCounts[a.id][i]) ? sameWeekCounts[a.id][i] : 0;
+              var swB = (sameWeekCounts[b.id] && sameWeekCounts[b.id][i]) ? sameWeekCounts[b.id][i] : 0;
+              var pkA = p1.id < a.id ? (p1.id + '|' + a.id) : (a.id + '|' + p1.id);
+              var pkB = p1.id < b.id ? (p1.id + '|' + b.id) : (b.id + '|' + p1.id);
+              sA -= swA * 120 + (pairCounts[pkA] || 0) * 55 + total[a.id] * 12 + subsCount[a.id] * 4;
+              sB -= swB * 120 + (pairCounts[pkB] || 0) * 55 + total[b.id] * 12 + subsCount[b.id] * 4;
+              return sB - sA;
+            });
+
+            var p2 = p2Pool[0] || null;
+            curWeek.p1Id = p1.id;
+            curWeek.p2Id = p2 ? p2.id : null;
+            used[p1.id]++; total[p1.id]++;
+            if (p2) { used[p2.id]++; total[p2.id]++; }
+          }
+
+          var sc = scoreAttempt(weeks);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestWeeks = weeks;
+          }
+        }
+        return bestWeeks || baseWeeks;
       }
 
-      /* State Management */
+            /* State Management */
       function syncGroupsFromVolunteers() {
         var uniqueGroups = [], seen = {};
         (state.volunteers || []).forEach(function (v) {
@@ -2475,6 +2738,7 @@
           if (!Array.isArray(state.volunteers)) state.volunteers = [];
           state.volunteers = state.volunteers.map(function (v) {
             if (v && typeof v.suspended !== 'boolean') v.suspended = false;
+            if (v && !Array.isArray(v.excludedIds)) v.excludedIds = [];
             return v;
           });
           if (!state.options) state.options = { requireCar: true, preferZone: true, preferFamily: true, sameGender: true, maxOncePerBimonth: true };
@@ -2678,7 +2942,8 @@
             group: d.group,
             family: d.family,
             notes: '',
-            unavailablePeriods: []
+            unavailablePeriods: [],
+            excludedIds: []
           });
         });
         ensureLists();
@@ -2901,6 +3166,47 @@
         }).join('');
       }
 
+      function renderModalExclusions() {
+        var tagsEl = byId('vol-exclude-tags');
+        var listEl = byId('vol-exclude-list');
+        var searchEl = byId('vol-exclude-search');
+        var curId = byId('vol-id') ? byId('vol-id').value : '';
+        var q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
+
+        if (tagsEl) {
+          if (!modalExcludedIds || modalExcludedIds.length === 0) {
+            tagsEl.innerHTML = '';
+          } else {
+            tagsEl.innerHTML = modalExcludedIds.map(function (exId) {
+              var ev = getVolById(exId);
+              if (!ev) return '';
+              return '<span class="exclude-tag">' + escapeHtml(ev.name) +
+                ' <button type="button" class="exclude-del btn-remove-exclude" data-id="' + escapeHtml(exId) + '" aria-label="Rimuovi esclusione">&times;</button></span>';
+            }).join('');
+          }
+        }
+        if (listEl) {
+          var others = (state.volunteers || []).filter(function (v) {
+            if (curId && v.id === curId) return false;
+            if (!q) return true;
+            return ((v.name || '') + ' ' + (v.zone || '') + ' ' + (v.group || '')).toLowerCase().indexOf(q) !== -1;
+          }).sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
+
+          if (others.length === 0) {
+            listEl.innerHTML = '<div style="font-size:12px; color:#94a3b8; padding:6px;">Nessun altro volontario trovato.</div>';
+          } else {
+            listEl.innerHTML = others.map(function (v) {
+              var checked = modalExcludedIds.indexOf(v.id) !== -1;
+              return '<div class="exclude-item">' +
+                '<label><input type="checkbox" class="chk-vol-exclude" data-id="' + escapeHtml(v.id) + '"' + (checked ? ' checked' : '') + ' />' +
+                '<span style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(v.name) + '</span></label>' +
+                (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
+              '</div>';
+            }).join('');
+          }
+        }
+      }
+
       function openVolModal(volunteer) {
         var nz = byId('new-zone-row'); if (nz) nz.classList.add('hidden');
         var ng = byId('new-group-row'); if (ng) ng.classList.add('hidden');
@@ -2925,6 +3231,7 @@
           modalUnavailablePeriods = Array.isArray(volunteer.unavailablePeriods)
             ? volunteer.unavailablePeriods.map(function (p) { return { start: p.start, end: p.end }; })
             : [];
+          modalExcludedIds = Array.isArray(volunteer.excludedIds) ? volunteer.excludedIds.slice() : [];
           populateVolFormSelects(volunteer.zone, volunteer.group, volunteer.family || '');
         } else {
           if (title) title.textContent = 'Aggiungi volontario';
@@ -2935,9 +3242,12 @@
           if (suspChk) suspChk.checked = false;
           if (notesInp) notesInp.value = '';
           modalUnavailablePeriods = [];
+          modalExcludedIds = [];
           populateVolFormSelects('', '', '');
         }
+        var exSearch = byId('vol-exclude-search'); if (exSearch) exSearch.value = '';
         renderModalUnavailablePeriods();
+        renderModalExclusions();
         var modal = byId('vol-modal');
         if (modal) modal.classList.add('open');
         setTimeout(function () { if (nameInp) nameInp.focus(); }, 60);
@@ -3264,7 +3574,7 @@
 
         var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).filter(function (v) {
           if (!q) return true;
-          var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w));
+          var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w) || (otherVol && areVolunteersExcluded(v, otherVol)));
           var hay = [
             v.name || '',
             v.zone || '',
@@ -3275,8 +3585,8 @@
           ].join(' ').toLowerCase();
           return hay.indexOf(q) !== -1;
         }).sort(function (a, b) {
-          var bA = (a.suspended || isVolunteerUnavailableForWeek(a, w)) ? 1 : 0;
-          var bB = (b.suspended || isVolunteerUnavailableForWeek(b, w)) ? 1 : 0;
+          var bA = (a.suspended || isVolunteerUnavailableForWeek(a, w) || (otherVol && areVolunteersExcluded(a, otherVol))) ? 1 : 0;
+          var bB = (b.suspended || isVolunteerUnavailableForWeek(b, w) || (otherVol && areVolunteersExcluded(b, otherVol))) ? 1 : 0;
           if (bA !== bB) return bA - bB;
           var vA = getCandidateViolations(weeks, assignContext.weekIdx, a, otherVol, state.options, assignContext.target).length;
           var vB = getCandidateViolations(weeks, assignContext.weekIdx, b, otherVol, state.options, assignContext.target).length;
@@ -3297,7 +3607,7 @@
         }
 
         listEl.innerHTML = cands.map(function (v) {
-          var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w));
+          var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w) || (otherVol && areVolunteersExcluded(v, otherVol)));
           var isSel = assignContext.selectedCandidateId === v.id;
           var reasons = getCandidateViolations(weeks, assignContext.weekIdx, v, otherVol, state.options, assignContext.target);
           var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
@@ -3374,6 +3684,12 @@
           showToast('Assegnazione bloccata: volontario indisponibile.');
           return;
         }
+        var otherSlotVol = getVolById(assignContext.slotNum === 1 ? w.p2Id : w.p1Id);
+        if (nextVol && otherSlotVol && areVolunteersExcluded(nextVol, otherSlotVol)) {
+          setAssignConflictBanner('Assegnazione bloccata: esclusione reciproca tra ' + nextVol.name + ' e ' + otherSlotVol.name + '.', false, true);
+          showToast('Assegnazione bloccata: esclusione reciproca.');
+          return;
+        }
 
         if (prevId && prevId !== nextId && (target === 'active' || target === 'approved')) {
           if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
@@ -3398,9 +3714,116 @@
         if (target === 'active') saveCurrentCycleToMap();
         markBackupChange();
         saveState();
+        var changedWeekIdx = assignContext.weekIdx;
         closeAssignModal();
         renderAll();
         showToast('Turno aggiornato.');
+        if (target === 'active' && prevId && prevId !== nextId) {
+          checkAndOpenPropagationModal(prevId, nextId, changedWeekIdx);
+        }
+      }
+
+      function findBestSubstituteForProposal(weeks, wIdx, slotNum, excludeId) {
+        var w = weeks[wIdx];
+        if (!w) return null;
+        var otherVol = getVolById(slotNum === 1 ? w.p2Id : w.p1Id);
+        var cands = (state.volunteers || []).filter(function (v) {
+          if (v.id === excludeId) return false;
+          if (otherVol && v.id === otherVol.id) return false;
+          if (v.suspended) return false;
+          if (isVolunteerUnavailableForWeek(v, w)) return false;
+          if (otherVol && areVolunteersExcluded(v, otherVol)) return false;
+          return true;
+        });
+        if (cands.length === 0) return null;
+        cands.sort(function (a, b) {
+          var vA = getCandidateViolations(weeks, wIdx, a, otherVol, state.options, 'approved').length;
+          var vB = getCandidateViolations(weeks, wIdx, b, otherVol, state.options, 'approved').length;
+          if (vA !== vB) return vA - vB;
+          var uA = getOccInWeeks(a.id, weeks).length;
+          var uB = getOccInWeeks(b.id, weeks).length;
+          if (uA !== uB) return uA - uB;
+          return a.name.localeCompare(b.name, 'it');
+        });
+        return cands[0];
+      }
+
+      function checkAndOpenPropagationModal(prevId, nextId, activeWeekIdx) {
+        var proposals = [];
+        var activeWeek = state.activeWeeks && state.activeWeeks[activeWeekIdx];
+        var nextVol = getVolById(nextId);
+        var prevVol = getVolById(prevId);
+        if (!activeWeek || !nextVol) return;
+
+        var targets = [];
+        if (state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks) && state.approvedNextCycle.weeks.length > 0) {
+          targets.push({ key: 'approved', label: 'Ciclo successivo approvato', weeks: state.approvedNextCycle.weeks });
+        }
+        if (state.pendingDraft && Array.isArray(state.pendingDraft.weeks) && state.pendingDraft.weeks.length > 0) {
+          targets.push({ key: 'draft', label: 'Bozza ciclo successivo', weeks: state.pendingDraft.weeks });
+        }
+
+        targets.forEach(function (t) {
+          t.weeks.forEach(function (w, wi) {
+            [1, 2].forEach(function (slotNum) {
+              var sid = slotNum === 1 ? w.p1Id : w.p2Id;
+              if (sid === nextId && getWeeksDiffFromDate(activeWeek.startISO, w.startISO) < 3) {
+                var sub = findBestSubstituteForProposal(t.weeks, wi, slotNum, nextId);
+                if (sub) {
+                  var otherV = getVolById(slotNum === 1 ? w.p2Id : w.p1Id);
+                  var viols = getCandidateViolations(t.weeks, wi, sub, otherV, state.options, t.key);
+                  proposals.push({
+                    targetKey: t.key,
+                    targetLabel: t.label,
+                    weekIdx: wi,
+                    weekLabel: 'Sett. ' + (wi + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')',
+                    slotNum: slotNum,
+                    fromId: nextId,
+                    fromName: nextVol.name,
+                    toId: sub.id,
+                    toName: sub.name,
+                    reason: 'Stacco < 3 sett. dopo il cambio in ciclo attivo',
+                    violations: viols
+                  });
+                }
+              }
+            });
+          });
+        });
+
+        if (proposals.length === 0) return;
+        pendingPropagations = proposals;
+        var listEl = byId('prop-items-list');
+        var subEl = byId('prop-modal-subtitle');
+        if (subEl) {
+          subEl.textContent = 'Sostituendo ' + (prevVol ? prevVol.name : '—') + ' con ' + nextVol.name + ' si è creato un impatto di stacco.';
+        }
+        if (listEl) {
+          listEl.innerHTML = proposals.map(function (p, idx) {
+            var warnHtml = p.violations.length > 0
+              ? '<div class="badges-row" style="margin-top:4px;">' + p.violations.map(function (r) { return '<span class="badge badge-amber">⚠ ' + escapeHtml(r) + '</span>'; }).join('') + '</div>'
+              : '<div class="badges-row" style="margin-top:4px;"><span class="badge badge-green">Tutti i criteri rispettati</span></div>';
+            return '<div class="prop-item' + (p.violations.length > 0 ? ' has-warn' : '') + '">' +
+              '<label class="prop-item-check">' +
+                '<input type="checkbox" class="chk-prop-item" data-idx="' + idx + '" checked />' +
+                '<div>' +
+                  '<div style="font-weight:700;">' + escapeHtml(p.targetLabel) + ' · ' + escapeHtml(p.weekLabel) + '</div>' +
+                  '<div>' + escapeHtml(p.reason) + '</div>' +
+                  '<div style="margin-top:3px;"><strong>' + escapeHtml(p.fromName) + '</strong> &rarr; <strong>' + escapeHtml(p.toName) + '</strong></div>' +
+                  warnHtml +
+                '</div>' +
+              '</label>' +
+            '</div>';
+          }).join('');
+        }
+        var modal = byId('propagation-modal');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closePropagationModal() {
+        var modal = byId('propagation-modal');
+        if (modal) modal.classList.remove('open');
+        pendingPropagations = [];
       }
 
       /* Event Bindings */
@@ -3436,7 +3859,7 @@
             var nb = getNextBimonthBounds(state.activeStartDate);
             state.pendingDraft = {
               startISO: nb.startISO, endISO: nb.endISO, label: nb.label,
-              weeks: generateRotation(buildWeeksBetween(nb.startISO, nb.endISO), state.volunteers, state.options, state.activeWeeks)
+              weeks: generateRotation(buildWeeksBetween(nb.startISO, nb.endISO), state.volunteers, state.options, state.activeWeeks, [], 'draft')
             };
             saveState();
             showToast('Bozza ' + nb.label + ' creata.');
@@ -3496,7 +3919,7 @@
             showToast('Servono almeno 2 volontari per generare i turni.');
             return;
           }
-          var generated = generateRotation(buildWeeksBetween(state.activeStartDate, state.activeEndDate), state.volunteers, state.options, []);
+          var generated = generateRotation(buildWeeksBetween(state.activeStartDate, state.activeEndDate), state.volunteers, state.options, (state.archivedCycles && state.archivedCycles.length > 0 ? state.archivedCycles[state.archivedCycles.length - 1].weeks : []), (state.approvedNextCycle ? state.approvedNextCycle.weeks : []), 'active');
           if (!generated.some(function (w) { return Boolean(w.p1Id || w.p2Id); })) {
             setHomeFeedback('Nessun volontario idoneo trovato per le date selezionate. Controlla i periodi di indisponibilità nella scheda Volontari.');
             showToast('Nessun turno assegnabile per queste date.');
@@ -3536,7 +3959,7 @@
         on('btn-regenerate-draft', 'click', function () {
           if (!state.pendingDraft) return;
           if (state.volunteers.length < 2) { showToast('Servono almeno 2 volontari.'); return; }
-          state.pendingDraft.weeks = generateRotation(buildWeeksBetween(state.pendingDraft.startISO, state.pendingDraft.endISO), state.volunteers, state.options, state.activeWeeks);
+          state.pendingDraft.weeks = generateRotation(buildWeeksBetween(state.pendingDraft.startISO, state.pendingDraft.endISO), state.volunteers, state.options, state.activeWeeks, [], 'draft');
           saveState(); renderAll(); showToast('Bozza rigenerata.');
         });
         on('btn-discard-draft', 'click', function () { state.pendingDraft = null; activeView = 'active'; saveState(); renderAll(); showToast('Bozza scartata.'); });
@@ -3599,6 +4022,52 @@
           if (sEl) sEl.value = '';
           if (eEl) eEl.value = '';
           renderModalUnavailablePeriods();
+        });
+
+        // Exclusion selector events inside Volunteer Modal
+        on('vol-exclude-search', 'input', renderModalExclusions);
+        document.body.addEventListener('change', function (e) {
+          var chk = e.target.closest('.chk-vol-exclude');
+          if (!chk) return;
+          var exId = chk.getAttribute('data-id');
+          if (!exId) return;
+          if (chk.checked) {
+            if (modalExcludedIds.indexOf(exId) === -1) modalExcludedIds.push(exId);
+          } else {
+            modalExcludedIds = modalExcludedIds.filter(function (x) { return x !== exId; });
+          }
+          renderModalExclusions();
+        });
+        document.body.addEventListener('click', function (e) {
+          var remEx = e.target.closest('.btn-remove-exclude');
+          if (!remEx) return;
+          var exId = remEx.getAttribute('data-id');
+          modalExcludedIds = modalExcludedIds.filter(function (x) { return x !== exId; });
+          renderModalExclusions();
+        });
+
+        // Propagation Proposal Modal
+        on('btn-close-prop-modal', 'click', closePropagationModal);
+        on('btn-ignore-prop', 'click', closePropagationModal);
+        on('propagation-modal', 'click', function (e) { if (e.target && e.target.id === 'propagation-modal') closePropagationModal(); });
+        on('btn-apply-prop', 'click', function () {
+          var applied = 0;
+          document.querySelectorAll('.chk-prop-item:checked').forEach(function (chk) {
+            var idx = Number(chk.getAttribute('data-idx'));
+            var p = pendingPropagations[idx];
+            if (!p) return;
+            var weeks = getTargetWeeks(p.targetKey);
+            if (!weeks || !weeks[p.weekIdx]) return;
+            weeks[p.weekIdx][p.slotNum === 1 ? 'p1Id' : 'p2Id'] = p.toId;
+            applied++;
+          });
+          if (applied > 0) {
+            markBackupChange();
+            saveState();
+            renderAll();
+            showToast(applied === 1 ? '1 cambio applicato al ciclo successivo.' : (applied + ' cambi applicati al ciclo successivo.'));
+          }
+          closePropagationModal();
         });
 
         // Delete All Volunteers Modal
@@ -3698,11 +4167,20 @@
             family: familyVal,
             group: groupVal,
             notes: byId('vol-notes').value.trim(),
-            unavailablePeriods: modalUnavailablePeriods.map(function (p) { return { start: p.start, end: p.end }; })
+            unavailablePeriods: modalUnavailablePeriods.map(function (p) { return { start: p.start, end: p.end }; }),
+            excludedIds: modalExcludedIds.slice()
           };
           if (!obj.name) return;
           if (id) state.volunteers = state.volunteers.map(function (v) { return v.id === id ? obj : v; });
           else state.volunteers.push(obj);
+          state.volunteers.forEach(function (v) {
+            if (v.id === obj.id) return;
+            if (!Array.isArray(v.excludedIds)) v.excludedIds = [];
+            var shouldExclude = obj.excludedIds.indexOf(v.id) !== -1;
+            var curIdx = v.excludedIds.indexOf(obj.id);
+            if (shouldExclude && curIdx === -1) v.excludedIds.push(obj.id);
+            if (!shouldExclude && curIdx !== -1) v.excludedIds.splice(curIdx, 1);
+          });
           syncGroupsFromVolunteers();
           setHomeFeedback('');
           markBackupChange();
@@ -3747,6 +4225,9 @@
             var vid = delBtn.getAttribute('data-id');
             snapshotAllArchivedCyclesNames();
             state.volunteers = state.volunteers.filter(function (v) { return v.id !== vid; });
+            state.volunteers.forEach(function (v) {
+              if (Array.isArray(v.excludedIds)) v.excludedIds = v.excludedIds.filter(function (eid) { return eid !== vid; });
+            });
             syncGroupsFromVolunteers();
             [state.activeWeeks, state.pendingDraft && state.pendingDraft.weeks, state.approvedNextCycle && state.approvedNextCycle.weeks].forEach(function (arr) {
               if (!arr) return;
@@ -3795,6 +4276,7 @@
             var candVol = getVolById(pickedId);
             var isSusp = Boolean(candVol && candVol.suspended);
             var isUnavail = Boolean(candVol && isVolunteerUnavailableForWeek(candVol, w));
+            var isExcl = Boolean(candVol && otherVol && areVolunteersExcluded(candVol, otherVol));
             var reasons = getCandidateViolations(weeks, assignContext.weekIdx, candVol, otherVol, state.options, assignContext.target);
             var confirmBtn = byId('btn-confirm-assign');
 
@@ -3803,6 +4285,9 @@
               if (confirmBtn) confirmBtn.disabled = true;
             } else if (isUnavail) {
               setAssignConflictBanner('Assegnazione bloccata: ' + (candVol ? candVol.name : 'Il volontario') + ' ha un periodo di indisponibilità registrato in questa settimana. Scegli un altro volontario.', false, true);
+              if (confirmBtn) confirmBtn.disabled = true;
+            } else if (isExcl) {
+              setAssignConflictBanner('Assegnazione bloccata: esclusione reciproca tra ' + candVol.name + ' e ' + otherVol.name + '. Impossibile abbinarli.', false, true);
               if (confirmBtn) confirmBtn.disabled = true;
             } else if (reasons.length > 0) {
               setAssignConflictBanner('Attenzione: ' + (candVol ? candVol.name : 'Il volontario') + ' presenta conflitti (' + reasons.join('; ') + '). Puoi scegliere un altro volontario oppure usare "Assegna comunque".', true, false);
@@ -4047,6 +4532,7 @@
           closeDemoProfilesModal();
           closeEncryptBackupModal();
           closeDecryptBackupModal();
+          closePropagationModal();
         });
       }
 
