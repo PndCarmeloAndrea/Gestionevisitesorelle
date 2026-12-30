@@ -1767,7 +1767,7 @@
       'use strict';
 
       /* Constants */
-      var STORAGE_KEY = 'programma_visite_v2_2';
+      var STORAGE_KEY = 'programma_visite_v2_4_clean';
       var BACKUP_ENC_FORMAT = 'programma_visite_enc_v1';
       var BACKUP_PBKDF2_ITERATIONS = 250000;
       var MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -1814,6 +1814,7 @@
       var modalUnavailablePeriods = [];
       var modalExcludedIds = [];
       var pendingPropagations = [];
+      var pendingActiveChange = null;
       var pendingEncryptedPayload = null;
       var pdfNotesUndoStack = [];
       var pdfNotesRedoStack = [];
@@ -2328,11 +2329,11 @@
         return out;
       }
 
-      function getAdjacentWeeksForCycle(target) {
+      function getAdjacentWeeksForCycle(target, activeWeeksOverride) {
         var prior = [], next = [];
         if (!state) return { prior: prior, next: next };
         if (target === 'approved' || target === 'draft') {
-          prior = Array.isArray(state.activeWeeks) ? state.activeWeeks : [];
+          prior = Array.isArray(activeWeeksOverride) ? activeWeeksOverride : (Array.isArray(state.activeWeeks) ? state.activeWeeks : []);
         } else {
           if (Array.isArray(state.archivedCycles) && state.archivedCycles.length > 0) {
             var lastArch = state.archivedCycles[state.archivedCycles.length - 1];
@@ -2351,7 +2352,7 @@
         return Math.round(Math.abs(dA.getTime() - dB.getTime()) / (7 * 86400000));
       }
 
-      function getGapConflictsForVolunteer(volId, weeks, idx, target) {
+      function getGapConflictsForVolunteer(volId, weeks, idx, target, activeWeeksOverride) {
         var conflicts = [];
         if (!volId || !Array.isArray(weeks) || !weeks[idx]) return conflicts;
         var curWeek = weeks[idx];
@@ -2367,7 +2368,7 @@
         }
 
         // Cross-cycle boundary spacing check
-        var adj = getAdjacentWeeksForCycle(target);
+        var adj = getAdjacentWeeksForCycle(target, activeWeeksOverride);
         (adj.prior || []).forEach(function (pw, pIdx) {
           if (pw && (pw.p1Id === volId || pw.p2Id === volId) && getWeeksDiffFromDate(curWeek.startISO, pw.startISO) < 3) {
             conflicts.push({ label: 'Ciclo prec. Sett. ' + (pIdx + 1), direction: 'prima', isExternal: true });
@@ -2413,7 +2414,7 @@
         return res;
       }
 
-      function getCandidateViolations(weeks, idx, candidate, otherVol, opts, target) {
+      function getCandidateViolations(weeks, idx, candidate, otherVol, opts, target, activeWeeksOverride) {
         if (!candidate) return [];
         var o = opts || {};
         var res = [];
@@ -2440,7 +2441,7 @@
         if (o.requireCar && otherVol && !candidate.hasCar && !otherVol.hasCar) {
           res.push('Nessuna auto nella coppia');
         }
-        var gapConflicts = getGapConflictsForVolunteer(candidate.id, weeks, idx, target);
+        var gapConflicts = getGapConflictsForVolunteer(candidate.id, weeks, idx, target, activeWeeksOverride);
         if (gapConflicts.length > 0) {
           var gapLabels = gapConflicts.map(function (c) { return c.label + ' (' + c.direction + ')'; }).join(', ');
           res.push('Impatto globale: stacco < 3 sett. con ' + gapLabels);
@@ -3707,9 +3708,37 @@
           return;
         }
 
+        var changedWeekIdx = assignContext.weekIdx;
+        var slotNum = assignContext.slotNum;
+        var prevVol = prevId ? getVolById(prevId) : null;
+
+        // If replacing a volunteer on the active cycle, simulate propagation BEFORE mutating state
+        if (target === 'active' && prevId && prevId !== nextId) {
+          var simActiveWeeks = cloneWeeks(state.activeWeeks);
+          if (simActiveWeeks[changedWeekIdx]) simActiveWeeks[changedWeekIdx][key] = nextId;
+          var proposals = buildPropagationProposals(prevId, nextId, changedWeekIdx, simActiveWeeks);
+          if (proposals.length > 0) {
+            pendingActiveChange = {
+              target: target,
+              weekIdx: changedWeekIdx,
+              slotNum: slotNum,
+              key: key,
+              prevId: prevId,
+              prevName: prevVol ? prevVol.name : '—',
+              nextId: nextId,
+              nextName: nextVol ? nextVol.name : '—',
+              weekStartISO: w.startISO,
+              weekEndISO: w.endISO,
+              weekLabel: 'Sett. ' + (changedWeekIdx + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')'
+            };
+            closeAssignModal();
+            openPropagationModal(proposals, prevVol, nextVol);
+            return;
+          }
+        }
+
         if (prevId && prevId !== nextId && (target === 'active' || target === 'approved')) {
           if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
-          var prevVol = getVolById(prevId);
           state.substitutionsHistory.push({
             id: 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
             dateISO: toISO(new Date()),
@@ -3718,7 +3747,7 @@
               ? ('Ciclo approvato · ' + (state.approvedNextCycle ? state.approvedNextCycle.label : getBimonthLabelFromISO(w.startISO)))
               : ('Ciclo attivo · ' + getBimonthLabelFromISO(state.activeStartDate)),
             bimonthKey: getBimonthKeyFromISO(w.startISO),
-            weekLabel: 'Sett. ' + (assignContext.weekIdx + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')',
+            weekLabel: 'Sett. ' + (changedWeekIdx + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')',
             fromId: prevId,
             fromName: prevVol ? prevVol.name : '—',
             toId: nextId,
@@ -3730,16 +3759,12 @@
         if (target === 'active') saveCurrentCycleToMap();
         markBackupChange();
         saveState();
-        var changedWeekIdx = assignContext.weekIdx;
         closeAssignModal();
         renderAll();
         showToast('Turno aggiornato.');
-        if (target === 'active' && prevId && prevId !== nextId) {
-          checkAndOpenPropagationModal(prevId, nextId, changedWeekIdx);
-        }
       }
 
-      function findBestSubstituteForProposal(weeks, wIdx, slotNum, excludeIds, targetKey) {
+      function findBestSubstituteForProposal(weeks, wIdx, slotNum, excludeIds, targetKey, activeWeeksOverride) {
         var w = weeks[wIdx];
         if (!w) return null;
         var exSet = Array.isArray(excludeIds) ? excludeIds : [excludeIds];
@@ -3754,8 +3779,8 @@
         });
         if (cands.length === 0) return null;
         cands.sort(function (a, b) {
-          var vA = getCandidateViolations(weeks, wIdx, a, otherVol, state.options, targetKey || 'approved').length;
-          var vB = getCandidateViolations(weeks, wIdx, b, otherVol, state.options, targetKey || 'approved').length;
+          var vA = getCandidateViolations(weeks, wIdx, a, otherVol, state.options, targetKey || 'approved', activeWeeksOverride).length;
+          var vB = getCandidateViolations(weeks, wIdx, b, otherVol, state.options, targetKey || 'approved', activeWeeksOverride).length;
           if (vA !== vB) return vA - vB;
           var uA = getOccInWeeks(a.id, weeks).length;
           var uB = getOccInWeeks(b.id, weeks).length;
@@ -3765,12 +3790,12 @@
         return cands[0];
       }
 
-      function checkAndOpenPropagationModal(prevId, nextId, activeWeekIdx) {
+      function buildPropagationProposals(prevId, nextId, activeWeekIdx, simActiveWeeks) {
         var proposals = [];
-        var activeWeek = state.activeWeeks && state.activeWeeks[activeWeekIdx];
+        var activeSource = Array.isArray(simActiveWeeks) ? simActiveWeeks : state.activeWeeks;
+        var activeWeek = activeSource && activeSource[activeWeekIdx];
         var nextVol = getVolById(nextId);
-        var prevVol = getVolById(prevId);
-        if (!activeWeek || !nextVol) return;
+        if (!activeWeek || !nextVol) return proposals;
 
         var targets = [];
         if (state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks) && state.approvedNextCycle.weeks.length > 0) {
@@ -3781,7 +3806,6 @@
         }
 
         targets.forEach(function (t) {
-          // Work on a cloned copy so nothing is ever mutated before the user clicks "Applica cambi selezionati"
           var simWeeks = cloneWeeks(t.weeks);
           var chosenIds = [nextId];
 
@@ -3795,31 +3819,22 @@
               if (!slotVol) return;
 
               var triggers = [];
-              // 1. Check symmetric <3-week boundary gap between modified active week and this future week
               if (sid === nextId && getWeeksDiffFromDate(activeWeek.startISO, w.startISO) < 3) {
                 triggers.push('Stacco < 3 sett. dal cambio nel ciclo attivo');
               }
 
-              // 2. Check full criteria on ANY slot in draft/approved next cycle (including prevId/other volunteers & <3-week gap with ANY turn)
-              var curViols = getCandidateViolations(simWeeks, wi, slotVol, otherVol, state.options, t.key);
+              var curViols = getCandidateViolations(simWeeks, wi, slotVol, otherVol, state.options, t.key, activeSource);
               if (curViols.length > 0) {
                 curViols.forEach(function (r) {
                   if (triggers.indexOf(r) === -1) triggers.push(r);
                 });
               }
 
-              // 3. Also check if this slot's volunteer is at <3 weeks distance from activeWeek (both directions)
-              if (sid !== nextId && sid === prevId && getWeeksDiffFromDate(activeWeek.startISO, w.startISO) < 3) {
-                // prevId was just removed from activeWeek, so no new conflict from removal itself
-              }
-
               if (triggers.length === 0) return;
 
-              // Find best substitute (strictly skipping hard blocks) evaluated against ALL criteria including draft/future gaps
-              var sub = findBestSubstituteForProposal(simWeeks, wi, slotNum, chosenIds, t.key);
+              var sub = findBestSubstituteForProposal(simWeeks, wi, slotNum, chosenIds, t.key, activeSource);
               if (!sub) return;
-              var subViols = getCandidateViolations(simWeeks, wi, sub, otherVol, state.options, t.key);
-              // Update only the in-memory simulation so subsequent proposals don't reuse the same person improperly
+              var subViols = getCandidateViolations(simWeeks, wi, sub, otherVol, state.options, t.key, activeSource);
               simWeeks[wi][slotNum === 1 ? 'p1Id' : 'p2Id'] = sub.id;
               chosenIds.push(sub.id);
 
@@ -3840,12 +3855,16 @@
           });
         });
 
-        if (proposals.length === 0) return;
+        return proposals;
+      }
+
+      function openPropagationModal(proposals, prevVol, nextVol) {
+        if (!proposals || proposals.length === 0) return;
         pendingPropagations = proposals;
         var listEl = byId('prop-items-list');
         var subEl = byId('prop-modal-subtitle');
         if (subEl) {
-          subEl.textContent = 'Sostituendo ' + (prevVol ? prevVol.name : '—') + ' con ' + nextVol.name + ' sono state verificate tutte le ricadute su ciclo successivo e bozza.';
+          subEl.textContent = 'Sostituendo ' + (prevVol ? prevVol.name : '—') + ' con ' + (nextVol ? nextVol.name : '—') + ' nel ciclo attivo sono state rilevate queste ricadute. Il cambio verrà salvato solo se clicchi «Applica cambi selezionati».';
         }
         if (listEl) {
           listEl.innerHTML = proposals.map(function (p, idx) {
@@ -3869,10 +3888,11 @@
         if (modal) modal.classList.add('open');
       }
 
-            function closePropagationModal() {
+      function closePropagationModal() {
         var modal = byId('propagation-modal');
         if (modal) modal.classList.remove('open');
         pendingPropagations = [];
+        pendingActiveChange = null;
       }
 
       /* Event Bindings */
@@ -4100,6 +4120,30 @@
         on('btn-ignore-prop', 'click', closePropagationModal);
         on('propagation-modal', 'click', function (e) { if (e.target && e.target.id === 'propagation-modal') closePropagationModal(); });
         on('btn-apply-prop', 'click', function () {
+          var activeApplied = false;
+          if (pendingActiveChange) {
+            var ac = pendingActiveChange;
+            var activeW = state.activeWeeks && state.activeWeeks[ac.weekIdx];
+            if (activeW) {
+              if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
+              state.substitutionsHistory.push({
+                id: 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                dateISO: toISO(new Date()),
+                cycleType: 'active',
+                cycleLabel: 'Ciclo attivo · ' + getBimonthLabelFromISO(state.activeStartDate),
+                bimonthKey: getBimonthKeyFromISO(ac.weekStartISO),
+                weekLabel: ac.weekLabel,
+                fromId: ac.prevId,
+                fromName: ac.prevName,
+                toId: ac.nextId,
+                toName: ac.nextName,
+                type: 'Sostituzione manuale'
+              });
+              activeW[ac.key] = ac.nextId;
+              saveCurrentCycleToMap();
+              activeApplied = true;
+            }
+          }
           var applied = 0;
           document.querySelectorAll('.chk-prop-item:checked').forEach(function (chk) {
             var idx = Number(chk.getAttribute('data-idx'));
@@ -4110,11 +4154,17 @@
             weeks[p.weekIdx][p.slotNum === 1 ? 'p1Id' : 'p2Id'] = p.toId;
             applied++;
           });
-          if (applied > 0) {
+          if (activeApplied || applied > 0) {
             markBackupChange();
             saveState();
             renderAll();
-            showToast(applied === 1 ? '1 cambio applicato al ciclo successivo.' : (applied + ' cambi applicati al ciclo successivo.'));
+            if (activeApplied && applied > 0) {
+              showToast('Cambio attivo e ' + (applied === 1 ? '1 aggiornamento futuro applicati.' : (applied + ' aggiornamenti futuri applicati.')));
+            } else if (activeApplied) {
+              showToast('Turno attivo aggiornato (nessun cambio futuro applicato).');
+            } else {
+              showToast(applied === 1 ? '1 cambio applicato al ciclo successivo.' : (applied + ' cambi applicati al ciclo successivo.'));
+            }
           }
           closePropagationModal();
         });
