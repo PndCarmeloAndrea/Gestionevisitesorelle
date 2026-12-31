@@ -94,6 +94,18 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .brand-version {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
 
     .backup-pill {
       display: inline-flex;
@@ -973,16 +985,50 @@
       color: var(--primary);
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
+    .period-actions-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
     .view-switcher-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
     }
     .view-switcher-row .btn-sm { min-height: 34px; }
+    @media (max-width: 639px) {
+      .period-actions-cluster {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .period-mode-toggle {
+        width: 100%;
+        justify-content: center;
+      }
+      .period-mode-btn {
+        flex: 1 1 0;
+        text-align: center;
+      }
+      .view-switcher-row {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 2px;
+        padding-top: 10px;
+        padding-left: 0;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .view-switcher-row .btn-sm {
+        width: 100%;
+        min-height: 40px;
+      }
+    }
 
     /* v2.9: Compact Week Cards (more per row, less visual noise) */
     .weeks-grid {
@@ -1293,6 +1339,7 @@
           </svg>
         </div>
         <h1 class="brand-title">Programma visite</h1>
+        <span class="brand-version" aria-label="Versione">v3.9-iPad</span>
       </div>
       <button id="backup-reminder-btn" type="button" class="backup-pill is-warn" title="Clicca per esportare un backup cifrato con password">
         <span id="backup-reminder-icon" aria-hidden="true"></span>
@@ -1315,9 +1362,16 @@
               <select id="bimonth-select" class="select period-bar-select" aria-label="Seleziona bimestre"></select>
               <span id="active-bimonth-summary" class="period-bar-dates-pill"></span>
             </div>
-            <div class="period-mode-toggle" role="tablist" aria-label="Modalità periodo">
-              <button id="btn-toggle-bimonth" type="button" class="period-mode-btn active" role="tab" aria-selected="true">Automatico</button>
-              <button id="btn-toggle-manual" type="button" class="period-mode-btn" role="tab" aria-selected="false">Manuale</button>
+            <div class="period-actions-cluster">
+              <div class="period-mode-toggle" role="tablist" aria-label="Modalità periodo">
+                <button id="btn-toggle-bimonth" type="button" class="period-mode-btn active" role="tab" aria-selected="true">Automatico</button>
+                <button id="btn-toggle-manual" type="button" class="period-mode-btn" role="tab" aria-selected="false">Manuale</button>
+              </div>
+              <div class="view-switcher-row">
+                <button id="btn-view-active" type="button" class="btn btn-primary btn-sm is-current">Ciclo attivo</button>
+                <button id="btn-view-approved" type="button" class="btn btn-primary-outline btn-sm" title="Nessuna bozza approvata">Ciclo successivo</button>
+                <button id="btn-view-draft" type="button" class="btn btn-purple-outline btn-sm">Bozza</button>
+              </div>
             </div>
           </div>
 
@@ -1333,12 +1387,6 @@
               </div>
               <button id="btn-apply-dates" type="button" class="btn btn-primary btn-sm date-apply-btn" style="height:38px;">Applica date</button>
             </div>
-          </div>
-
-          <div class="view-switcher-row">
-            <button id="btn-view-active" type="button" class="btn btn-primary btn-sm is-current">Ciclo attivo</button>
-            <button id="btn-view-approved" type="button" class="btn btn-primary-outline btn-sm" title="Nessuna bozza approvata">Ciclo successivo</button>
-            <button id="btn-view-draft" type="button" class="btn btn-purple-outline btn-sm">Bozza</button>
           </div>
         </div>
 
@@ -1447,7 +1495,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Gestione Volontari</h2>
+              <h2 class="card-title">Elenco Volontari</h2>
               <p id="volunteers-count-label" class="card-subtitle">0 di 0 volontari</p>
             </div>
             <div class="btn-row">
@@ -1457,17 +1505,8 @@
             </div>
           </div>
 
-          <div class="filter-row">
+          <div class="filter-row" style="grid-template-columns: 1fr;">
             <input id="staff-search" type="search" class="input" placeholder="Cerca per nome, zona, gruppo, nucleo o note..." />
-            <select id="staff-filter" class="select" aria-label="Filtra volontari">
-              <option value="all">Tutti i volontari</option>
-              <option value="active">Solo attivi</option>
-              <option value="suspended">Solo sospesi</option>
-              <option value="car">Automuniti</option>
-              <option value="no-car">Non automuniti</option>
-              <option value="M">Solo uomini</option>
-              <option value="F">Solo donne</option>
-            </select>
           </div>
 
           <div id="staff-list" class="vol-grid"></div>
@@ -1494,7 +1533,7 @@
               <h2 class="card-title">Statistiche volontari</h2>
               <p class="card-subtitle">Clicca su un'intestazione per ordinare la tabella.</p>
             </div>
-            <input id="stats-search" type="search" class="input" style="max-width:240px; height:38px;" placeholder="Filtra volontari..." />
+            <input id="stats-search" type="search" class="input" style="max-width:240px; height:38px;" placeholder="Cerca volontari..." />
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -1575,6 +1614,21 @@
             <button id="ed-redo" type="button" class="ed-btn" title="Ripristina" aria-label="Ripristina" disabled>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
             </button>
+            <span class="ed-sep" aria-hidden="true"></span>
+            <select id="ed-font" class="ed-select" aria-label="Carattere">
+              <option value="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">Predefinito</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="Arial, sans-serif">Arial</option>
+              <option value="Verdana, sans-serif">Verdana</option>
+            </select>
+            <select id="ed-font-size" class="ed-select" aria-label="Dimensione carattere">
+              <option value="9pt">9 pt</option>
+              <option value="10pt" selected>10 pt</option>
+              <option value="11pt">11 pt</option>
+              <option value="12pt">12 pt</option>
+              <option value="14pt">14 pt</option>
+            </select>
+            <input id="ed-color" type="color" class="ed-color" value="#1e293b" title="Colore testo" aria-label="Colore testo" />
             <span class="ed-sep" aria-hidden="true"></span>
             <button type="button" class="ed-btn" data-cmd="bold" title="Grassetto" aria-label="Grassetto"><strong>G</strong></button>
             <button type="button" class="ed-btn" data-cmd="italic" title="Corsivo" aria-label="Corsivo"><em>C</em></button>
@@ -1667,7 +1721,6 @@
         </div>
       </div>
     </section>
-    <footer class="app-version-footer" aria-label="Versione applicazione">Programma visite · v3.7-lite</footer>
   </main>
 
   <!-- Fixed Bottom Navigation -->
@@ -2112,7 +2165,7 @@
       'use strict';
 
       /* Constants */
-      var STORAGE_KEY = 'programma_visite_v3_7_lite';
+      var STORAGE_KEY = 'programma_visite_v3_9_ipad';
       var BACKUP_ENC_FORMAT = 'programma_visite_enc_v1';
       var BACKUP_PBKDF2_ITERATIONS = 250000;
       var MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -3528,7 +3581,9 @@
             '</div>';
           }
           var metaParts = [];
-          if (v.hasCar) metaParts.push('<span class="slot-pill slot-pill-car">🚗 Auto</span>');
+          if (v.hasCar) metaParts.push('<span class="slot-pill slot-pill-car">Auto</span>');
+          if (v.gender) metaParts.push('<span class="slot-pill ' + (v.gender === 'M' ? 'slot-pill-m' : 'slot-pill-f') + '">' + v.gender + '</span>');
+          if (v.zone) metaParts.push('<span class="slot-pill slot-pill-zone">' + escapeHtml(v.zone) + '</span>');
           if (v.notes) metaParts.push('<span class="note-dot" style="width:15px; height:15px; font-size:10px;" title="' + escapeHtml(v.notes) + '">i</span>');
           return '<div class="week-slot-row">' +
             '<div class="week-slot-left"><span class="week-slot-num">' + slotNum + '.</span><span class="week-slot-name">' + escapeHtml(v.name) + '</span></div>' +
