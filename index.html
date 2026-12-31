@@ -1576,21 +1576,6 @@
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
             </button>
             <span class="ed-sep" aria-hidden="true"></span>
-            <select id="ed-font" class="ed-select" aria-label="Carattere">
-              <option value="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">Predefinito</option>
-              <option value="Georgia, serif">Georgia</option>
-              <option value="Arial, sans-serif">Arial</option>
-              <option value="Verdana, sans-serif">Verdana</option>
-            </select>
-            <select id="ed-font-size" class="ed-select" aria-label="Dimensione carattere">
-              <option value="9pt">9 pt</option>
-              <option value="10pt" selected>10 pt</option>
-              <option value="11pt">11 pt</option>
-              <option value="12pt">12 pt</option>
-              <option value="14pt">14 pt</option>
-            </select>
-            <input id="ed-color" type="color" class="ed-color" value="#1e293b" title="Colore testo" aria-label="Colore testo" />
-            <span class="ed-sep" aria-hidden="true"></span>
             <button type="button" class="ed-btn" data-cmd="bold" title="Grassetto" aria-label="Grassetto"><strong>G</strong></button>
             <button type="button" class="ed-btn" data-cmd="italic" title="Corsivo" aria-label="Corsivo"><em>C</em></button>
             <button type="button" class="ed-btn" data-cmd="underline" title="Sottolineato" aria-label="Sottolineato"><u>S</u></button>
@@ -1682,7 +1667,7 @@
         </div>
       </div>
     </section>
-    <footer class="app-version-footer" aria-label="Versione applicazione">Programma visite · v3.6</footer>
+    <footer class="app-version-footer" aria-label="Versione applicazione">Programma visite · v3.7-lite</footer>
   </main>
 
   <!-- Fixed Bottom Navigation -->
@@ -2127,7 +2112,7 @@
       'use strict';
 
       /* Constants */
-      var STORAGE_KEY = 'programma_visite_v3_2_clean';
+      var STORAGE_KEY = 'programma_visite_v3_7_lite';
       var BACKUP_ENC_FORMAT = 'programma_visite_enc_v1';
       var BACKUP_PBKDF2_ITERATIONS = 250000;
       var MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -3543,9 +3528,6 @@
             '</div>';
           }
           var metaParts = [];
-          if (v.gender === 'M') metaParts.push('<span class="slot-pill slot-pill-m">♂ M</span>');
-          else if (v.gender === 'F') metaParts.push('<span class="slot-pill slot-pill-f">♀ F</span>');
-          if (v.zone) metaParts.push('<span class="slot-pill slot-pill-zone">' + escapeHtml(v.zone) + '</span>');
           if (v.hasCar) metaParts.push('<span class="slot-pill slot-pill-car">🚗 Auto</span>');
           if (v.notes) metaParts.push('<span class="note-dot" style="width:15px; height:15px; font-size:10px;" title="' + escapeHtml(v.notes) + '">i</span>');
           return '<div class="week-slot-row">' +
@@ -4138,6 +4120,13 @@
         var q = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
         if (clearBtn) clearBtn.classList.toggle('hidden', !q);
 
+        var lastUsedCache = {};
+        var futureConflictCache = {};
+        (state.volunteers || []).forEach(function (v) {
+          lastUsedCache[v.id] = getVolunteerLastUsedISO(v.id);
+          futureConflictCache[v.id] = hasFutureCycleConflict(v.id, weeks, assignContext.weekIdx, assignContext.target) ? 1 : 0;
+        });
+
         var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).filter(function (v) {
           var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w) || (otherVol && areVolunteersExcluded(v, otherVol)));
           if (candidateQuickFilter === 'car' && !v.hasCar) return false;
@@ -4160,11 +4149,11 @@
           var vA = getCandidateViolations(weeks, assignContext.weekIdx, a, otherVol, state.options, assignContext.target).length;
           var vB = getCandidateViolations(weeks, assignContext.weekIdx, b, otherVol, state.options, assignContext.target).length;
           if (vA !== vB) return vA - vB;
-          var fA = hasFutureCycleConflict(a.id, weeks, assignContext.weekIdx, assignContext.target) ? 1 : 0;
-          var fB = hasFutureCycleConflict(b.id, weeks, assignContext.weekIdx, assignContext.target) ? 1 : 0;
+          var fA = futureConflictCache[a.id] || 0;
+          var fB = futureConflictCache[b.id] || 0;
           if (fA !== fB) return fA - fB;
-          var lastA = getVolunteerLastUsedISO(a.id);
-          var lastB = getVolunteerLastUsedISO(b.id);
+          var lastA = lastUsedCache[a.id] || '';
+          var lastB = lastUsedCache[b.id] || '';
           if (!lastA && lastB) return -1;
           if (lastA && !lastB) return 1;
           if (lastA !== lastB) return lastA < lastB ? -1 : 1;
