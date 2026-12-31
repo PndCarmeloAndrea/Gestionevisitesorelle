@@ -1030,11 +1030,21 @@
       }
     }
 
-    /* v2.9: Compact Week Cards (more per row, less visual noise) */
+    /* v2.9: Compact Week Cards (max 3 per row on iPad/desktop so full names fit) */
     .weeks-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
+    }
+    @media (max-width: 900px) {
+      .weeks-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 639px) {
+      .weeks-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
     .week-card {
       padding: 11px 12px;
@@ -1078,9 +1088,10 @@
     .week-slot-name {
       font-weight: 700;
       color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      line-height: 1.25;
     }
     .week-slot-meta {
       display: inline-flex;
