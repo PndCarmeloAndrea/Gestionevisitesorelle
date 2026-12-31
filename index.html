@@ -1096,6 +1096,88 @@
       padding: 6px 2px 2px;
     }
 
+    /* v3.0: Centered unavailable period pills */
+    .unavail-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b91c1c;
+      line-height: 1;
+      text-align: center;
+    }
+    .unavail-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: #dc2626;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+      margin: 0;
+    }
+
+    /* v3.0: Constraints summary box inside Dati personali tab */
+    .vol-summary-box {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vol-summary-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* v3.0: Tidy mini metadata pills on compact week slots */
+    .slot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .slot-pill-m { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+    .slot-pill-f { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+    .slot-pill-zone { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+    .slot-pill-car { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+
+    /* v3.0: Recommended candidate highlight card */
+    .candidate-btn.is-recommended {
+      border: 1.5px solid #6ee7b7;
+      background: #ecfdf5;
+    }
+    .candidate-btn.is-recommended:hover {
+      border-color: #10b981;
+      background: #d1fae5;
+    }
+    .candidate-btn.is-recommended.selected {
+      border: 1.5px solid #2563eb;
+      background: #eff6ff;
+    }
+
     /* Print */
     #print-area {
       display: none;
@@ -1659,6 +1741,10 @@
             <label class="check-label"><input id="vol-car" type="checkbox" checked /><span>Automunito</span></label>
             <label class="check-label"><input id="vol-suspended" type="checkbox" /><span>Sospeso / Non attivo</span></label>
           </div>
+        </div>
+        <div id="vol-constraints-summary" class="vol-summary-box">
+          <div class="vol-summary-title">Riepilogo vincoli</div>
+          <div id="vol-constraints-summary-pills" class="badges-row"></div>
         </div>
         </div>
 
@@ -3359,12 +3445,14 @@
             '</div>';
           }
           var metaParts = [];
-          if (v.hasCar) metaParts.push('🚗');
-          if (v.zone) metaParts.push(escapeHtml(v.zone));
+          if (v.gender === 'M') metaParts.push('<span class="slot-pill slot-pill-m">♂ M</span>');
+          else if (v.gender === 'F') metaParts.push('<span class="slot-pill slot-pill-f">♀ F</span>');
+          if (v.zone) metaParts.push('<span class="slot-pill slot-pill-zone">📍 ' + escapeHtml(v.zone) + '</span>');
+          if (v.hasCar) metaParts.push('<span class="slot-pill slot-pill-car">🚗 Auto</span>');
           if (v.notes) metaParts.push('<span class="note-dot" style="width:15px; height:15px; font-size:10px;" title="' + escapeHtml(v.notes) + '">i</span>');
           return '<div class="week-slot-row">' +
             '<div class="week-slot-left"><span class="week-slot-num">' + slotNum + '.</span><span class="week-slot-name">' + escapeHtml(v.name) + '</span></div>' +
-            '<div class="week-slot-meta">' + metaParts.join(' ') + '</div>' +
+            '<div class="week-slot-meta">' + metaParts.join('') + '</div>' +
           '</div>';
         }
 
@@ -3600,10 +3688,25 @@
         var exSearch = byId('vol-exclude-search'); if (exSearch) exSearch.value = '';
         renderModalUnavailablePeriods();
         renderModalExclusions();
+        renderModalConstraintsSummary();
         switchVolModalTab('info');
         var modal = byId('vol-modal');
         if (modal) modal.classList.add('open');
         setTimeout(function () { if (nameInp) nameInp.focus(); }, 60);
+      }
+
+      function renderModalConstraintsSummary() {
+        var box = byId('vol-constraints-summary-pills');
+        if (!box) return;
+        var uCount = Array.isArray(modalUnavailablePeriods) ? modalUnavailablePeriods.length : 0;
+        var eCount = Array.isArray(modalExcludedIds) ? modalExcludedIds.length : 0;
+        var notesEl = byId('vol-notes');
+        var hasNotes = Boolean(notesEl && notesEl.value.trim());
+        var pills = [];
+        pills.push('<span class="badge ' + (uCount > 0 ? 'badge-amber' : 'badge-slate') + '">Indisponibilità: ' + uCount + '</span>');
+        pills.push('<span class="badge ' + (eCount > 0 ? 'badge-red' : 'badge-slate') + '">Esclusioni: ' + eCount + '</span>');
+        if (hasNotes) pills.push('<span class="badge badge-blue">Note presenti</span>');
+        box.innerHTML = pills.join('');
       }
 
       function switchVolModalTab(tabKey) {
@@ -3956,9 +4059,15 @@
           var bA = (a.suspended || isVolunteerUnavailableForWeek(a, w) || (otherVol && areVolunteersExcluded(a, otherVol))) ? 1 : 0;
           var bB = (b.suspended || isVolunteerUnavailableForWeek(b, w) || (otherVol && areVolunteersExcluded(b, otherVol))) ? 1 : 0;
           if (bA !== bB) return bA - bB;
+          var tA = getOccInWeeks(a.id, weeks).length;
+          var tB = getOccInWeeks(b.id, weeks).length;
+          var zA = tA === 0 ? 0 : 1;
+          var zB = tB === 0 ? 0 : 1;
+          if (zA !== zB) return zA - zB;
           var vA = getCandidateViolations(weeks, assignContext.weekIdx, a, otherVol, state.options, assignContext.target).length;
           var vB = getCandidateViolations(weeks, assignContext.weekIdx, b, otherVol, state.options, assignContext.target).length;
           if (vA !== vB) return vA - vB;
+          if (tA !== tB) return tA - tB;
           return a.name.localeCompare(b.name, 'it');
         });
 
@@ -3974,12 +4083,14 @@
           return;
         }
 
-        listEl.innerHTML = cands.map(function (v) {
+        listEl.innerHTML = cands.map(function (v, idx) {
           var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w) || (otherVol && areVolunteersExcluded(v, otherVol)));
           var isSel = assignContext.selectedCandidateId === v.id;
           var reasons = getCandidateViolations(weeks, assignContext.weekIdx, v, otherVol, state.options, assignContext.target);
           var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
-          var tags = (v.suspended ? '<span class="badge badge-amber">Sospeso</span>' : '') +
+          var isBest = (idx === 0 && !isBlocked && reasons.length === 0);
+          var tags = (isBest ? '<span class="badge badge-green">★ Consigliato</span>' : '') +
+            (v.suspended ? '<span class="badge badge-amber">Sospeso</span>' : '') +
             (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
             (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
             (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
@@ -3988,7 +4099,7 @@
           var statusHtml = isBlocked
             ? 'Bloccato'
             : (isSel ? '<span class="badge badge-blue">✓ Selezionato</span>' : 'Seleziona');
-          return '<button type="button" class="candidate-btn btn-pick-candidate' + (reasons.length > 0 ? ' warn' : '') + (isBlocked ? ' is-blocked' : '') + (isSel ? ' selected' : '') + '" data-id="' + v.id + '">' +
+          return '<button type="button" class="candidate-btn btn-pick-candidate' + (isBest ? ' is-recommended' : '') + (reasons.length > 0 ? ' warn' : '') + (isBlocked ? ' is-blocked' : '') + (isSel ? ' selected' : '') + '" data-id="' + v.id + '">' +
             '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(v.name) + '</div><div class="badges-row" style="margin-top:4px;">' + tags + '</div></div>' +
             '<span class="candidate-status" style="color:' + (isBlocked ? '#dc2626' : '#2563eb') + ';">' + statusHtml + '</span>' +
           '</button>';
@@ -4215,7 +4326,7 @@
           var simWeeks = cloneWeeks(t.weeks);
           var chosenIds = [nextId];
           var proposalBySlot = {};
-          var MAX_PASSES = 5;
+          var MAX_PASSES = 3;
           var pass = 0;
           var changed = true;
 
@@ -4549,6 +4660,7 @@
           if (sEl) sEl.value = '';
           if (eEl) eEl.value = '';
           renderModalUnavailablePeriods();
+          renderModalConstraintsSummary();
         });
 
         // Exclusion selector events inside Volunteer Modal
@@ -4564,6 +4676,7 @@
             modalExcludedIds = modalExcludedIds.filter(function (x) { return x !== exId; });
           }
           renderModalExclusions();
+          renderModalConstraintsSummary();
         });
         document.body.addEventListener('click', function (e) {
           var remEx = e.target.closest('.btn-remove-exclude');
@@ -4571,7 +4684,9 @@
           var exId = remEx.getAttribute('data-id');
           modalExcludedIds = modalExcludedIds.filter(function (x) { return x !== exId; });
           renderModalExclusions();
+          renderModalConstraintsSummary();
         });
+        on('vol-notes', 'input', renderModalConstraintsSummary);
 
         // Propagation Proposal Modal
         document.body.addEventListener('change', function (e) {
@@ -4640,12 +4755,20 @@
         on('btn-confirm-delete-all-vols', 'click', function () {
           snapshotAllArchivedCyclesNames();
           state.volunteers = [];
+          state.activeWeeks = state.activeWeeks.map(function (w) {
+            return { weekNum: w.weekNum, startISO: w.startISO, endISO: w.endISO, p1Id: null, p2Id: null };
+          });
+          state.approvedNextCycle = null;
+          state.pendingDraft = null;
+          showEmptyActiveGrid = false;
+          activeView = 'active';
+          saveCurrentCycleToMap();
           syncGroupsFromVolunteers();
           markBackupChange();
           saveState();
           closeDeleteAllVolsModal();
           renderAll();
-          showToast('Tutti i volontari sono stati eliminati.');
+          showToast('Tutti i volontari eliminati e cicli/bozze svuotati.');
         });
 
         // Demo Profiles Modal
@@ -4816,7 +4939,7 @@
           var remUnavail = e.target.closest('.btn-remove-unavail');
           if (remUnavail) {
             var rIdx = Number(remUnavail.getAttribute('data-idx'));
-            if (!isNaN(rIdx)) { modalUnavailablePeriods.splice(rIdx, 1); renderModalUnavailablePeriods(); }
+            if (!isNaN(rIdx)) { modalUnavailablePeriods.splice(rIdx, 1); renderModalUnavailablePeriods(); renderModalConstraintsSummary(); }
             return;
           }
           var resetSearchBtn = e.target.closest('#btn-reset-candidate-search');
