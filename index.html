@@ -735,8 +735,6 @@
       min-width: 0;
       max-width: 100%;
       box-sizing: border-box;
-      appearance: none;
-      -webkit-appearance: none;
     }
     .unavail-grid #btn-add-unavail { grid-column: 1 / -1; justify-self: end; margin-top: 2px; }
     .unavail-list { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1096,7 +1094,7 @@
       padding: 6px 2px 2px;
     }
 
-    /* v3.0: Centered unavailable period pills */
+    /* v3.1: Centered unavailable period pills */
     .unavail-tag {
       display: inline-flex;
       align-items: center;
@@ -1127,7 +1125,7 @@
       margin: 0;
     }
 
-    /* v3.0: Constraints summary box inside Dati personali tab */
+    /* v3.1: Constraints summary box inside Dati personali tab */
     .vol-summary-box {
       border: 1px solid var(--border);
       background: var(--surface-soft);
@@ -1146,7 +1144,7 @@
       gap: 5px;
     }
 
-    /* v3.0: Tidy mini metadata pills on compact week slots */
+    /* v3.1: Tidy mini metadata pills on compact week slots */
     .slot-pill {
       display: inline-flex;
       align-items: center;
@@ -1164,7 +1162,7 @@
     .slot-pill-zone { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
     .slot-pill-car { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
 
-    /* v3.0: Recommended candidate highlight card */
+    /* v3.1: Recommended candidate highlight card */
     .candidate-btn.is-recommended {
       border: 1.5px solid #6ee7b7;
       background: #ecfdf5;
@@ -1539,10 +1537,10 @@
 
           <div class="editor-toolbar" role="toolbar" aria-label="Formattazione note PDF">
             <button id="ed-undo" type="button" class="ed-btn" title="Annulla" aria-label="Annulla" disabled>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
             </button>
             <button id="ed-redo" type="button" class="ed-btn" title="Ripristina" aria-label="Ripristina" disabled>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
             </button>
             <span class="ed-sep" aria-hidden="true"></span>
             <select id="ed-font" class="ed-select" aria-label="Carattere">
@@ -1849,7 +1847,6 @@
         <button id="btn-unassign-slot" type="button" class="btn btn-danger-outline btn-sm">Rimuovi dal turno</button>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button id="btn-cancel-assign" type="button" class="btn btn-secondary btn-sm">Annulla</button>
-          <button id="btn-force-assign" type="button" class="btn btn-secondary btn-sm hidden" style="border-color:var(--amber-border); color:var(--amber); background:var(--amber-soft);">Assegna comunque</button>
           <button id="btn-confirm-assign" type="button" class="btn btn-primary btn-sm" disabled>Conferma sostituzione</button>
         </div>
       </div>
@@ -1938,7 +1935,7 @@
         <button id="btn-close-delete-all-vols" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
       </div>
       <p style="margin:0; font-size:13.5px; color:#334155; line-height:1.5;">
-        Questa azione rimuoverà definitivamente tutti i volontari dalla lista. I turni già assegnati potrebbero risultare vuoti.
+        Questa azione rimuoverà tutti i volontari e svuoterà automaticamente il <strong>ciclo attivo</strong>, la <strong>pianificazione del ciclo successivo</strong> e la <strong>bozza</strong>.
       </p>
       <div class="warn-alert-box">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
@@ -2096,7 +2093,7 @@
       'use strict';
 
       /* Constants */
-      var STORAGE_KEY = 'programma_visite_v2_4_clean';
+      var STORAGE_KEY = 'programma_visite_v3_2_clean';
       var BACKUP_ENC_FORMAT = 'programma_visite_enc_v1';
       var BACKUP_PBKDF2_ITERATIONS = 250000;
       var MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -2209,10 +2206,38 @@
         }
       }
 
+      function setAssignConfirmButtonState(mode) {
+        var btn = byId('btn-confirm-assign');
+        if (!btn) return;
+        btn.className = 'btn btn-sm';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        btn.style.background = '';
+        if (mode === 'warning') {
+          btn.disabled = false;
+          btn.textContent = 'Conferma comunque';
+          btn.classList.add('btn-secondary');
+          btn.style.borderColor = 'var(--amber-border)';
+          btn.style.color = 'var(--amber)';
+          btn.style.background = 'var(--amber-soft)';
+        } else if (mode === 'blocked') {
+          btn.disabled = true;
+          btn.textContent = 'Non assegnabile';
+          btn.classList.add('btn-primary');
+        } else if (mode === 'ready') {
+          btn.disabled = false;
+          btn.textContent = 'Conferma sostituzione';
+          btn.classList.add('btn-primary');
+        } else {
+          btn.disabled = true;
+          btn.textContent = 'Conferma sostituzione';
+          btn.classList.add('btn-primary');
+        }
+      }
+
       function setAssignConflictBanner(msg, showForce, isHardBlock) {
         var banner = byId('assign-conflict-banner');
         var text = byId('assign-conflict-text');
-        var forceBtn = byId('btn-force-assign');
         if (banner && text) {
           if (!msg) {
             banner.classList.add('hidden');
@@ -2223,7 +2248,6 @@
             banner.className = isHardBlock ? 'warn-alert-box' : 'amber-alert-box';
           }
         }
-        if (forceBtn) forceBtn.classList.toggle('hidden', !showForce);
       }
 
       /* PDF Theme Helpers & Grid-Only Color Popover */
@@ -2846,6 +2870,46 @@
         return res;
       }
 
+      function getVolunteerLastUsedISO(volId) {
+        if (!volId || !state) return '';
+        var lastISO = '';
+        function scanWeeks(weeks) {
+          if (!Array.isArray(weeks)) return;
+          weeks.forEach(function (w) {
+            if (!w) return;
+            if (w.p1Id === volId || w.p2Id === volId) {
+              if (w.startISO && (!lastISO || w.startISO > lastISO)) lastISO = w.startISO;
+            }
+          });
+        }
+        (state.archivedCycles || []).forEach(function (c) { scanWeeks(c && c.weeks); });
+        scanWeeks(state.activeWeeks);
+        if (state.approvedNextCycle) scanWeeks(state.approvedNextCycle.weeks);
+        return lastISO;
+      }
+
+      function hasFutureCycleConflict(volId, weeks, weekIdx, target) {
+        if (!volId || !state) return false;
+        var curWeek = Array.isArray(weeks) ? weeks[weekIdx] : null;
+        if (!curWeek) return false;
+        var targets = [];
+        if (target !== 'approved' && state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks)) {
+          targets.push(state.approvedNextCycle.weeks);
+        }
+        if (target !== 'draft' && state.pendingDraft && Array.isArray(state.pendingDraft.weeks)) {
+          targets.push(state.pendingDraft.weeks);
+        }
+        for (var ti = 0; ti < targets.length; ti++) {
+          var tw = targets[ti];
+          for (var wi = 0; wi < tw.length; wi++) {
+            if (tw[wi] && (tw[wi].p1Id === volId || tw[wi].p2Id === volId)) {
+              if (getWeeksDiffFromDate(curWeek.startISO, tw[wi].startISO) < 3) return true;
+            }
+          }
+        }
+        return false;
+      }
+
       function getVolunteerSubstitutionsMap() {
         var map = {};
         ((state && state.substitutionsHistory) || []).forEach(function (entry) {
@@ -3447,7 +3511,7 @@
           var metaParts = [];
           if (v.gender === 'M') metaParts.push('<span class="slot-pill slot-pill-m">♂ M</span>');
           else if (v.gender === 'F') metaParts.push('<span class="slot-pill slot-pill-f">♀ F</span>');
-          if (v.zone) metaParts.push('<span class="slot-pill slot-pill-zone">📍 ' + escapeHtml(v.zone) + '</span>');
+          if (v.zone) metaParts.push('<span class="slot-pill slot-pill-zone">' + escapeHtml(v.zone) + '</span>');
           if (v.hasCar) metaParts.push('<span class="slot-pill slot-pill-car">🚗 Auto</span>');
           if (v.notes) metaParts.push('<span class="note-dot" style="width:15px; height:15px; font-size:10px;" title="' + escapeHtml(v.notes) + '">i</span>');
           return '<div class="week-slot-row">' +
@@ -4059,15 +4123,17 @@
           var bA = (a.suspended || isVolunteerUnavailableForWeek(a, w) || (otherVol && areVolunteersExcluded(a, otherVol))) ? 1 : 0;
           var bB = (b.suspended || isVolunteerUnavailableForWeek(b, w) || (otherVol && areVolunteersExcluded(b, otherVol))) ? 1 : 0;
           if (bA !== bB) return bA - bB;
-          var tA = getOccInWeeks(a.id, weeks).length;
-          var tB = getOccInWeeks(b.id, weeks).length;
-          var zA = tA === 0 ? 0 : 1;
-          var zB = tB === 0 ? 0 : 1;
-          if (zA !== zB) return zA - zB;
           var vA = getCandidateViolations(weeks, assignContext.weekIdx, a, otherVol, state.options, assignContext.target).length;
           var vB = getCandidateViolations(weeks, assignContext.weekIdx, b, otherVol, state.options, assignContext.target).length;
           if (vA !== vB) return vA - vB;
-          if (tA !== tB) return tA - tB;
+          var fA = hasFutureCycleConflict(a.id, weeks, assignContext.weekIdx, assignContext.target) ? 1 : 0;
+          var fB = hasFutureCycleConflict(b.id, weeks, assignContext.weekIdx, assignContext.target) ? 1 : 0;
+          if (fA !== fB) return fA - fB;
+          var lastA = getVolunteerLastUsedISO(a.id);
+          var lastB = getVolunteerLastUsedISO(b.id);
+          if (!lastA && lastB) return -1;
+          if (lastA && !lastB) return 1;
+          if (lastA !== lastB) return lastA < lastB ? -1 : 1;
           return a.name.localeCompare(b.name, 'it');
         });
 
@@ -4087,14 +4153,12 @@
           var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w) || (otherVol && areVolunteersExcluded(v, otherVol)));
           var isSel = assignContext.selectedCandidateId === v.id;
           var reasons = getCandidateViolations(weeks, assignContext.weekIdx, v, otherVol, state.options, assignContext.target);
-          var shiftsInCycle = getOccInWeeks(v.id, weeks).length;
           var isBest = (idx === 0 && !isBlocked && reasons.length === 0);
-          var tags = (isBest ? '<span class="badge badge-green">★ Consigliato</span>' : '') +
+          var tags = (isBest ? '<span class="badge badge-green">Consigliato</span>' : '') +
             (v.suspended ? '<span class="badge badge-amber">Sospeso</span>' : '') +
             (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') +
             (v.gender ? '<span class="badge ' + (v.gender === 'M' ? 'badge-sky' : 'badge-pink') + '">' + v.gender + '</span>' : '') +
             (v.zone ? '<span class="badge badge-slate">' + escapeHtml(v.zone) + '</span>' : '') +
-            '<span class="badge ' + (shiftsInCycle === 0 ? 'badge-green' : 'badge-slate') + '">' + shiftsInCycle + (shiftsInCycle === 1 ? ' turno' : ' turni') + '</span>' +
             reasons.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
           var statusHtml = isBlocked
             ? 'Bloccato'
@@ -4161,8 +4225,7 @@
         if (!w) return;
         var otherId = slotNum === 1 ? w.p2Id : w.p1Id;
         var otherVol = getVolById(otherId);
-        var confirmBtn = byId('btn-confirm-assign');
-        if (confirmBtn) confirmBtn.disabled = true;
+        setAssignConfirmButtonState('disabled');
         setAssignConflictBanner('', false, false);
 
         var searchEl = byId('candidate-search');
@@ -4183,8 +4246,7 @@
       function closeAssignModal() {
         var modal = byId('assign-modal');
         if (modal) modal.classList.remove('open');
-        var confirmBtn = byId('btn-confirm-assign');
-        if (confirmBtn) confirmBtn.disabled = true;
+        setAssignConfirmButtonState('disabled');
         setAssignConflictBanner('', false, false);
         assignContext = null;
       }
@@ -4294,14 +4356,14 @@
           var vA = getCandidateViolations(weeks, wIdx, a, otherVol, state.options, targetKey || 'approved', activeWeeksOverride).length;
           var vB = getCandidateViolations(weeks, wIdx, b, otherVol, state.options, targetKey || 'approved', activeWeeksOverride).length;
           if (vA !== vB) return vA - vB;
-          var uA = getOccInWeeks(a.id, weeks).length;
-          var uB = getOccInWeeks(b.id, weeks).length;
-          if (prevHasZeroInActive) {
-            var pA = (a.id === preferredPrevId && uA === 0) ? 1 : 0;
-            var pB = (b.id === preferredPrevId && uB === 0) ? 1 : 0;
-            if (pA !== pB) return pB - pA;
-          }
-          if (uA !== uB) return uA - uB;
+          var fA = hasFutureCycleConflict(a.id, weeks, wIdx, targetKey || 'approved') ? 1 : 0;
+          var fB = hasFutureCycleConflict(b.id, weeks, wIdx, targetKey || 'approved') ? 1 : 0;
+          if (fA !== fB) return fA - fB;
+          var lastA = getVolunteerLastUsedISO(a.id);
+          var lastB = getVolunteerLastUsedISO(b.id);
+          if (!lastA && lastB) return -1;
+          if (lastA && !lastB) return 1;
+          if (lastA !== lastB) return lastA < lastB ? -1 : 1;
           return a.name.localeCompare(b.name, 'it');
         });
         return cands[0];
@@ -4981,25 +5043,24 @@
 
             if (isSusp) {
               setAssignConflictBanner('Assegnazione bloccata: ' + (candVol ? candVol.name : 'Il volontario') + ' è sospeso / non attivo. Riattivalo dalla scheda Volontari per poterlo assegnare.', false, true);
-              if (confirmBtn) confirmBtn.disabled = true;
+              setAssignConfirmButtonState('blocked');
             } else if (isUnavail) {
               setAssignConflictBanner('Assegnazione bloccata: ' + (candVol ? candVol.name : 'Il volontario') + ' ha un periodo di indisponibilità registrato in questa settimana. Scegli un altro volontario.', false, true);
-              if (confirmBtn) confirmBtn.disabled = true;
+              setAssignConfirmButtonState('blocked');
             } else if (isExcl) {
               setAssignConflictBanner('Assegnazione bloccata: esclusione reciproca tra ' + candVol.name + ' e ' + otherVol.name + '. Impossibile abbinarli.', false, true);
-              if (confirmBtn) confirmBtn.disabled = true;
+              setAssignConfirmButtonState('blocked');
             } else if (reasons.length > 0) {
-              setAssignConflictBanner('Attenzione: ' + (candVol ? candVol.name : 'Il volontario') + ' presenta conflitti (' + reasons.join('; ') + '). Puoi scegliere un altro volontario oppure usare "Assegna comunque".', true, false);
-              if (confirmBtn) confirmBtn.disabled = true;
+              setAssignConflictBanner('Attenzione: ' + (candVol ? candVol.name : 'Il volontario') + ' presenta conflitti (' + reasons.join('; ') + '). Puoi scegliere un altro volontario oppure usare "Conferma comunque".', true, false);
+              setAssignConfirmButtonState('warning');
             } else {
               setAssignConflictBanner('', false, false);
-              if (confirmBtn) confirmBtn.disabled = false;
+              setAssignConfirmButtonState('ready');
             }
           }
         });
 
         on('btn-confirm-assign', 'click', commitAssignment);
-        on('btn-force-assign', 'click', commitAssignment);
         on('candidate-search', 'input', renderAssignCandidatesList);
         on('btn-clear-candidate-search', 'click', function () {
           var sEl = byId('candidate-search');
@@ -5261,13 +5322,9 @@
       }
 
       document.addEventListener('DOMContentLoaded', function () {
-        try {
-          loadState();
-          bindEvents();
-          renderAll();
-        } catch (err) {
-          console.error('Errore avvio Programma visite:', err);
-        }
+        try { loadState(); } catch (err) { console.error('Errore loadState:', err); state = createFreshState(); }
+        try { bindEvents(); } catch (err) { console.error('Errore bindEvents:', err); }
+        try { renderAll(); } catch (err) { console.error('Errore renderAll:', err); }
       });
     })();
   </script>
