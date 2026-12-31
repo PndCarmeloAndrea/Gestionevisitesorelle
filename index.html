@@ -4182,7 +4182,8 @@
           futureConflictCache[v.id] = hasFutureCycleConflict(v.id, weeks, assignContext.weekIdx, assignContext.target) ? 1 : 0;
         });
 
-        var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).filter(function (v) {
+        var currentSlotId = assignContext.currentSlotId || (w[assignContext.slotNum === 1 ? 'p1Id' : 'p2Id'] || null);
+        var cands = state.volunteers.filter(function (v) { return v.id !== otherId && v.id !== currentSlotId; }).filter(function (v) {
           var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w) || (otherVol && areVolunteersExcluded(v, otherVol)));
           if (candidateQuickFilter === 'car' && !v.hasCar) return false;
           if (candidateQuickFilter === 'available' && isBlocked) return false;
@@ -4297,10 +4298,11 @@
       }
 
       function openAssignModal(target, weekIdx, slotNum) {
-        assignContext = { target: target, weekIdx: weekIdx, slotNum: slotNum, selectedCandidateId: null };
         var weeks = getTargetWeeks(target);
         var w = weeks[weekIdx];
         if (!w) return;
+        var currentSlotId = slotNum === 1 ? w.p1Id : w.p2Id;
+        assignContext = { target: target, weekIdx: weekIdx, slotNum: slotNum, currentSlotId: currentSlotId || null, selectedCandidateId: null };
         var otherId = slotNum === 1 ? w.p2Id : w.p1Id;
         var otherVol = getVolById(otherId);
         setAssignConfirmButtonState('disabled');
