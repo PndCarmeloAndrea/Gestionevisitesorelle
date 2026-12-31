@@ -874,6 +874,228 @@
     .toast-item { background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); opacity: 0; transform: translateY(-6px); transition: opacity 0.2s ease, transform 0.2s ease; }
     .toast-item.show { opacity: 1; transform: translateY(0); }
 
+    /* v2.9: Compact Period Bar (single row) */
+    .period-bar-card { padding: 12px 16px; }
+    .period-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+    .period-bar-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .period-bar-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .period-bar-select {
+      height: 36px;
+      min-width: 210px;
+      max-width: 280px;
+      width: auto;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 10px;
+    }
+    .period-bar-dates-pill {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .period-mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .period-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .period-mode-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .view-switcher-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .view-switcher-row .btn-sm { min-height: 34px; }
+
+    /* v2.9: Compact Week Cards (more per row, less visual noise) */
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 10px;
+    }
+    .week-card {
+      padding: 11px 12px;
+      gap: 8px;
+      border-radius: 13px;
+    }
+    .week-head { align-items: center; gap: 6px; }
+    .week-num { font-size: 13.5px; }
+    .week-dates { font-size: 11.5px; margin-left: 4px; }
+    .week-slot-list { display: flex; flex-direction: column; gap: 5px; }
+    .week-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .week-slot-row.empty {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      color: #94a3b8;
+    }
+    .week-slot-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .week-slot-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+      width: 14px;
+    }
+    .week-slot-name {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .week-slot-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* v2.9: Modal Tabs (Scheda volontario) */
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .modal-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .modal-tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .vol-tab-pane { display: flex; flex-direction: column; gap: 12px; }
+    .vol-tab-pane.hidden { display: none !important; }
+
+    /* v2.9: Edit Week Modal & Quick Filter Chips */
+    .edit-slot-card {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .edit-slot-card.empty { border-style: dashed; border-color: var(--border-strong); }
+    .cand-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cand-chip {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .cand-chip:hover { background: var(--surface-soft); }
+    .cand-chip.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: #1d4ed8;
+    }
+    .cand-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 6px 0 2px 2px;
+    }
+    .prop-group-header {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 6px 2px 2px;
+    }
+
     /* Print */
     #print-area {
       display: none;
@@ -970,60 +1192,40 @@
     <!-- TAB 1: HOME -->
     <section id="tab-turni" class="tab-section active">
       <div class="stack">
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              Impostazione Ciclo Bimestrale
-            </h2>
+        <div class="card period-bar-card">
+          <div class="period-bar-row">
+            <div class="period-bar-main">
+              <span class="period-bar-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                Periodo del ciclo
+              </span>
+              <select id="bimonth-select" class="select period-bar-select" aria-label="Seleziona bimestre"></select>
+              <span id="active-bimonth-summary" class="period-bar-dates-pill"></span>
+            </div>
+            <div class="period-mode-toggle" role="tablist" aria-label="Modalità periodo">
+              <button id="btn-toggle-bimonth" type="button" class="period-mode-btn active" role="tab" aria-selected="true">Automatico</button>
+              <button id="btn-toggle-manual" type="button" class="period-mode-btn" role="tab" aria-selected="false">Manuale</button>
+            </div>
           </div>
 
-          <div class="info-bar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            <span id="active-bimonth-summary"></span>
-          </div>
-
-          <div class="btn-row">
-            <button id="btn-toggle-bimonth" type="button" class="btn btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              Seleziona bimestre
-            </button>
-            <button id="btn-toggle-manual" type="button" class="btn btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              Inserimento manuale
-            </button>
-            <button id="btn-view-active" type="button" class="btn btn-primary is-current">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              Visualizza ciclo attivo
-            </button>
-            <button id="btn-view-approved" type="button" class="btn btn-primary-outline" title="Nessuna bozza approvata">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-              Visualizza ciclo successivo
-            </button>
-            <button id="btn-view-draft" type="button" class="btn btn-purple-outline">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-              Bozza ciclo successivo
-            </button>
-          </div>
-
-          <div id="panel-bimonth-select" class="collapsible-panel hidden">
-            <label for="bimonth-select" class="field-label">Seleziona Bimestre</label>
-            <select id="bimonth-select" class="select" style="max-width: 340px;"></select>
-            <p class="card-subtitle" style="margin-top:8px;">Calcolo automatico dal 1° lunedì del 1° mese all'ultimo lunedì del 2° mese.</p>
-          </div>
-
-          <div id="panel-manual-dates" class="collapsible-panel hidden">
+          <div id="panel-manual-dates" class="collapsible-panel hidden" style="margin-top:10px; padding:10px 12px;">
             <div class="date-row">
               <div class="date-field">
                 <label for="cycle-start-input" class="field-label">Inizio ciclo</label>
-                <input id="cycle-start-input" type="date" class="input" />
+                <input id="cycle-start-input" type="date" class="input" style="height:38px;" />
               </div>
               <div class="date-field">
                 <label for="cycle-end-input" class="field-label">Fine ciclo</label>
-                <input id="cycle-end-input" type="date" class="input" />
+                <input id="cycle-end-input" type="date" class="input" style="height:38px;" />
               </div>
-              <button id="btn-apply-dates" type="button" class="btn btn-primary date-apply-btn" style="height:44px;">Applica date ciclo</button>
+              <button id="btn-apply-dates" type="button" class="btn btn-primary btn-sm date-apply-btn" style="height:38px;">Applica date</button>
             </div>
+          </div>
+
+          <div class="view-switcher-row">
+            <button id="btn-view-active" type="button" class="btn btn-primary btn-sm is-current">Ciclo attivo</button>
+            <button id="btn-view-approved" type="button" class="btn btn-primary-outline btn-sm" title="Nessuna bozza approvata">Ciclo successivo</button>
+            <button id="btn-view-draft" type="button" class="btn btn-purple-outline btn-sm">Bozza</button>
           </div>
         </div>
 
@@ -1148,8 +1350,8 @@
               <option value="all">Tutti i volontari</option>
               <option value="active">Solo attivi</option>
               <option value="suspended">Solo sospesi</option>
-              <option value="car">Con auto</option>
-              <option value="no-car">Senza auto</option>
+              <option value="car">Automuniti</option>
+              <option value="no-car">Non automuniti</option>
               <option value="M">Solo uomini</option>
               <option value="F">Solo donne</option>
             </select>
@@ -1395,11 +1597,19 @@
   <div id="vol-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="vol-modal-title">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 id="vol-modal-title" class="card-title">Aggiungi volontario</h3>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 id="vol-modal-title" class="card-title">Scheda volontario</h3>
+          <span id="vol-modal-badge" class="badge badge-blue">Nuovo</span>
+        </div>
         <button id="btn-close-vol-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <div class="modal-tabs" role="tablist" aria-label="Sezioni scheda volontario">
+        <button id="vol-tab-btn-info" type="button" class="modal-tab-btn active" role="tab" aria-selected="true">Dati personali</button>
+        <button id="vol-tab-btn-constraints" type="button" class="modal-tab-btn" role="tab" aria-selected="false">Indisponibilità e Vincoli</button>
       </div>
       <form id="volunteer-form" class="stack" style="gap:12px;">
         <input id="vol-id" type="hidden" />
+        <div id="vol-tab-info" class="vol-tab-pane">
         <div class="form-grid-2">
           <div>
             <label for="vol-name" class="field-label">Nome e cognome *</label>
@@ -1446,15 +1656,16 @@
             </div>
           </div>
           <div style="display:flex; flex-direction:column; gap:8px; align-self:flex-start; margin-top:22px;">
-            <label class="check-label"><input id="vol-car" type="checkbox" checked /><span>Disponibilità auto</span></label>
+            <label class="check-label"><input id="vol-car" type="checkbox" checked /><span>Automunito</span></label>
             <label class="check-label"><input id="vol-suspended" type="checkbox" /><span>Sospeso / Non attivo</span></label>
           </div>
         </div>
+        </div>
 
+        <div id="vol-tab-constraints" class="vol-tab-pane hidden">
         <div class="unavail-box">
           <div>
-            <div class="field-label" style="margin-bottom:2px; color:#0f172a;">Periodi di indisponibilità</div>
-            <div style="font-size:12px; color:#64748b;">Il generatore e l'assegnazione manuale bloccheranno queste date.</div>
+            <div class="field-label" style="margin-bottom:0; color:#0f172a;">Periodi di indisponibilità</div>
           </div>
           <div class="unavail-grid">
             <div>
@@ -1484,6 +1695,7 @@
           <label for="vol-notes" class="field-label">Note (facoltative)</label>
           <textarea id="vol-notes" rows="2" class="textarea" placeholder="Inserisci eventuali note o disponibilità particolari..."></textarea>
         </div>
+        </div>
 
         <div class="modal-footer">
           <button id="btn-cancel-vol" type="button" class="btn btn-secondary">Annulla</button>
@@ -1493,15 +1705,37 @@
     </div>
   </div>
 
-  <!-- Assign Volunteer Modal -->
+  <!-- Edit Week Modal (Level 1 of 2-level edit) -->
+  <div id="edit-week-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-week-title">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="edit-week-title" class="card-title">Modifica settimana</h3>
+          <p id="edit-week-subtitle" class="card-subtitle"></p>
+        </div>
+        <button id="btn-close-edit-week" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <div id="edit-week-alerts" class="badges-row"></div>
+      <div class="stack" style="gap:10px;">
+        <div id="edit-week-slot-1"></div>
+        <div id="edit-week-slot-2"></div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button id="btn-clear-edit-week" type="button" class="btn btn-danger-outline btn-sm">Svuota turno</button>
+        <button id="btn-done-edit-week" type="button" class="btn btn-primary btn-sm">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assign Volunteer Modal (Level 2: Sostituisci volontario) -->
   <div id="assign-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="assign-modal-title">
     <div class="modal-box">
       <div class="modal-head">
         <div>
           <button id="btn-back-to-home-assign" type="button" class="btn btn-secondary btn-sm" style="margin-bottom:8px;">
-            &larr; Torna alla Home
+            &larr; Torna alla settimana
           </button>
-          <h3 id="assign-modal-title" class="card-title">Assegna volontario</h3>
+          <h3 id="assign-modal-title" class="card-title">Sostituisci volontario</h3>
           <p id="assign-modal-subtitle" class="card-subtitle"></p>
         </div>
         <button id="btn-close-assign-modal" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
@@ -1515,8 +1749,14 @@
         <span id="assign-conflict-text"></span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <input id="candidate-search" type="search" class="input" style="height:40px; flex:1 1 auto;" placeholder="Cerca nome, zona, gruppo o stato (auto, sospeso, bloccato)..." aria-label="Cerca tra i nominativi proposti" />
+        <input id="candidate-search" type="search" class="input" style="height:40px; flex:1 1 auto;" placeholder="Cerca nome, zona, gruppo o stato..." aria-label="Cerca tra i nominativi proposti" />
         <button id="btn-clear-candidate-search" type="button" class="btn btn-secondary btn-sm hidden" style="height:40px; padding:0 12px;" title="Svuota ricerca" aria-label="Svuota ricerca">&times;</button>
+      </div>
+      <div class="cand-filter-chips" role="group" aria-label="Filtri rapidi candidati">
+        <button type="button" class="cand-chip active" data-cand-filter="all">Tutti</button>
+        <button type="button" class="cand-chip" data-cand-filter="car">Automuniti</button>
+        <button type="button" class="cand-chip" data-cand-filter="available">Disponibili</button>
+        <button type="button" class="cand-chip" data-cand-filter="zone">Stessa zona</button>
       </div>
       <div id="assign-candidates-list" class="candidate-list"></div>
       <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
@@ -1810,7 +2050,9 @@
       var state = null;
       var activeView = 'active';
       var showEmptyActiveGrid = false;
+      var editWeekContext = null;
       var assignContext = null;
+      var candidateQuickFilter = 'all';
       var selectedArchiveId = null;
       var selectedPdfBimonthKey = '';
       var sortState = { key: 'name', dir: 'asc' };
@@ -2310,6 +2552,36 @@
         return sTxt + ' – ' + eTxt;
       }
 
+      function pruneExpiredPeriodsList(periods) {
+        if (!Array.isArray(periods) || periods.length === 0) return { active: [], removed: 0 };
+        var todayISO = toISO(new Date());
+        var active = [];
+        var removed = 0;
+        periods.forEach(function (p) {
+          if (!p || !p.start || !p.end) return;
+          if (p.end < todayISO) {
+            removed++;
+          } else {
+            active.push({ start: p.start, end: p.end });
+          }
+        });
+        return { active: active, removed: removed };
+      }
+
+      function pruneAllExpiredUnavailablePeriods() {
+        if (!state || !Array.isArray(state.volunteers)) return 0;
+        var totalRemoved = 0;
+        state.volunteers.forEach(function (v) {
+          if (!v || !Array.isArray(v.unavailablePeriods) || v.unavailablePeriods.length === 0) return;
+          var res = pruneExpiredPeriodsList(v.unavailablePeriods);
+          if (res.removed > 0) {
+            v.unavailablePeriods = res.active;
+            totalRemoved += res.removed;
+          }
+        });
+        return totalRemoved;
+      }
+
       function formatGroupLabel(groupName) {
         var g = String(groupName || '').trim();
         if (!g) return '';
@@ -2802,10 +3074,18 @@
           if (typeof state.lastBackupAt === 'undefined') state.lastBackupAt = null;
           if (typeof state.changesSinceBackup !== 'number') state.changesSinceBackup = 0;
           if (!state.firstUseAt) state.firstUseAt = new Date().toISOString();
+          var expiredRemoved = pruneAllExpiredUnavailablePeriods();
           snapshotAllArchivedCyclesNames();
           ensureLists();
           saveCurrentCycleToMap();
           saveState();
+          if (expiredRemoved > 0) {
+            setTimeout(function () {
+              showToast(expiredRemoved === 1
+                ? '1 indisponibilità scaduta rimossa automaticamente.'
+                : (expiredRemoved + ' indisponibilità scadute rimosse automaticamente.'));
+            }, 350);
+          }
         } catch (err) {
           console.error('Errore caricamento stato:', err);
           state = createFreshState();
@@ -3058,9 +3338,13 @@
         var v1 = getVolById(week.p1Id), v2 = getVolById(week.p2Id);
         var isComplete = Boolean(v1 && v2);
         var violations = getPairViolations(weeksArr, idx, v1, v2, state.options, target);
+        var isBoundaryWeek = (idx <= 1 || idx >= weeksArr.length - 2);
+        var borderNotices = isBoundaryWeek ? getThreeWeekBoundaryNotices(weeksArr, idx, v1, v2, target) : [];
 
-        var statusBadge = isComplete ? '<span class="badge badge-green">Completa</span>' : '<span class="badge badge-amber">Incompleta</span>';
-        var borderNotices = getThreeWeekBoundaryNotices(weeksArr, idx, v1, v2, target);
+        var statusDot = isComplete
+          ? '<span style="color:#059669; font-size:11px; font-weight:700;">● Completa</span>'
+          : '<span style="color:#b45309; font-size:11px; font-weight:700;">● Incompleta</span>';
+
         var violHtml = (violations.length > 0 || borderNotices.length > 0)
           ? '<div class="badges-row">' +
               violations.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('') +
@@ -3068,41 +3352,39 @@
             '</div>'
           : '';
 
-        function renderSlot(v, slotNum) {
+        function renderCompactSlot(v, slotNum) {
           if (!v) {
-            return '<div class="slot-box empty">' +
-              '<span style="font-size:12.5px; color:#94a3b8;">Non assegnato</span>' +
-              '<button type="button" class="btn btn-secondary btn-sm btn-assign" data-target="' + target + '" data-week="' + idx + '" data-slot="' + slotNum + '">Assegna</button>' +
-              '</div>';
+            return '<div class="week-slot-row empty">' +
+              '<div class="week-slot-left"><span class="week-slot-num">' + slotNum + '.</span><span>Non assegnato</span></div>' +
+            '</div>';
           }
-          var meta = [];
-          if (v.zone) meta.push(v.zone);
-          if (v.gender) meta.push(v.gender);
-          var noteIcon = v.notes ? '<span class="note-dot" title="' + escapeHtml(v.notes) + '">i</span>' : '';
-          return '<div class="slot-box">' +
-            '<div class="slot-info">' +
-              '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-                '<span class="slot-name">' + escapeHtml(v.name) + '</span>' +
-                (v.hasCar ? '<span class="badge badge-blue">Auto</span>' : '') + noteIcon +
-              '</div>' +
-              '<div class="slot-meta">' + escapeHtml(meta.join(' · ')) + '</div>' +
-            '</div>' +
-            '<button type="button" class="btn btn-secondary btn-sm btn-assign" data-target="' + target + '" data-week="' + idx + '" data-slot="' + slotNum + '">Cambia</button>' +
+          var metaParts = [];
+          if (v.hasCar) metaParts.push('🚗');
+          if (v.zone) metaParts.push(escapeHtml(v.zone));
+          if (v.notes) metaParts.push('<span class="note-dot" style="width:15px; height:15px; font-size:10px;" title="' + escapeHtml(v.notes) + '">i</span>');
+          return '<div class="week-slot-row">' +
+            '<div class="week-slot-left"><span class="week-slot-num">' + slotNum + '.</span><span class="week-slot-name">' + escapeHtml(v.name) + '</span></div>' +
+            '<div class="week-slot-meta">' + metaParts.join(' ') + '</div>' +
           '</div>';
         }
 
         return '<div class="week-card' + (violations.length > 0 ? ' has-warning' : '') + '">' +
-          '<div class="week-head"><div><span class="week-num">Sett. ' + (idx + 1) + '</span><span class="week-dates">' + formatShortDate(week.startISO) + ' – ' + formatShortDate(week.endISO) + '</span></div>' + statusBadge + '</div>' +
-          violHtml + renderSlot(v1, 1) + renderSlot(v2, 2) +
+          '<div class="week-head">' +
+            '<div style="min-width:0;">' +
+              '<div><span class="week-num">Sett. ' + (idx + 1) + '</span><span class="week-dates">' + formatShortDate(week.startISO) + ' – ' + formatShortDate(week.endISO) + '</span></div>' +
+              statusDot +
+            '</div>' +
+            '<button type="button" class="btn btn-secondary btn-sm btn-edit-week" data-target="' + target + '" data-week="' + idx + '" style="min-height:30px; padding:4px 10px; font-size:12px;">Modifica</button>' +
+          '</div>' +
+          '<div class="week-slot-list">' + renderCompactSlot(v1, 1) + renderCompactSlot(v2, 2) + '</div>' +
+          violHtml +
         '</div>';
       }
 
       function renderTurni() {
         var summaryEl = byId('active-bimonth-summary');
         if (summaryEl) {
-          summaryEl.innerHTML =
-            'Bimestre attivo: <strong>' + escapeHtml(getBimonthLabelFromISO(state.activeStartDate)) + '</strong> (' +
-            formatShortDate(state.activeStartDate) + ' – ' + formatShortDate(state.activeEndDate) + ')';
+          summaryEl.textContent = formatShortDate(state.activeStartDate) + ' – ' + formatShortDate(state.activeEndDate);
         }
         var startInput = byId('cycle-start-input'), endInput = byId('cycle-end-input');
         if (startInput) startInput.value = state.activeStartDate || '';
@@ -3280,24 +3562,31 @@
         var us = byId('vol-unavail-start'); if (us) us.value = '';
         var ue = byId('vol-unavail-end'); if (ue) ue.value = '';
 
-        var title = byId('vol-modal-title'), idInp = byId('vol-id'), nameInp = byId('vol-name');
+        var title = byId('vol-modal-title'), badge = byId('vol-modal-badge'), idInp = byId('vol-id'), nameInp = byId('vol-name');
         var genSel = byId('vol-gender'), carChk = byId('vol-car'), suspChk = byId('vol-suspended'), notesInp = byId('vol-notes');
+        if (title) title.textContent = 'Scheda volontario';
 
         if (volunteer) {
-          if (title) title.textContent = 'Modifica volontario';
+          if (badge) { badge.textContent = 'Modifica'; badge.className = 'badge badge-amber'; }
           if (idInp) idInp.value = volunteer.id;
           if (nameInp) nameInp.value = volunteer.name;
           if (genSel) genSel.value = volunteer.gender || 'M';
           if (carChk) carChk.checked = Boolean(volunteer.hasCar);
           if (suspChk) suspChk.checked = Boolean(volunteer.suspended);
           if (notesInp) notesInp.value = volunteer.notes || '';
-          modalUnavailablePeriods = Array.isArray(volunteer.unavailablePeriods)
-            ? volunteer.unavailablePeriods.map(function (p) { return { start: p.start, end: p.end }; })
-            : [];
+          var pruned = pruneExpiredPeriodsList(volunteer.unavailablePeriods);
+          modalUnavailablePeriods = pruned.active;
+          if (pruned.removed > 0) {
+            volunteer.unavailablePeriods = pruned.active.map(function (p) { return { start: p.start, end: p.end }; });
+            saveState();
+            showToast(pruned.removed === 1
+              ? '1 indisponibilità scaduta rimossa automaticamente.'
+              : (pruned.removed + ' indisponibilità scadute rimosse automaticamente.'));
+          }
           modalExcludedIds = Array.isArray(volunteer.excludedIds) ? volunteer.excludedIds.slice() : [];
           populateVolFormSelects(volunteer.zone, volunteer.group, volunteer.family || '');
         } else {
-          if (title) title.textContent = 'Aggiungi volontario';
+          if (badge) { badge.textContent = 'Nuovo'; badge.className = 'badge badge-blue'; }
           if (idInp) idInp.value = '';
           if (nameInp) nameInp.value = '';
           if (genSel) genSel.value = 'M';
@@ -3311,9 +3600,22 @@
         var exSearch = byId('vol-exclude-search'); if (exSearch) exSearch.value = '';
         renderModalUnavailablePeriods();
         renderModalExclusions();
+        switchVolModalTab('info');
         var modal = byId('vol-modal');
         if (modal) modal.classList.add('open');
         setTimeout(function () { if (nameInp) nameInp.focus(); }, 60);
+      }
+
+      function switchVolModalTab(tabKey) {
+        var btnInfo = byId('vol-tab-btn-info');
+        var btnCon = byId('vol-tab-btn-constraints');
+        var paneInfo = byId('vol-tab-info');
+        var paneCon = byId('vol-tab-constraints');
+        var isInfo = tabKey !== 'constraints';
+        if (btnInfo) { btnInfo.classList.toggle('active', isInfo); btnInfo.setAttribute('aria-selected', isInfo ? 'true' : 'false'); }
+        if (btnCon) { btnCon.classList.toggle('active', !isInfo); btnCon.setAttribute('aria-selected', !isInfo ? 'true' : 'false'); }
+        if (paneInfo) paneInfo.classList.toggle('hidden', !isInfo);
+        if (paneCon) paneCon.classList.toggle('hidden', isInfo);
       }
 
       function renderVolontari() {
@@ -3636,8 +3938,11 @@
         if (clearBtn) clearBtn.classList.toggle('hidden', !q);
 
         var cands = state.volunteers.filter(function (v) { return v.id !== otherId; }).filter(function (v) {
-          if (!q) return true;
           var isBlocked = Boolean(v.suspended || isVolunteerUnavailableForWeek(v, w) || (otherVol && areVolunteersExcluded(v, otherVol)));
+          if (candidateQuickFilter === 'car' && !v.hasCar) return false;
+          if (candidateQuickFilter === 'available' && isBlocked) return false;
+          if (candidateQuickFilter === 'zone' && otherVol && otherVol.zone && v.zone !== otherVol.zone) return false;
+          if (!q) return true;
           var hay = [
             v.name || '',
             v.zone || '',
@@ -3688,6 +3993,54 @@
             '<span class="candidate-status" style="color:' + (isBlocked ? '#dc2626' : '#2563eb') + ';">' + statusHtml + '</span>' +
           '</button>';
         }).join('');
+      }
+
+      function renderEditWeekModal() {
+        if (!editWeekContext) return;
+        var weeks = getTargetWeeks(editWeekContext.target);
+        var w = weeks[editWeekContext.weekIdx];
+        if (!w) return;
+        var v1 = getVolById(w.p1Id), v2 = getVolById(w.p2Id);
+        var titleEl = byId('edit-week-title');
+        var subEl = byId('edit-week-subtitle');
+        if (titleEl) titleEl.textContent = 'Modifica Settimana ' + (editWeekContext.weekIdx + 1);
+        if (subEl) subEl.textContent = formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO);
+
+        var violations = getPairViolations(weeks, editWeekContext.weekIdx, v1, v2, state.options, editWeekContext.target);
+        var alertsEl = byId('edit-week-alerts');
+        if (alertsEl) {
+          alertsEl.innerHTML = violations.length > 0
+            ? violations.map(function (r) { return '<span class="badge badge-red">⚠ ' + escapeHtml(r) + '</span>'; }).join('')
+            : '<span class="badge badge-green">Nessun conflitto</span>';
+        }
+
+        function slotCard(v, slotNum, label) {
+          var meta = v ? [v.hasCar ? 'Auto' : '', v.zone || '', v.gender || ''].filter(Boolean).join(' · ') : 'Nessun volontario assegnato';
+          return '<div class="edit-slot-card' + (v ? '' : ' empty') + '">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:11.5px; font-weight:700; color:#64748b;">' + label + '</div>' +
+              '<div style="font-size:14.5px; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (v ? escapeHtml(v.name) : 'Non assegnato') + '</div>' +
+              '<div style="font-size:12px; color:#64748b;">' + escapeHtml(meta) + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-secondary btn-sm btn-assign" data-target="' + editWeekContext.target + '" data-week="' + editWeekContext.weekIdx + '" data-slot="' + slotNum + '">' + (v ? 'Sostituisci…' : 'Assegna…') + '</button>' +
+          '</div>';
+        }
+        var s1 = byId('edit-week-slot-1'), s2 = byId('edit-week-slot-2');
+        if (s1) s1.innerHTML = slotCard(v1, 1, 'Primo volontario');
+        if (s2) s2.innerHTML = slotCard(v2, 2, 'Secondo volontario');
+      }
+
+      function openEditWeekModal(target, weekIdx) {
+        editWeekContext = { target: target, weekIdx: weekIdx };
+        renderEditWeekModal();
+        var modal = byId('edit-week-modal');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeEditWeekModal() {
+        var modal = byId('edit-week-modal');
+        if (modal) modal.classList.remove('open');
+        editWeekContext = null;
       }
 
       function openAssignModal(target, weekIdx, slotNum) {
@@ -3806,6 +4159,7 @@
         markBackupChange();
         saveState();
         closeAssignModal();
+        if (editWeekContext) renderEditWeekModal();
         renderAll();
         showToast('Turno aggiornato.');
       }
@@ -3942,21 +4296,32 @@
           subEl.textContent = 'Sostituendo ' + (prevVol ? prevVol.name : '—') + ' con ' + (nextVol ? nextVol.name : '—') + ' nel ciclo attivo sono state rilevate queste ricadute. Il cambio verrà salvato solo se clicchi «Applica cambi selezionati».';
         }
         if (listEl) {
-          listEl.innerHTML = proposals.map(function (p, idx) {
-            var warnHtml = p.violations.length > 0
-              ? '<div class="badges-row" style="margin-top:4px;">' + p.violations.map(function (r) { return '<span class="badge badge-amber">⚠ ' + escapeHtml(r) + '</span>'; }).join('') + '</div>'
-              : '<div class="badges-row" style="margin-top:4px;"><span class="badge badge-green">Tutti i criteri rispettati</span></div>';
-            return '<div class="prop-item' + (p.violations.length > 0 ? ' has-warn' : '') + '">' +
-              '<label class="prop-item-check">' +
-                '<input type="checkbox" class="chk-prop-item" data-idx="' + idx + '" checked />' +
-                '<div>' +
-                  '<div style="font-weight:700;">' + escapeHtml(p.targetLabel) + ' · ' + escapeHtml(p.weekLabel) + '</div>' +
-                  '<div style="font-size:12px; color:#475569;">' + escapeHtml(p.reason) + '</div>' +
-                  '<div style="margin-top:3px;"><strong>' + escapeHtml(p.fromName) + '</strong> &rarr; <strong>' + escapeHtml(p.toName) + '</strong></div>' +
-                  warnHtml +
-                '</div>' +
-              '</label>' +
-            '</div>';
+          var groups = {};
+          var order = [];
+          proposals.forEach(function (p, idx) {
+            var gk = p.targetLabel || 'Altro';
+            if (!groups[gk]) { groups[gk] = []; order.push(gk); }
+            groups[gk].push({ p: p, idx: idx });
+          });
+          listEl.innerHTML = order.map(function (gk) {
+            var itemsHtml = groups[gk].map(function (entry) {
+              var p = entry.p, idx = entry.idx;
+              var warnHtml = p.violations.length > 0
+                ? '<div class="badges-row" style="margin-top:4px;">' + p.violations.map(function (r) { return '<span class="badge badge-amber">⚠ ' + escapeHtml(r) + '</span>'; }).join('') + '</div>'
+                : '<div class="badges-row" style="margin-top:4px;"><span class="badge badge-green">Tutti i criteri rispettati</span></div>';
+              return '<div class="prop-item' + (p.violations.length > 0 ? ' has-warn' : '') + '">' +
+                '<label class="prop-item-check">' +
+                  '<input type="checkbox" class="chk-prop-item" data-idx="' + idx + '" checked />' +
+                  '<div>' +
+                    '<div style="font-weight:700;">' + escapeHtml(p.weekLabel) + '</div>' +
+                    '<div style="font-size:12px; color:#475569;">' + escapeHtml(p.reason) + '</div>' +
+                    '<div style="margin-top:3px;"><strong>' + escapeHtml(p.fromName) + '</strong> &rarr; <strong>' + escapeHtml(p.toName) + '</strong></div>' +
+                    warnHtml +
+                  '</div>' +
+                '</label>' +
+              '</div>';
+            }).join('');
+            return '<div class="prop-group-header">' + escapeHtml(gk) + ' (' + groups[gk].length + ')</div>' + itemsHtml;
           }).join('');
         }
         var modal = byId('propagation-modal');
@@ -3991,19 +4356,20 @@
           btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
         });
 
-        var pBim = byId('panel-bimonth-select'), pMan = byId('panel-manual-dates');
+        var pMan = byId('panel-manual-dates');
+        var btnAuto = byId('btn-toggle-bimonth'), btnMan = byId('btn-toggle-manual');
         on('btn-toggle-bimonth', 'click', function () {
-          if (!pBim || !pMan) return;
-          var open = pBim.classList.contains('hidden');
-          pBim.classList.toggle('hidden', !open);
-          if (open) pMan.classList.add('hidden');
+          if (pMan) pMan.classList.add('hidden');
+          if (btnAuto) { btnAuto.classList.add('active'); btnAuto.setAttribute('aria-selected', 'true'); }
+          if (btnMan) { btnMan.classList.remove('active'); btnMan.setAttribute('aria-selected', 'false'); }
         });
         on('btn-toggle-manual', 'click', function () {
-          if (!pBim || !pMan) return;
-          var open = pMan.classList.contains('hidden');
-          pMan.classList.toggle('hidden', !open);
-          if (open) pBim.classList.add('hidden');
+          if (pMan) pMan.classList.remove('hidden');
+          if (btnMan) { btnMan.classList.add('active'); btnMan.setAttribute('aria-selected', 'true'); }
+          if (btnAuto) { btnAuto.classList.remove('active'); btnAuto.setAttribute('aria-selected', 'false'); }
         });
+        on('vol-tab-btn-info', 'click', function () { switchVolModalTab('info'); });
+        on('vol-tab-btn-constraints', 'click', function () { switchVolModalTab('constraints'); });
 
         on('btn-view-active', 'click', function () { activeView = 'active'; renderTurni(); });
         on('btn-view-approved', 'click', function () { activeView = 'approved'; renderTurni(); });
@@ -4053,7 +4419,7 @@
           showEmptyActiveGrid = false;
           setHomeFeedback('');
           activeView = 'active';
-          if (pBim) pBim.classList.add('hidden');
+          if (pMan) pMan.classList.add('hidden');
           saveState();
           renderAll();
           showToast('Bimestre impostato: ' + b.label);
@@ -4405,8 +4771,22 @@
 
         // Delegated Clicks
         document.body.addEventListener('click', function (e) {
+          var editWeekBtn = e.target.closest('.btn-edit-week');
+          if (editWeekBtn) {
+            openEditWeekModal(editWeekBtn.getAttribute('data-target'), Number(editWeekBtn.getAttribute('data-week')));
+            return;
+          }
+          var chipBtn = e.target.closest('.cand-chip');
+          if (chipBtn) {
+            candidateQuickFilter = chipBtn.getAttribute('data-cand-filter') || 'all';
+            document.querySelectorAll('.cand-chip').forEach(function (c) { c.classList.toggle('active', c === chipBtn); });
+            renderAssignCandidatesList();
+            return;
+          }
           var assignBtn = e.target.closest('.btn-assign');
           if (assignBtn) {
+            candidateQuickFilter = 'all';
+            document.querySelectorAll('.cand-chip').forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-cand-filter') === 'all'); });
             openAssignModal(assignBtn.getAttribute('data-target'), Number(assignBtn.getAttribute('data-week')), Number(assignBtn.getAttribute('data-slot')));
             return;
           }
@@ -4503,7 +4883,22 @@
           if (sEl) { sEl.value = ''; sEl.focus(); }
           renderAssignCandidatesList();
         });
-        on('btn-back-to-home-assign', 'click', function () { closeAssignModal(); switchTab('turni'); });
+        on('btn-close-edit-week', 'click', closeEditWeekModal);
+        on('btn-done-edit-week', 'click', closeEditWeekModal);
+        on('edit-week-modal', 'click', function (e) { if (e.target && e.target.id === 'edit-week-modal') closeEditWeekModal(); });
+        on('btn-clear-edit-week', 'click', function () {
+          if (!editWeekContext) return;
+          var w = getTargetWeeks(editWeekContext.target)[editWeekContext.weekIdx];
+          if (!w) return;
+          w.p1Id = null; w.p2Id = null;
+          if (editWeekContext.target === 'active') saveCurrentCycleToMap();
+          markBackupChange();
+          saveState();
+          renderEditWeekModal();
+          renderAll();
+          showToast('Turno svuotato.');
+        });
+        on('btn-back-to-home-assign', 'click', function () { closeAssignModal(); if (editWeekContext) renderEditWeekModal(); });
         on('btn-close-assign-modal', 'click', closeAssignModal);
         on('btn-cancel-assign', 'click', closeAssignModal);
         on('assign-modal', 'click', function (e) { if (e.target && e.target.id === 'assign-modal') closeAssignModal(); });
@@ -4513,7 +4908,7 @@
           if (!w) return;
           w[assignContext.slotNum === 1 ? 'p1Id' : 'p2Id'] = null;
           if (assignContext.target === 'active') saveCurrentCycleToMap();
-          saveState(); closeAssignModal(); renderAll(); showToast('Volontario rimosso dal turno.');
+          saveState(); closeAssignModal(); if (editWeekContext) renderEditWeekModal(); renderAll(); showToast('Volontario rimosso dal turno.');
         });
 
         // Search & Sort
@@ -4731,6 +5126,7 @@
           if (e.key !== 'Escape') return;
           closePdfColorPopover();
           closeAssignModal();
+          closeEditWeekModal();
           closeVolModal();
           closeClearCycleModal();
           closeDeleteAllVolsModal();
