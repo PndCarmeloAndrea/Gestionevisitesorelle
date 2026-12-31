@@ -1339,7 +1339,7 @@
           </svg>
         </div>
         <h1 class="brand-title">Programma visite</h1>
-        <span class="brand-version" aria-label="Versione">v3.9-iPad</span>
+        <span class="brand-version" aria-label="Versione">v1.0</span>
       </div>
       <button id="backup-reminder-btn" type="button" class="backup-pill is-warn" title="Clicca per esportare un backup cifrato con password">
         <span id="backup-reminder-icon" aria-hidden="true"></span>
@@ -2165,7 +2165,7 @@
       'use strict';
 
       /* Constants */
-      var STORAGE_KEY = 'programma_visite_v3_9_ipad';
+      var STORAGE_KEY = 'programma_visite_v1_0';
       var BACKUP_ENC_FORMAT = 'programma_visite_enc_v1';
       var BACKUP_PBKDF2_ITERATIONS = 250000;
       var MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -5212,7 +5212,11 @@
           }
           if (err) err.classList.add('hidden');
           encryptStateJson(state, pwd).then(function (envelope) {
-            var filename = 'programma_visite_backup_' + toISO(new Date()) + '.pvbackup.json';
+            var nowBackup = new Date();
+          var stampBackup = toISO(nowBackup) + '_' +
+            String(nowBackup.getHours()).padStart(2, '0') + '-' +
+            String(nowBackup.getMinutes()).padStart(2, '0');
+          var filename = 'pv_' + stampBackup + '.pvbackup.json';
             closeEncryptBackupModal();
             finalizeBackupCountersAndExport(envelope, filename, 'Backup cifrato esportato.');
           }).catch(function (cryptoErr) {
