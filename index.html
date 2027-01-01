@@ -4068,9 +4068,17 @@
         if (!shouldShow) return;
 
         var currentLabel = getBimonthLabelFromISO(state.activeStartDate);
-        if (titleEl) titleEl.textContent = 'È iniziato il nuovo bimestre: ' + realActive.label;
-        if (subEl) subEl.textContent = 'Attualmente stai visualizzando ' + currentLabel + '. Vuoi passare al bimestre corrente?';
-        if (btnSwitch) btnSwitch.textContent = 'Passa a ' + realActive.label;
+        var isAhead = realActive.startISO > state.activeStartDate;
+
+        if (isAhead) {
+          if (titleEl) titleEl.textContent = 'È iniziato il nuovo bimestre: ' + realActive.label;
+          if (subEl) subEl.textContent = 'Attualmente stai visualizzando ' + currentLabel + '. Vuoi passare al bimestre corrente?';
+          if (btnSwitch) btnSwitch.textContent = 'Passa a ' + realActive.label;
+        } else {
+          if (titleEl) titleEl.textContent = 'Il bimestre attivo è ' + currentLabel;
+          if (subEl) subEl.textContent = 'In base al calendario attuale risulta ancora in corso ' + realActive.label + ' (in attesa del primo lunedì del periodo).';
+          if (btnSwitch) btnSwitch.textContent = 'Torna a ' + realActive.label;
+        }
       }
 
       function renderTurni() {
