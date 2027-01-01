@@ -3184,7 +3184,6 @@
         }
         (state.archivedCycles || []).forEach(function (c) { scanWeeks(c && c.weeks); });
         scanWeeks(state.activeWeeks);
-        if (state.approvedNextCycle) scanWeeks(state.approvedNextCycle.weeks);
         return lastISO;
       }
 
