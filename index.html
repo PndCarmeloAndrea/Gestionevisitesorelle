@@ -260,6 +260,45 @@
     .btn-conflict-alert:hover {
       background: #b91c1c !important;
     }
+    .bimonth-reminder-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 15px;
+      border-radius: 13px;
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(180, 83, 9, 0.08);
+    }
+    .bimonth-reminder-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+    .bimonth-reminder-title {
+      font-weight: 800;
+      color: #92400e;
+      font-size: 13.5px;
+    }
+    .bimonth-reminder-sub {
+      font-weight: 500;
+      color: var(--amber);
+      font-size: 12.5px;
+      margin-top: 1px;
+    }
+    .bimonth-reminder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     /* v3: High-visibility conflict banners & badges */
     .conflict-banner {
       display: flex;
@@ -1565,7 +1604,26 @@
             </div>
           </div>
 
-          <div id="active-conflict-banner" class="conflict-banner hidden" role="alert">
+          <div id="bimonth-reminder-banner" class="bimonth-reminder-banner hidden" role="status">
+          <div class="bimonth-reminder-left">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-top:2px;">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <div>
+              <div id="bimonth-reminder-title" class="bimonth-reminder-title">È iniziato il nuovo bimestre</div>
+              <div id="bimonth-reminder-sub" class="bimonth-reminder-sub"></div>
+            </div>
+          </div>
+          <div class="bimonth-reminder-actions">
+            <button id="btn-switch-real-bimonth" type="button" class="btn btn-primary btn-sm">Passa al bimestre corrente</button>
+            <button id="btn-dismiss-bimonth-reminder" type="button" class="btn btn-secondary btn-sm" aria-label="Chiudi avviso bimestre">&times;</button>
+          </div>
+        </div>
+
+        <div id="active-conflict-banner" class="conflict-banner hidden" role="alert">
             <div class="conflict-banner-left">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
               <span id="active-conflict-banner-text">1 turno in conflitto nel Ciclo Attivo</span>
@@ -2447,6 +2505,7 @@
       var pendingAutoConflictItems = [];
       var pendingAutoConflictVolName = '';
       var archiveViewerOpen = true;
+      var dismissedBimonthPromptKey = '';
       var groupsExpanded = false;
 
       /* DOM Helpers */
@@ -3950,6 +4009,70 @@
         '</div>';
       }
 
+      function switchToRealWorldBimonth() {
+        var realActive = getRealWorldActiveBimonthBounds();
+        if (!realActive) return;
+        saveCurrentCycleToMap();
+        var saved = state.savedCycles && state.savedCycles[realActive.key];
+        var hasSavedAssigned = saved && Array.isArray(saved.weeks) && saved.weeks.some(function (w) { return Boolean(w.p1Id || w.p2Id); });
+        var matchesApproved = state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks) && state.approvedNextCycle.weeks.length > 0 && state.approvedNextCycle.startISO === realActive.startISO;
+        if (hasSavedAssigned) {
+          state.activeStartDate = saved.startISO || realActive.startISO;
+          state.activeEndDate = saved.endISO || realActive.endISO;
+          state.activeWeeks = cloneWeeks(saved.weeks);
+        } else if (matchesApproved) {
+          state.activeStartDate = state.approvedNextCycle.startISO || realActive.startISO;
+          state.activeEndDate = state.approvedNextCycle.endISO || realActive.endISO;
+          state.activeWeeks = cloneWeeks(state.approvedNextCycle.weeks);
+        } else {
+          state.activeStartDate = realActive.startISO;
+          state.activeEndDate = realActive.endISO;
+          state.activeWeeks = buildWeeksBetween(realActive.startISO, realActive.endISO);
+        }
+        showEmptyActiveGrid = false;
+        dismissedBimonthPromptKey = '';
+        setHomeFeedback('');
+        activeView = 'active';
+        var pMan = byId('panel-manual-dates');
+        if (pMan) pMan.classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast('Bimestre impostato: ' + realActive.label);
+      }
+
+      function renderBimonthReminderBanner() {
+        var banner = byId('bimonth-reminder-banner');
+        var titleEl = byId('bimonth-reminder-title');
+        var subEl = byId('bimonth-reminder-sub');
+        var btnSwitch = byId('btn-switch-real-bimonth');
+        if (!banner || !state) return;
+
+        var realActive = getRealWorldActiveBimonthBounds();
+        var currentKey = getBimonthKeyFromISO(state.activeStartDate);
+        var isCustomManual = currentKey !== '' && !BIMONTH_DEFS.some(function (def) {
+          var d = parseISO(state.activeStartDate);
+          if (isNaN(d.getTime())) return false;
+          var b = getBimonthBounds(d.getFullYear(), Math.floor(d.getMonth() / 2));
+          return b.startISO === state.activeStartDate && b.endISO === state.activeEndDate;
+        });
+
+        var shouldShow = Boolean(
+          realActive &&
+          !isCustomManual &&
+          currentKey &&
+          currentKey !== realActive.key &&
+          dismissedBimonthPromptKey !== realActive.key
+        );
+
+        banner.classList.toggle('hidden', !shouldShow);
+        if (!shouldShow) return;
+
+        var currentLabel = getBimonthLabelFromISO(state.activeStartDate);
+        if (titleEl) titleEl.textContent = 'È iniziato il nuovo bimestre: ' + realActive.label;
+        if (subEl) subEl.textContent = 'Attualmente stai visualizzando ' + currentLabel + '. Vuoi passare al bimestre corrente?';
+        if (btnSwitch) btnSwitch.textContent = 'Passa a ' + realActive.label;
+      }
+
       function renderTurni() {
         var summaryEl = byId('active-bimonth-summary');
         if (summaryEl) {
@@ -3972,6 +4095,7 @@
         var hasAnyAssigned = weeks.some(function (w) { return Boolean(w.p1Id || w.p2Id); });
         if (hasAnyAssigned) showEmptyActiveGrid = false;
 
+        renderBimonthReminderBanner();
         var activeConflictCount = scanConflictItems(function (k) { return k === 'active'; }).length;
         var draftConflictCount = scanConflictItems(function (k) { return k === 'draft'; }).length;
         var btnRevAct = byId('btn-review-conflicts-active');
@@ -5271,6 +5395,12 @@
         on('vol-tab-btn-info', 'click', function () { switchVolModalTab('info'); });
         on('vol-tab-btn-constraints', 'click', function () { switchVolModalTab('constraints'); });
 
+        on('btn-switch-real-bimonth', 'click', switchToRealWorldBimonth);
+        on('btn-dismiss-bimonth-reminder', 'click', function () {
+          var realActive = getRealWorldActiveBimonthBounds();
+          dismissedBimonthPromptKey = realActive ? realActive.key : 'dismissed';
+          renderBimonthReminderBanner();
+        });
         on('btn-view-active', 'click', function () { activeView = 'active'; renderTurni(); });
         on('btn-view-approved', 'click', function () { activeView = 'approved'; renderTurni(); });
         on('btn-view-draft', 'click', function () {
