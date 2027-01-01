@@ -3526,6 +3526,23 @@
           if (!state.firstUseAt) state.firstUseAt = new Date().toISOString();
           var expiredRemoved = pruneAllExpiredUnavailablePeriods();
           snapshotAllArchivedCyclesNames();
+          if (Array.isArray(state.archivedCycles) && state.archivedCycles.length > 1) {
+            var deduped = [];
+            var seenArch = {};
+            state.archivedCycles.forEach(function (c) {
+              if (!c) return;
+              var k = getBimonthKeyFromISO(c.startISO) || (c.startISO + '|' + c.endISO);
+              if (k && Object.prototype.hasOwnProperty.call(seenArch, k)) {
+                var prevIdx = seenArch[k];
+                c.id = deduped[prevIdx].id || c.id;
+                deduped[prevIdx] = c;
+              } else {
+                if (k) seenArch[k] = deduped.length;
+                deduped.push(c);
+              }
+            });
+            state.archivedCycles = deduped;
+          }
           ensureLists();
           saveCurrentCycleToMap();
           saveState();
@@ -5297,10 +5314,28 @@
               if (v2 && v2.name) { namesById[w.p2Id] = v2.name; w.p2Name = v2.name; }
             }
           });
-          state.archivedCycles.push({
+          var archEntry = {
             id: 'arch_' + Date.now(), label: getBimonthLabelFromISO(state.activeStartDate),
             startISO: state.activeStartDate, endISO: state.activeEndDate, weeks: archivedWeeks, namesById: namesById
-          });
+          };
+          var archKey = getBimonthKeyFromISO(state.activeStartDate);
+          var existingArchIdx = -1;
+          for (var ai = 0; ai < state.archivedCycles.length; ai++) {
+            var ac = state.archivedCycles[ai];
+            if (!ac) continue;
+            var sameBounds = ac.startISO === state.activeStartDate && ac.endISO === state.activeEndDate;
+            var sameKey = archKey && getBimonthKeyFromISO(ac.startISO) === archKey;
+            if (sameBounds || sameKey) {
+              existingArchIdx = ai;
+              break;
+            }
+          }
+          if (existingArchIdx !== -1) {
+            archEntry.id = state.archivedCycles[existingArchIdx].id || archEntry.id;
+            state.archivedCycles[existingArchIdx] = archEntry;
+          } else {
+            state.archivedCycles.push(archEntry);
+          }
           state.activeStartDate = state.approvedNextCycle.startISO;
           state.activeEndDate = state.approvedNextCycle.endISO;
           state.activeWeeks = state.approvedNextCycle.weeks;
