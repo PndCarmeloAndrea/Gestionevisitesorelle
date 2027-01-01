@@ -1425,6 +1425,7 @@
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                   Torna indietro
                 </button>
+                <button id="btn-review-conflicts-active" type="button" class="btn btn-secondary btn-sm hidden" style="border-color:var(--red-border); color:var(--red-dark); background:var(--red-soft);">Rivedi conflitti (0)</button>
                 <button id="btn-clear-active" type="button" class="btn btn-danger-outline btn-sm">Svuota ciclo</button>
               </div>
             </div>
@@ -1479,6 +1480,7 @@
             <div class="btn-row">
               <button id="btn-regenerate-draft" type="button" class="btn btn-purple-soft btn-sm">Rigenera bozza</button>
               <button id="btn-discard-draft" type="button" class="btn btn-danger btn-sm">Scarta bozza</button>
+              <button id="btn-review-conflicts-draft" type="button" class="btn btn-secondary btn-sm hidden" style="border-color:var(--red-border); color:var(--red-dark); background:var(--red-soft);">Rivedi conflitti (0)</button>
               <button id="btn-approve-draft" type="button" class="btn btn-success btn-sm">Approva bozza</button>
             </div>
           </div>
@@ -1967,6 +1969,39 @@
     </div>
   </div>
 
+  <!-- Unified Auto Conflict & Substitution Modal -->
+  <div id="auto-conflict-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auto-conflict-title">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head" style="align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="warn-icon-circle" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 id="auto-conflict-title" class="card-title">Conflitto e proposta di sostituzione automatica</h3>
+            <p id="auto-conflict-subtitle" class="card-subtitle"></p>
+          </div>
+        </div>
+        <button id="btn-close-auto-conflict" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+
+      <div class="info-bar" style="margin-bottom:0; font-size:13px;">
+        <strong>Nota:</strong> la sospensione o indisponibilità resta salvata. Annullando questa finestra manterrai solo i turni invariati con l'avviso rosso di conflitto.
+      </div>
+
+      <div id="auto-conflict-list" class="stack" style="gap:10px; max-height:54vh; overflow-y:auto;"></div>
+
+      <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
+        <button id="btn-cancel-auto-conflict" type="button" class="btn btn-secondary btn-sm">Annulla (Mantieni avvisi)</button>
+        <button id="btn-apply-auto-conflict" type="button" class="btn btn-primary btn-sm">Applica selezionate (0)</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Clear Active Cycle Confirmation Modal -->
   <div id="clear-cycle-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="clear-cycle-modal-title">
     <div class="modal-box" style="max-width:460px;">
@@ -2176,7 +2211,7 @@
       'use strict';
 
       /* Constants */
-      var STORAGE_KEY = 'programma_visite_v1_0';
+      var STORAGE_KEY = 'programma_visite_v1_0_test_auto';
       var BACKUP_ENC_FORMAT = 'programma_visite_enc_v1';
       var BACKUP_PBKDF2_ITERATIONS = 250000;
       var MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -2231,6 +2266,8 @@
       var pdfNotesRedoStack = [];
       var pdfNotesLastSnapshot = '';
       var activePdfColorTarget = null;
+      var pendingAutoConflictItems = [];
+      var pendingAutoConflictVolName = '';
 
       /* DOM Helpers */
       function byId(id) { return document.getElementById(id); }
@@ -3637,6 +3674,19 @@
         var hasAnyAssigned = weeks.some(function (w) { return Boolean(w.p1Id || w.p2Id); });
         if (hasAnyAssigned) showEmptyActiveGrid = false;
 
+        var activeConflictCount = scanConflictItems(function (k) { return k === 'active'; }).length;
+        var draftConflictCount = scanConflictItems(function (k) { return k === 'draft'; }).length;
+        var btnRevAct = byId('btn-review-conflicts-active');
+        if (btnRevAct) {
+          btnRevAct.textContent = 'Rivedi conflitti (' + activeConflictCount + ')';
+          btnRevAct.classList.toggle('hidden', activeConflictCount === 0);
+        }
+        var btnRevDra = byId('btn-review-conflicts-draft');
+        if (btnRevDra) {
+          btnRevDra.textContent = 'Rivedi conflitti (' + draftConflictCount + ')';
+          btnRevDra.classList.toggle('hidden', draftConflictCount === 0);
+        }
+
         var badgeEl = byId('active-cycle-badge'), statsEl = byId('active-cycle-stats');
         if (badgeEl) badgeEl.textContent = weeks.length > 0 ? (formatShortDate(weeks[0].startISO) + ' – ' + formatShortDate(weeks[weeks.length - 1].endISO) + ' (' + weeks.length + ' sett.)') : '0 sett.';
         if (statsEl) statsEl.textContent = complete + ' / ' + weeks.length + ' complete';
@@ -4169,6 +4219,183 @@
         renderVolontari();
         renderStatistiche();
         renderPdfViews();
+      }
+
+
+      function isSlotConflictedForVol(vol, week) {
+        if (!vol || !week) return false;
+        return Boolean(vol.suspended || isVolunteerUnavailableForWeek(vol, week));
+      }
+
+      function getAlternativeCandidatesForSlot(weeks, wIdx, slotNum, outgoingId, chosenIds, targetKey, activeSource) {
+        var w = weeks[wIdx];
+        if (!w) return [];
+        var otherId = slotNum === 1 ? w.p2Id : w.p1Id;
+        var otherVol = getVolById(otherId);
+        var chosenSet = Array.isArray(chosenIds) ? chosenIds : [];
+        var cands = (state.volunteers || []).filter(function (v) {
+          if (v.id === outgoingId) return false;
+          if (otherId && v.id === otherId) return false;
+          if (chosenSet.indexOf(v.id) !== -1) return false;
+          if (v.suspended) return false;
+          if (isVolunteerUnavailableForWeek(v, w)) return false;
+          if (otherVol && areVolunteersExcluded(v, otherVol)) return false;
+          return true;
+        });
+        cands.sort(function (a, b) {
+          var vA = getCandidateViolations(weeks, wIdx, a, otherVol, state.options, targetKey, activeSource).length;
+          var vB = getCandidateViolations(weeks, wIdx, b, otherVol, state.options, targetKey, activeSource).length;
+          if (vA !== vB) return vA - vB;
+          var fA = hasFutureCycleConflict(a.id, weeks, wIdx, targetKey) ? 1 : 0;
+          var fB = hasFutureCycleConflict(b.id, weeks, wIdx, targetKey) ? 1 : 0;
+          if (fA !== fB) return fA - fB;
+          var lastA = getVolunteerLastUsedISO(a.id);
+          var lastB = getVolunteerLastUsedISO(b.id);
+          if (!lastA && lastB) return -1;
+          if (lastA && !lastB) return 1;
+          if (lastA !== lastB) return lastA < lastB ? -1 : 1;
+          return a.name.localeCompare(b.name, 'it');
+        });
+        return cands;
+      }
+
+      function scanConflictItems(filterTargetFn, focusVolId) {
+        var items = [];
+        var targets = [];
+        if (Array.isArray(state.activeWeeks) && state.activeWeeks.length > 0) {
+          targets.push({ key: 'active', label: 'Ciclo attivo · ' + getBimonthLabelFromISO(state.activeStartDate), weeks: state.activeWeeks, checkedDefault: true, countsInStats: true, isApproved: false });
+        }
+        if (state.pendingDraft && Array.isArray(state.pendingDraft.weeks) && state.pendingDraft.weeks.length > 0) {
+          targets.push({ key: 'draft', label: 'Bozza ciclo successivo · ' + (state.pendingDraft.label || ''), weeks: state.pendingDraft.weeks, checkedDefault: true, countsInStats: false, isApproved: false });
+        }
+        if (hasApprovedNextCycle()) {
+          targets.push({ key: 'approved', label: 'Ciclo successivo approvato · ' + (state.approvedNextCycle.label || ''), weeks: state.approvedNextCycle.weeks, checkedDefault: false, countsInStats: false, isApproved: true });
+        }
+
+        var chosenByTarget = { active: [], draft: [], approved: [] };
+        targets.forEach(function (t) {
+          if (typeof filterTargetFn === 'function' && !filterTargetFn(t.key)) return;
+          var simWeeks = cloneWeeks(t.weeks);
+          simWeeks.forEach(function (w, wi) {
+            [1, 2].forEach(function (slotNum) {
+              var sid = slotNum === 1 ? w.p1Id : w.p2Id;
+              if (!sid) return;
+              if (focusVolId && sid !== focusVolId) return;
+              var vol = getVolById(sid);
+              if (!isSlotConflictedForVol(vol, w)) return;
+              var reason = vol.suspended ? 'Volontario sospeso' : 'Indisponibile nel periodo';
+              var otherId = slotNum === 1 ? w.p2Id : w.p1Id;
+              var otherVol = getVolById(otherId);
+              var cands = getAlternativeCandidatesForSlot(simWeeks, wi, slotNum, sid, chosenByTarget[t.key], t.key, state.activeWeeks);
+              var best = cands[0] || null;
+              var bestViols = best ? getCandidateViolations(simWeeks, wi, best, otherVol, state.options, t.key, state.activeWeeks) : [];
+              if (best) chosenByTarget[t.key].push(best.id);
+              items.push({
+                targetKey: t.key,
+                targetLabel: t.label,
+                checkedDefault: t.checkedDefault,
+                countsInStats: t.countsInStats,
+                isApproved: t.isApproved,
+                weekIdx: wi,
+                slotNum: slotNum,
+                weekLabel: 'Sett. ' + (wi + 1) + ' (' + formatShortDate(w.startISO) + ' – ' + formatShortDate(w.endISO) + ')',
+                weekStartISO: w.startISO,
+                weekEndISO: w.endISO,
+                fromId: sid,
+                fromName: vol.name,
+                otherName: otherVol ? otherVol.name : '—',
+                reason: reason,
+                candidates: cands.slice(0, 8).map(function (c) {
+                  return { id: c.id, name: c.name, hasCar: Boolean(c.hasCar), zone: c.zone || '', viols: getCandidateViolations(simWeeks, wi, c, otherVol, state.options, t.key, state.activeWeeks) };
+                }),
+                selectedId: best ? best.id : '__EMPTY__',
+                bestId: best ? best.id : null,
+                bestViols: bestViols
+              });
+            });
+          });
+        });
+        return items;
+      }
+
+      function updateAutoConflictApplyCount() {
+        var btn = byId('btn-apply-auto-conflict');
+        if (!btn) return;
+        var n = document.querySelectorAll('#auto-conflict-list .chk-auto-conflict:checked').length;
+        btn.textContent = 'Applica selezionate (' + n + ')';
+      }
+
+      function openAutoConflictModal(items, subtitleText) {
+        if (!Array.isArray(items) || items.length === 0) return;
+        pendingAutoConflictItems = items;
+        pendingAutoConflictVolName = subtitleText || '';
+        var subEl = byId('auto-conflict-subtitle');
+        if (subEl) subEl.textContent = subtitleText || ('Rilevati ' + items.length + ' turni in conflitto.');
+        var listEl = byId('auto-conflict-list');
+        if (listEl) {
+          var groups = {};
+          var order = [];
+          items.forEach(function (it, idx) {
+            if (!groups[it.targetKey]) {
+              groups[it.targetKey] = { label: it.targetLabel, countsInStats: it.countsInStats, isApproved: it.isApproved, entries: [] };
+              order.push(it.targetKey);
+            }
+            groups[it.targetKey].entries.push({ it: it, idx: idx });
+          });
+
+          listEl.innerHTML = order.map(function (tk) {
+            var g = groups[tk];
+            var badge = tk === 'active'
+              ? ' <span class="badge badge-green">Conta in statistiche</span>'
+              : (tk === 'draft' ? ' <span class="badge badge-slate">Non in storico</span>' : ' <span class="badge badge-amber">Non spuntato di default</span>');
+            var warnNote = g.isApproved
+              ? '<div class="amber-alert-box" style="margin-bottom:6px; font-size:12px;">Non spuntato di default per evitare modifiche su programma già approvato.</div>'
+              : '';
+            var rowsHtml = g.entries.map(function (entry) {
+              var it = entry.it, idx = entry.idx;
+              var optsHtml = it.candidates.map(function (c) {
+                var tag = c.id === it.bestId ? ' (Consigliato)' : (c.viols.length > 0 ? ' [⚠ conflitto]' : '');
+                return '<option value="' + escapeHtml(c.id) + '"' + (c.id === it.selectedId ? ' selected' : '') + '>' + escapeHtml(c.name + tag) + '</option>';
+              }).join('') + '<option value="__EMPTY__"' + (it.selectedId === '__EMPTY__' ? ' selected' : '') + '>Lascia scoperta (assegnazione manuale)</option>';
+
+              var selCand = it.candidates.filter(function (c) { return c.id === it.selectedId; })[0];
+              var violBadges = '';
+              if (it.selectedId === '__EMPTY__') {
+                violBadges = '<span class="badge badge-amber">Slot lasciato scoperto</span>';
+              } else if (selCand && selCand.viols.length > 0) {
+                violBadges = selCand.viols.map(function (r) { return '<span class="badge badge-amber">⚠ ' + escapeHtml(r) + '</span>'; }).join('');
+              } else {
+                violBadges = '<span class="badge badge-green">0 conflitti</span>';
+              }
+
+              return '<div class="prop-item has-warn">' +
+                '<label class="prop-item-check">' +
+                  '<input type="checkbox" class="chk-auto-conflict" data-idx="' + idx + '"' + (it.checkedDefault ? ' checked' : '') + ' />' +
+                  '<div style="flex:1 1 auto; min-width:0;">' +
+                    '<div style="font-weight:700;">' + escapeHtml(it.weekLabel) + ' · <span class="badge badge-red">' + escapeHtml(it.reason) + '</span></div>' +
+                    '<div style="font-size:12px; color:#475569; margin-top:2px;">Uscente: <strong>' + escapeHtml(it.fromName) + '</strong> (in coppia con ' + escapeHtml(it.otherName) + ')</div>' +
+                    '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px;">' +
+                      '<select class="select sel-auto-conflict-cand" data-idx="' + idx + '" style="height:34px; font-size:12.5px; flex:1 1 220px; max-width:340px;">' + optsHtml + '</select>' +
+                      '<div class="badges-row auto-conflict-viol" data-idx="' + idx + '">' + violBadges + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</label>' +
+              '</div>';
+            }).join('');
+
+            return '<div class="prop-group-header">' + escapeHtml(g.label) + badge + '</div>' + warnNote + rowsHtml;
+          }).join('');
+        }
+        updateAutoConflictApplyCount();
+        var m = byId('auto-conflict-modal');
+        if (m) m.classList.add('open');
+      }
+
+      function closeAutoConflictModal() {
+        var m = byId('auto-conflict-modal');
+        if (m) m.classList.remove('open');
+        pendingAutoConflictItems = [];
+        pendingAutoConflictVolName = '';
       }
 
       /* Assign / Substitution Modal */
@@ -4849,7 +5076,8 @@
         });
         on('btn-close-prop-modal', 'click', closePropagationModal);
         on('btn-ignore-prop', 'click', closePropagationModal);
-        on('propagation-modal', 'click', function (e) { if (e.target && e.target.id === 'propagation-modal') closePropagationModal(); });
+        on('propagation-modal', 'click', function (e) { if (e.target && e.target.id === 'propagation-modal') closePropagationModal();
+          closeAutoConflictModal(); });
         on('btn-apply-prop', 'click', function () {
           var activeApplied = false;
           if (pendingActiveChange) {
@@ -5026,6 +5254,15 @@
           closeVolModal();
           renderAll();
           showToast(id ? 'Volontario aggiornato.' : 'Volontario aggiunto.');
+          if (obj.suspended || (Array.isArray(obj.unavailablePeriods) && obj.unavailablePeriods.length > 0)) {
+            var foundConflicts = scanConflictItems(null, obj.id);
+            if (foundConflicts.length > 0) {
+              openAutoConflictModal(
+                foundConflicts,
+                obj.name + (obj.suspended ? ' è sospeso' : ' ha indisponibilità') + ' — rilevati ' + foundConflicts.length + ' turni impattati.'
+              );
+            }
+          }
         });
 
         // Archive
@@ -5398,6 +5635,81 @@
             e.returnValue = '';
             return '';
           }
+        });
+
+        on('btn-review-conflicts-active', 'click', function () {
+          var items = scanConflictItems(function (k) { return k === 'active' || k === 'draft'; });
+          if (items.length === 0) { showToast('Nessun conflitto attivo da rivedere.'); return; }
+          openAutoConflictModal(items, 'Revisione conflitti su ciclo attivo e bozza (' + items.length + ').');
+        });
+        on('btn-review-conflicts-draft', 'click', function () {
+          var items = scanConflictItems(function (k) { return k === 'draft' || k === 'active'; });
+          if (items.length === 0) { showToast('Nessun conflitto in bozza da rivedere.'); return; }
+          openAutoConflictModal(items, 'Revisione conflitti su bozza e ciclo attivo (' + items.length + ').');
+        });
+        on('btn-close-auto-conflict', 'click', closeAutoConflictModal);
+        on('btn-cancel-auto-conflict', 'click', closeAutoConflictModal);
+        on('auto-conflict-modal', 'click', function (e) { if (e.target && e.target.id === 'auto-conflict-modal') closeAutoConflictModal(); });
+        document.body.addEventListener('change', function (e) {
+          if (e.target && e.target.classList && e.target.classList.contains('chk-auto-conflict')) {
+            updateAutoConflictApplyCount();
+          }
+          if (e.target && e.target.classList && e.target.classList.contains('sel-auto-conflict-cand')) {
+            var idx = Number(e.target.getAttribute('data-idx'));
+            var it = pendingAutoConflictItems[idx];
+            if (!it) return;
+            it.selectedId = e.target.value;
+            var violBox = document.querySelector('.auto-conflict-viol[data-idx="' + idx + '"]');
+            if (violBox) {
+              if (it.selectedId === '__EMPTY__') {
+                violBox.innerHTML = '<span class="badge badge-amber">Slot lasciato scoperto</span>';
+              } else {
+                var c = it.candidates.filter(function (x) { return x.id === it.selectedId; })[0];
+                violBox.innerHTML = (c && c.viols.length > 0)
+                  ? c.viols.map(function (r) { return '<span class="badge badge-amber">⚠ ' + escapeHtml(r) + '</span>'; }).join('')
+                  : '<span class="badge badge-green">0 conflitti</span>';
+              }
+            }
+          }
+        });
+        on('btn-apply-auto-conflict', 'click', function () {
+          var applied = 0;
+          document.querySelectorAll('#auto-conflict-list .chk-auto-conflict:checked').forEach(function (chk) {
+            var idx = Number(chk.getAttribute('data-idx'));
+            var it = pendingAutoConflictItems[idx];
+            if (!it) return;
+            var weeks = getTargetWeeks(it.targetKey);
+            if (!weeks || !weeks[it.weekIdx]) return;
+            var key = it.slotNum === 1 ? 'p1Id' : 'p2Id';
+            var nextId = (it.selectedId === '__EMPTY__') ? null : it.selectedId;
+            var nextVol = nextId ? getVolById(nextId) : null;
+            if (it.countsInStats && nextId && nextId !== it.fromId) {
+              if (!Array.isArray(state.substitutionsHistory)) state.substitutionsHistory = [];
+              state.substitutionsHistory.push({
+                id: 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+                dateISO: toISO(new Date()),
+                cycleType: it.targetKey,
+                cycleLabel: it.targetLabel,
+                bimonthKey: getBimonthKeyFromISO(it.weekStartISO),
+                weekLabel: it.weekLabel,
+                fromId: it.fromId,
+                fromName: it.fromName,
+                toId: nextId,
+                toName: nextVol ? nextVol.name : '—',
+                type: 'Sostituzione automatica'
+              });
+            }
+            weeks[it.weekIdx][key] = nextId;
+            applied++;
+          });
+          if (applied > 0) {
+            saveCurrentCycleToMap();
+            markBackupChange();
+            saveState();
+            renderAll();
+            showToast(applied === 1 ? '1 sostituzione applicata.' : (applied + ' sostituzioni applicate.'));
+          }
+          closeAutoConflictModal();
         });
 
         // Escape key closes all modals and PDF color popover
