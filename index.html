@@ -4363,6 +4363,14 @@
         if (key && key === activeKey) {
           return { label: getBimonthLabelFromISO(state.activeStartDate), startISO: state.activeStartDate, endISO: state.activeEndDate, weeks: state.activeWeeks || [] };
         }
+        if (key && state.approvedNextCycle && Array.isArray(state.approvedNextCycle.weeks) && state.approvedNextCycle.weeks.length > 0) {
+          if (getBimonthKeyFromISO(state.approvedNextCycle.startISO) === key) {
+            var hasAssignedApproved = state.approvedNextCycle.weeks.some(function (w) { return Boolean(w && (w.p1Id || w.p2Id)); });
+            if (hasAssignedApproved) {
+              return { label: state.approvedNextCycle.label, startISO: state.approvedNextCycle.startISO, endISO: state.approvedNextCycle.endISO, weeks: state.approvedNextCycle.weeks };
+            }
+          }
+        }
         var saved = key && state.savedCycles && state.savedCycles[key];
         if (saved && Array.isArray(saved.weeks) && saved.weeks.length > 0) {
           return { label: getBimonthLabelFromISO(saved.startISO || state.activeStartDate), startISO: saved.startISO, endISO: saved.endISO, weeks: saved.weeks };
