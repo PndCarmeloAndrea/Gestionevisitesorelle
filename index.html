@@ -250,6 +250,122 @@
 
     .btn-danger-outline { background: var(--red-soft); color: var(--red-dark); border-color: var(--red-border); }
     .btn-danger-outline:hover { background: #fee2e2; }
+    .btn-conflict-alert {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      border: 1px solid #b91c1c !important;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.28);
+      font-weight: 700;
+    }
+    .btn-conflict-alert:hover {
+      background: #b91c1c !important;
+    }
+    /* v3: High-visibility conflict banners & badges */
+    .conflict-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 15px;
+      border-radius: 13px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.08);
+    }
+    .conflict-banner-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .has-badge-wrap { position: relative; }
+    .cycle-conflict-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 2px #ffffff;
+      pointer-events: none;
+    }
+    .nav-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-conflict-dot {
+      position: absolute;
+      top: -3px;
+      right: -6px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1.5px #ffffff;
+    }
+    /* v3: Promemoria vincoli button (neutral when 0, amber when > 0) */
+    .btn-constraints-reminder {
+      background: #ffffff;
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+    }
+    .btn-constraints-reminder:hover { background: var(--surface-soft); }
+    .btn-constraints-reminder.is-alert {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1.5px solid var(--amber-border);
+      font-weight: 700;
+    }
+    .btn-constraints-reminder.is-alert:hover { background: #fef3c7; }
+    .reminder-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .reminder-item.is-suspended {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+    }
+    .reminder-item.is-expiring {
+      border-color: #fde68a;
+      background: #fffbeb;
+    }
+    .reminder-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+
 
     .btn-slate { background: var(--slate); color: #ffffff; }
     .btn-slate:hover { background: var(--slate-hover); }
@@ -745,31 +861,49 @@
     }
     .unavail-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      column-gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 12px;
       row-gap: 10px;
       align-items: end;
       width: 100%;
     }
-    .unavail-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .unavail-grid > * { min-width: 0; max-width: 100%; overflow: hidden; box-sizing: border-box; }
     .unavail-grid .input {
-      height: 40px;
+      height: 42px;
       width: 100%;
       max-width: 100%;
       min-width: 0;
       box-sizing: border-box;
-      font-size: 13px;
+      font-size: 13.5px;
       padding: 0 8px;
       text-align: center;
     }
     .unavail-grid input[type="date"] {
-      display: block;
+      -webkit-appearance: none;
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      height: 40px;
+      height: 42px;
+      line-height: 42px;
+      padding: 0 8px;
       box-sizing: border-box;
       text-align: center;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .unavail-grid input[type="date"]::-webkit-date-and-time-value {
+      text-align: center;
+      margin: 0 auto;
+      width: 100%;
+      line-height: 40px;
+    }
+    .unavail-grid input[type="date"]::-webkit-calendar-picker-indicator {
+      margin-left: 4px;
+      cursor: pointer;
     }
     .unavail-grid #btn-add-unavail { grid-column: 1 / -1; justify-self: end; margin-top: 2px; }
     @media (max-width: 420px) {
@@ -1379,9 +1513,9 @@
                 <button id="btn-toggle-manual" type="button" class="period-mode-btn" role="tab" aria-selected="false">Manuale</button>
               </div>
               <div class="view-switcher-row">
-                <button id="btn-view-active" type="button" class="btn btn-primary btn-sm is-current">Ciclo attivo</button>
+                <button id="btn-view-active" type="button" class="btn btn-primary btn-sm is-current has-badge-wrap">Ciclo attivo<span id="badge-conflict-active" class="cycle-conflict-badge hidden">0</span></button>
                 <button id="btn-view-approved" type="button" class="btn btn-primary-outline btn-sm" title="Nessuna bozza approvata">Ciclo successivo</button>
-                <button id="btn-view-draft" type="button" class="btn btn-purple-outline btn-sm">Bozza</button>
+                <button id="btn-view-draft" type="button" class="btn btn-purple-outline btn-sm has-badge-wrap">Bozza<span id="badge-conflict-draft" class="cycle-conflict-badge hidden">0</span></button>
               </div>
             </div>
           </div>
@@ -1425,10 +1559,18 @@
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                   Torna indietro
                 </button>
-                <button id="btn-review-conflicts-active" type="button" class="btn btn-secondary btn-sm hidden" style="border-color:var(--red-border); color:var(--red-dark); background:var(--red-soft);">Rivedi conflitti (0)</button>
+                <button id="btn-review-conflicts-active" type="button" class="btn btn-conflict-alert btn-sm hidden" aria-label="Rivedi conflitti"></button>
                 <button id="btn-clear-active" type="button" class="btn btn-danger-outline btn-sm">Svuota ciclo</button>
               </div>
             </div>
+          </div>
+
+          <div id="active-conflict-banner" class="conflict-banner hidden" role="alert">
+            <div class="conflict-banner-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <span id="active-conflict-banner-text">1 turno in conflitto nel Ciclo Attivo</span>
+            </div>
+            <button id="btn-banner-review-active" type="button" class="btn btn-conflict-alert btn-sm">Rivedi conflitti (0)</button>
           </div>
 
           <div id="active-empty-state" class="empty-cycle-card hidden">
@@ -1480,9 +1622,17 @@
             <div class="btn-row">
               <button id="btn-regenerate-draft" type="button" class="btn btn-purple-soft btn-sm">Rigenera bozza</button>
               <button id="btn-discard-draft" type="button" class="btn btn-danger btn-sm">Scarta bozza</button>
-              <button id="btn-review-conflicts-draft" type="button" class="btn btn-secondary btn-sm hidden" style="border-color:var(--red-border); color:var(--red-dark); background:var(--red-soft);">Rivedi conflitti (0)</button>
+              <button id="btn-review-conflicts-draft" type="button" class="btn btn-conflict-alert btn-sm hidden" aria-label="Rivedi conflitti"></button>
               <button id="btn-approve-draft" type="button" class="btn btn-success btn-sm">Approva bozza</button>
             </div>
+          </div>
+
+          <div id="draft-conflict-banner" class="conflict-banner hidden" role="alert" style="margin-bottom:14px;">
+            <div class="conflict-banner-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <span id="draft-conflict-banner-text">1 turno in conflitto nella Bozza</span>
+            </div>
+            <button id="btn-banner-review-draft" type="button" class="btn btn-conflict-alert btn-sm">Rivedi conflitti (0)</button>
           </div>
 
           <div class="options-box">
@@ -1512,6 +1662,7 @@
               <p id="volunteers-count-label" class="card-subtitle">0 di 0 volontari</p>
             </div>
             <div class="btn-row">
+              <button id="btn-open-constraints-reminder" type="button" class="btn btn-constraints-reminder btn-sm">Promemoria vincoli (0)</button>
               <button id="btn-open-demo-modal" type="button" class="btn btn-secondary btn-sm">Crea 30 profili test</button>
               <button id="btn-open-delete-all-vols" type="button" class="btn btn-danger-outline btn-sm">Elimina tutti</button>
               <button id="btn-open-add-vol" type="button" class="btn btn-primary btn-sm">+ Aggiungi volontario</button>
@@ -1526,13 +1677,14 @@
         </div>
 
         <div class="card">
-          <div class="card-header">
+          <div class="card-header" style="margin-bottom:0;">
             <div>
-              <h2 class="card-title">Gruppi di servizio</h2>
-              <p class="card-subtitle">I gruppi si sincronizzano automaticamente in base ai volontari presenti.</p>
+              <h2 class="card-title">Gruppi di servizio <span id="groups-count-badge" class="badge badge-slate">0 gruppi</span></h2>
+              <p class="card-subtitle">Gruppi derivati dall'elenco completo (non filtrati dalla ricerca).</p>
             </div>
+            <button id="btn-toggle-groups" type="button" class="btn btn-secondary btn-sm">Visualizza</button>
           </div>
-          <div id="staff-by-group" class="groups-grid"></div>
+          <div id="staff-by-group" class="groups-grid hidden" style="margin-top:14px;"></div>
         </div>
       </div>
     </section>
@@ -1740,7 +1892,10 @@
   <nav class="bottom-nav" aria-label="Navigazione principale">
     <div class="bottom-nav-inner">
       <button type="button" class="bottom-nav-btn active" data-tab="turni">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span id="nav-home-conflict-dot" class="nav-conflict-dot hidden">0</span>
+        </span>
         <span>Home</span>
       </button>
       <button type="button" class="bottom-nav-btn" data-tab="volontari">
@@ -1998,6 +2153,29 @@
       <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
         <button id="btn-cancel-auto-conflict" type="button" class="btn btn-secondary btn-sm">Annulla (Mantieni avvisi)</button>
         <button id="btn-apply-auto-conflict" type="button" class="btn btn-primary btn-sm">Applica selezionate (0)</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Constraints Reminder Modal (Sospensioni & Indisponibilità) -->
+  <div id="constraints-reminder-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="constraints-reminder-title">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head" style="align-items:center;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="info-icon-circle" style="background:var(--amber-soft); border-color:var(--amber-border); color:var(--amber);" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </div>
+          <div>
+            <h3 id="constraints-reminder-title" class="card-title">Promemoria vincoli e sospensioni</h3>
+            <p id="constraints-reminder-subtitle" class="card-subtitle">Verifica sospensioni attive e indisponibilità in scadenza entro 7 giorni.</p>
+          </div>
+        </div>
+        <button id="btn-close-constraints-reminder" type="button" class="modal-close" aria-label="Chiudi">&times;</button>
+      </div>
+      <div id="constraints-reminder-list" class="stack" style="gap:9px; max-height:52vh; overflow-y:auto;"></div>
+      <div class="modal-footer">
+        <button id="btn-done-constraints-reminder" type="button" class="btn btn-primary btn-sm">Chiudi</button>
       </div>
     </div>
   </div>
@@ -2268,6 +2446,8 @@
       var activePdfColorTarget = null;
       var pendingAutoConflictItems = [];
       var pendingAutoConflictVolName = '';
+      var archiveViewerOpen = true;
+      var groupsExpanded = false;
 
       /* DOM Helpers */
       function byId(id) { return document.getElementById(id); }
@@ -3678,14 +3858,39 @@
         var draftConflictCount = scanConflictItems(function (k) { return k === 'draft'; }).length;
         var btnRevAct = byId('btn-review-conflicts-active');
         if (btnRevAct) {
-          btnRevAct.textContent = 'Rivedi conflitti (' + activeConflictCount + ')';
+          btnRevAct.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> Rivedi conflitti (' + activeConflictCount + ')';
           btnRevAct.classList.toggle('hidden', activeConflictCount === 0);
         }
         var btnRevDra = byId('btn-review-conflicts-draft');
         if (btnRevDra) {
-          btnRevDra.textContent = 'Rivedi conflitti (' + draftConflictCount + ')';
+          btnRevDra.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> Rivedi conflitti (' + draftConflictCount + ')';
           btnRevDra.classList.toggle('hidden', draftConflictCount === 0);
         }
+        var totalConflicts = activeConflictCount + draftConflictCount;
+        var navDot = byId('nav-home-conflict-dot');
+        if (navDot) {
+          navDot.textContent = String(totalConflicts);
+          navDot.classList.toggle('hidden', totalConflicts === 0);
+        }
+        var bdgAct = byId('badge-conflict-active');
+        if (bdgAct) {
+          bdgAct.textContent = String(activeConflictCount);
+          bdgAct.classList.toggle('hidden', activeConflictCount === 0);
+        }
+        var bdgDra = byId('badge-conflict-draft');
+        if (bdgDra) {
+          bdgDra.textContent = String(draftConflictCount);
+          bdgDra.classList.toggle('hidden', draftConflictCount === 0);
+        }
+        var actBan = byId('active-conflict-banner'), actBanTxt = byId('active-conflict-banner-text'), actBanBtn = byId('btn-banner-review-active');
+        if (actBan) actBan.classList.toggle('hidden', activeConflictCount === 0);
+        if (actBanTxt) actBanTxt.textContent = activeConflictCount === 1 ? '1 turno in conflitto nel Ciclo Attivo' : (activeConflictCount + ' turni in conflitto nel Ciclo Attivo');
+        if (actBanBtn) actBanBtn.textContent = 'Rivedi conflitti (' + activeConflictCount + ')';
+
+        var draBan = byId('draft-conflict-banner'), draBanTxt = byId('draft-conflict-banner-text'), draBanBtn = byId('btn-banner-review-draft');
+        if (draBan) draBan.classList.toggle('hidden', draftConflictCount === 0);
+        if (draBanTxt) draBanTxt.textContent = draftConflictCount === 1 ? '1 turno in conflitto nella Bozza' : (draftConflictCount + ' turni in conflitto nella Bozza');
+        if (draBanBtn) draBanBtn.textContent = 'Rivedi conflitti (' + draftConflictCount + ')';
 
         var badgeEl = byId('active-cycle-badge'), statsEl = byId('active-cycle-stats');
         if (badgeEl) badgeEl.textContent = weeks.length > 0 ? (formatShortDate(weeks[0].startISO) + ' – ' + formatShortDate(weeks[weeks.length - 1].endISO) + ' (' + weeks.length + ' sett.)') : '0 sett.';
@@ -3960,13 +4165,28 @@
           }
         }
 
+        var remItems = getConstraintsReminderItems();
+        var remBtn = byId('btn-open-constraints-reminder');
+        if (remBtn) {
+          remBtn.textContent = 'Promemoria vincoli (' + remItems.length + ')';
+          remBtn.classList.toggle('is-alert', remItems.length > 0);
+        }
+        var gCountBadge = byId('groups-count-badge');
+        var gToggleBtn = byId('btn-toggle-groups');
+        if (gCountBadge) {
+          var gc = (state.groups || []).length;
+          gCountBadge.textContent = gc + (gc === 1 ? ' gruppo' : ' gruppi');
+        }
+        if (gToggleBtn) gToggleBtn.textContent = groupsExpanded ? 'Nascondi' : 'Visualizza';
+
         var byGroupEl = byId('staff-by-group');
         if (byGroupEl) {
+          byGroupEl.classList.toggle('hidden', !groupsExpanded);
           if (!state.groups || state.groups.length === 0) {
             byGroupEl.innerHTML = '<div style="font-size:13px; color:#94a3b8;">Nessun gruppo creato. Verranno aggiunti automaticamente quando crei i volontari.</div>';
           } else {
             byGroupEl.innerHTML = state.groups.map(function (g) {
-              var mems = filtered.filter(function (v) { return v.group === g; });
+              var mems = (state.volunteers || []).filter(function (v) { return v.group === g; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'it'); });
               var rows = mems.length === 0
                 ? '<div style="font-size:12.5px; color:#94a3b8; padding:6px 0;">Nessun volontario</div>'
                 : mems.map(function (v) {
@@ -4058,7 +4278,7 @@
             }
             sel.value = selectedArchiveId;
 
-            var openCyc = archives.filter(function (c) { return c.id === selectedArchiveId; })[0];
+            var openCyc = archiveViewerOpen ? archives.filter(function (c) { return c.id === selectedArchiveId; })[0] : null;
             if (openCyc) {
               btnV.textContent = 'Nascondi';
               btnV.className = 'btn btn-slate';
@@ -4389,6 +4609,69 @@
         updateAutoConflictApplyCount();
         var m = byId('auto-conflict-modal');
         if (m) m.classList.add('open');
+      }
+
+
+      function getConstraintsReminderItems() {
+        var items = [];
+        var todayISO = toISO(new Date());
+        var soonISO = toISO(addDays(new Date(), 7));
+        (state.volunteers || []).forEach(function (v) {
+          if (!v) return;
+          if (v.suspended) {
+            items.push({ kind: 'suspended', volId: v.id, name: v.name, label: 'Sospeso / Non attivo', periodIdx: -1, endISO: '' });
+          }
+          (v.unavailablePeriods || []).forEach(function (p, pIdx) {
+            if (!p || !p.end) return;
+            if (p.end >= todayISO && p.end <= soonISO) {
+              items.push({ kind: 'expiring', volId: v.id, name: v.name, label: 'Scade il ' + formatISOtoIT(p.end), periodIdx: pIdx, endISO: p.end });
+            }
+          });
+        });
+        return items;
+      }
+
+      function renderConstraintsReminderModal() {
+        var listEl = byId('constraints-reminder-list');
+        var subEl = byId('constraints-reminder-subtitle');
+        if (!listEl) return;
+        var items = getConstraintsReminderItems();
+        if (subEl) {
+          subEl.textContent = items.length === 0
+            ? 'Nessuna sospensione attiva o indisponibilità in scadenza nei prossimi 7 giorni.'
+            : ('Rilevati ' + items.length + ' elementi da verificare o rinnovare.');
+        }
+        if (items.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center; padding:18px; color:#64748b; font-size:13px;">Tutto in ordine: nessun vincolo in scadenza.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(function (it) {
+          if (it.kind === 'suspended') {
+            return '<div class="reminder-item is-suspended">' +
+              '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(it.name) + '</div><div style="font-size:12px; color:#b45309;">' + escapeHtml(it.label) + '</div></div>' +
+              '<div class="reminder-item-actions">' +
+                '<button type="button" class="btn btn-secondary btn-sm btn-rem-edit-vol" data-id="' + escapeHtml(it.volId) + '">Apri scheda</button>' +
+                '<button type="button" class="btn btn-success btn-sm btn-rem-reactivate" data-id="' + escapeHtml(it.volId) + '">Riattiva</button>' +
+              '</div></div>';
+          }
+          return '<div class="reminder-item is-expiring">' +
+            '<div><div style="font-weight:700; font-size:13.5px;">' + escapeHtml(it.name) + '</div><div style="font-size:12px; color:#b45309;">Indisponibilità · ' + escapeHtml(it.label) + '</div></div>' +
+            '<div class="reminder-item-actions">' +
+              '<button type="button" class="btn btn-secondary btn-sm btn-rem-extend" data-id="' + escapeHtml(it.volId) + '" data-pidx="' + it.periodIdx + '">+30 giorni</button>' +
+              '<button type="button" class="btn btn-danger-outline btn-sm btn-rem-remove-period" data-id="' + escapeHtml(it.volId) + '" data-pidx="' + it.periodIdx + '">Rimuovi</button>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      function openConstraintsReminderModal() {
+        renderConstraintsReminderModal();
+        var m = byId('constraints-reminder-modal');
+        if (m) m.classList.add('open');
+      }
+
+      function closeConstraintsReminderModal() {
+        var m = byId('constraints-reminder-modal');
+        if (m) m.classList.remove('open');
       }
 
       function closeAutoConflictModal() {
@@ -5126,6 +5409,8 @@
             }
           }
           closePropagationModal();
+          closeAutoConflictModal();
+          closeConstraintsReminderModal();
         });
 
         // Delete All Volunteers Modal
@@ -5269,10 +5554,19 @@
         on('btn-view-archive', 'click', function () {
           var sel = byId('archive-select');
           if (!sel || !sel.value) return;
-          selectedArchiveId = (selectedArchiveId === sel.value) ? null : sel.value;
+          if (archiveViewerOpen && selectedArchiveId === sel.value) {
+            archiveViewerOpen = false;
+          } else {
+            selectedArchiveId = sel.value;
+            archiveViewerOpen = true;
+          }
           renderStatistiche();
         });
-        on('archive-select', 'change', function (e) { selectedArchiveId = e.target.value || null; renderStatistiche(); });
+        on('archive-select', 'change', function (e) {
+          selectedArchiveId = e.target.value || null;
+          if (selectedArchiveId) archiveViewerOpen = true;
+          renderStatistiche();
+        });
         on('btn-delete-archive', 'click', function () {
           var sel = byId('archive-select');
           if (!sel || !sel.value) return;
@@ -5647,6 +5941,65 @@
           if (items.length === 0) { showToast('Nessun conflitto in bozza da rivedere.'); return; }
           openAutoConflictModal(items, 'Revisione conflitti su bozza e ciclo attivo (' + items.length + ').');
         });
+        on('btn-banner-review-active', 'click', function () {
+          var items = scanConflictItems(function (k) { return k === 'active' || k === 'draft'; });
+          if (items.length === 0) { showToast('Nessun conflitto attivo da rivedere.'); return; }
+          openAutoConflictModal(items, 'Revisione conflitti su ciclo attivo e bozza (' + items.length + ').');
+        });
+        on('btn-banner-review-draft', 'click', function () {
+          var items = scanConflictItems(function (k) { return k === 'draft' || k === 'active'; });
+          if (items.length === 0) { showToast('Nessun conflitto in bozza da rivedere.'); return; }
+          openAutoConflictModal(items, 'Revisione conflitti su bozza e ciclo attivo (' + items.length + ').');
+        });
+        on('btn-toggle-groups', 'click', function () {
+          groupsExpanded = !groupsExpanded;
+          renderVolontari();
+        });
+        on('btn-open-constraints-reminder', 'click', openConstraintsReminderModal);
+        on('btn-close-constraints-reminder', 'click', closeConstraintsReminderModal);
+        on('btn-done-constraints-reminder', 'click', closeConstraintsReminderModal);
+        on('constraints-reminder-modal', 'click', function (e) { if (e.target && e.target.id === 'constraints-reminder-modal') closeConstraintsReminderModal(); });
+        document.body.addEventListener('click', function (e) {
+          var reactBtn = e.target.closest('.btn-rem-reactivate');
+          if (reactBtn) {
+            var v = getVolById(reactBtn.getAttribute('data-id'));
+            if (!v) return;
+            v.suspended = false;
+            markBackupChange(); saveState(); renderAll(); renderConstraintsReminderModal();
+            showToast(v.name + ' riattivato.');
+            return;
+          }
+          var editBtn = e.target.closest('.btn-rem-edit-vol');
+          if (editBtn) {
+            var v2 = getVolById(editBtn.getAttribute('data-id'));
+            closeConstraintsReminderModal();
+            if (v2) openVolModal(v2);
+            return;
+          }
+          var extBtn = e.target.closest('.btn-rem-extend');
+          if (extBtn) {
+            var v3 = getVolById(extBtn.getAttribute('data-id'));
+            var pi = Number(extBtn.getAttribute('data-pidx'));
+            if (v3 && v3.unavailablePeriods && v3.unavailablePeriods[pi]) {
+              v3.unavailablePeriods[pi].end = toISO(addDays(parseISO(v3.unavailablePeriods[pi].end), 30));
+              markBackupChange(); saveState(); renderAll(); renderConstraintsReminderModal();
+              showToast('Indisponibilità di ' + v3.name + ' estesa di 30 giorni.');
+            }
+            return;
+          }
+          var rmBtn = e.target.closest('.btn-rem-remove-period');
+          if (rmBtn) {
+            var v4 = getVolById(rmBtn.getAttribute('data-id'));
+            var pi2 = Number(rmBtn.getAttribute('data-pidx'));
+            if (v4 && v4.unavailablePeriods && v4.unavailablePeriods[pi2]) {
+              v4.unavailablePeriods.splice(pi2, 1);
+              markBackupChange(); saveState(); renderAll(); renderConstraintsReminderModal();
+              showToast('Indisponibilità rimossa.');
+            }
+            return;
+          }
+        });
+
         on('btn-close-auto-conflict', 'click', closeAutoConflictModal);
         on('btn-cancel-auto-conflict', 'click', closeAutoConflictModal);
         on('auto-conflict-modal', 'click', function (e) { if (e.target && e.target.id === 'auto-conflict-modal') closeAutoConflictModal(); });
